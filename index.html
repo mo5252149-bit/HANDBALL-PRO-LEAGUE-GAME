@@ -1,122 +1,529 @@
-
 <!DOCTYPE html>
+
 <html lang="ja">
+
 <head>
+
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+
 <title>HANDBALL PRO LEAGUE</title>
+
 <style>
+
 *{box-sizing:border-box}
-body{
- margin:0;background:#101820;color:white;
- font-family:Arial,sans-serif;text-align:center;
-}
-header{padding:14px;background:#172b3b}
-h1{font-size:22px;margin:5px}
-.score{font-size:34px;font-weight:bold;margin:12px}
-#timer{font-size:20px;color:#ffd45c}
-.court{
- position:relative;width:94%;max-width:850px;
- aspect-ratio:2/1;margin:20px auto;
- background:repeating-linear-gradient(
-  90deg,#bd874d 0px,#d6a76c 35px,#bd874d 70px
- );
- border:5px solid white;overflow:hidden;
-}
-.line{position:absolute;border:2px solid white}
-.center{
- width:22%;height:44%;border-radius:50%;
- left:39%;top:28%;
-}
-.mid{left:50%;top:0;height:100%;border-left:2px solid white}
-.goal{
- position:absolute;top:37%;width:5%;height:26%;
- background:#333;border:4px solid white;
-}
-.left{left:-1%}.right{right:-1%}
-.area{
- position:absolute;top:17%;height:66%;width:18%;
- border:2px solid white;border-radius:0 50% 50% 0;
-}
-.area.r{right:0;transform:scaleX(-1)}
-.player{
- position:absolute;width:6%;aspect-ratio:1;
- border:2px solid white;border-radius:50%;
- display:flex;align-items:center;justify-content:center;
- font-size:clamp(9px,2vw,16px);font-weight:bold;
- transform:translate(-50%,-50%);
-}
-.blue{background:#1269ce}
-.red{background:#d93636}
-.ball{
- position:absolute;left:50%;top:50%;
- width:3%;aspect-ratio:1;border-radius:50%;
- background:white;border:2px solid black;
-}
-.controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
-button{
- padding:13px 20px;border:0;border-radius:9px;
- background:#1674dc;color:white;font-size:16px;
-}
+
+body{margin:0;background:#101923;color:white;font-family:Arial,sans-serif}
+
+header{text-align:center;background:#172e43;padding:15px}
+
+h1{font-size:21px;margin:4px}
+
+nav{display:flex;gap:5px;padding:8px;overflow:auto;background:#203447}
+
+button{border:0;border-radius:8px;padding:11px;background:#1976d2;color:white;font-weight:bold}
+
+nav button{white-space:nowrap}
+
+main{padding:12px;max-width:900px;margin:auto}
+
+.panel{background:#1c2b3a;border-radius:12px;padding:13px;margin-bottom:12px}
+
+input,select{background:#101923;color:white;border:1px solid #617387;border-radius:6px;padding:10px;max-width:100%;width:100%;margin:5px 0}
+
+.row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+
+.row>*{flex:1}
+
+.small{font-size:12px;color:#b7c7d6}
+
+table{width:100%;border-collapse:collapse;text-align:center;font-size:13px}
+
+td,th{padding:8px;border-bottom:1px solid #526274}
+
+#court{width:100%;background:#c99a63;border:4px solid white;border-radius:4px;touch-action:none}
+
+.player{font-size:13px}
+
+.hidden{display:none}
+
 </style>
+
 </head>
+
 <body>
+
 <header>
+
 <h1>🏆 HANDBALL PRO LEAGUE</h1>
-<div id="timer">30:00</div>
-<div class="score"><span id="blueScore">0</span> - <span id="redScore">0</span></div>
-<div>BLUE TEAM　VS　RED TEAM</div>
+
+<div>OFFICIAL LEAGUE SYSTEM</div>
+
 </header>
-<div class="court" id="court">
-<div class="line center"></div>
-<div class="mid"></div>
-<div class="area"></div>
-<div class="area r"></div>
-<div class="goal left"></div>
-<div class="goal right"></div>
-<div class="ball" id="ball"></div>
+
+<nav>
+
+<button onclick="page('match')">試合</button>
+
+<button onclick="page('players')">選手登録</button>
+
+<button onclick="page('teams')">チーム管理</button>
+
+<button onclick="page('league')">リーグ順位</button>
+
+<button onclick="page('schedule')">日程</button>
+
+</nav>
+
+<main>
+
+<section id="match">
+
+<div class="panel">
+
+<h2>⚽ MATCH</h2>
+
+<div class="row">
+
+<div id="homeName">BLUE TEAM</div>
+
+<div style="font-size:25px;text-align:center" id="score">0 - 0</div>
+
+<div id="awayName">RED TEAM</div>
+
 </div>
-<div class="controls">
-<button onclick="startGame()">試合開始</button>
-<button onclick="pauseGame()">一時停止</button>
-<button onclick="resetGame()">リセット</button>
+
+<div style="text-align:center;font-size:25px" id="clock">03:00</div>
+
+<div class="small">選択した選手をタップして、移動先を指定しよう。</div>
+
 </div>
+
+<canvas id="court" width="800" height="400"></canvas>
+
+<div class="panel">
+
+<div class="row">
+
+<button onclick="start()">試合開始</button>
+
+<button onclick="pause()">一時停止</button>
+
+<button onclick="resetMatch()">リセット</button>
+
+</div>
+
+<div class="row">
+
+<button onclick="passBall()">パス</button>
+
+<button onclick="shoot()">シュート</button>
+
+<button onclick="switchPlayer()">選手切替</button>
+
+</div>
+
+<p id="matchInfo">選手を選択してください。</p>
+
+</div>
+
+</section>
+
+<section id="players" class="hidden">
+
+<div class="panel">
+
+<h2>👤 選手登録</h2>
+
+<input id="pname" placeholder="選手名">
+
+<div class="row">
+
+<input id="pnumber" type="number" placeholder="背番号">
+
+<select id="ppos">
+
+<option>GK</option><option>LW</option><option>LB</option>
+
+<option>CB</option><option>RB</option><option>RW</option>
+
+<option>PV</option>
+
+</select>
+
+</div>
+
+<select id="pteam"></select>
+
+<button onclick="addPlayer()">選手を登録する</button>
+
+</div>
+
+<div class="panel">
+
+<h3>登録選手一覧</h3>
+
+<div id="playerList"></div>
+
+</div>
+
+</section>
+
+<section id="teams" class="hidden">
+
+<div class="panel">
+
+<h2>🏟️ チーム管理</h2>
+
+<input id="tname" placeholder="チーム名">
+
+<input id="tcolor" type="color" value="#1677dd">
+
+<button onclick="addTeam()">チームを追加</button>
+
+</div>
+
+<div class="panel">
+
+<h3>参加チーム</h3>
+
+<div id="teamList"></div>
+
+</div>
+
+</section>
+
+<section id="league" class="hidden">
+
+<div class="panel">
+
+<h2>🏆 LEAGUE TABLE</h2>
+
+<div class="small">勝利2点・引き分け1点・敗北0点</div>
+
+<div style="overflow:auto">
+
+<table>
+
+<thead><tr><th>順位</th><th>チーム</th><th>試合</th><th>勝</th><th>分</th><th>敗</th><th>得点</th><th>勝点</th></tr></thead>
+
+<tbody id="standings"></tbody>
+
+</table>
+
+</div>
+
+</div>
+
+</section>
+
+<section id="schedule" class="hidden">
+
+<div class="panel">
+
+<h2>📅 LEAGUE SCHEDULE</h2>
+
+<p>12チーム・ホーム＆アウェー方式</p>
+
+<button onclick="makeSchedule()">日程を作成</button>
+
+<div id="scheduleList"></div>
+
+</div>
+
+</section>
+
+</main>
+
 <script>
-const court=document.getElementById("court");
-const blue=[[20,25],[28,50],[20,75],[38,20],[38,40],[38,60],[38,80]];
-const red=[[80,25],[72,50],[80,75],[62,20],[62,40],[62,60],[62,80]];
-function makePlayers(){
- document.querySelectorAll(".player").forEach(p=>p.remove());
- [...blue.map(p=>[...p,"blue"]),...red.map(p=>[...p,"red"])]
- .forEach((p,i)=>{
- let el=document.createElement("div");
- el.className="player "+p[2];
- el.textContent=(i%7)+1;
- el.style.left=p[0]+"%";
- el.style.top=p[1]+"%";
- court.appendChild(el);
- });
+
+const $=id=>document.getElementById(id);
+
+const defaults=Array.from({length:12},(_,i)=>({
+
+id:i+1,name:"TEAM "+String(i+1).padStart(2,"0"),
+
+color:["#1677dd","#d93636","#169b62","#e49b21"][i%4],
+
+p:0,w:0,d:0,l:0,gf:0,ga:0
+
+}));
+
+let teams=JSON.parse(localStorage.teams||"null")||defaults;
+
+let players=JSON.parse(localStorage.players||"[]");
+
+let fixtures=JSON.parse(localStorage.fixtures||"[]");
+
+function save(){
+
+localStorage.teams=JSON.stringify(teams);
+
+localStorage.players=JSON.stringify(players);
+
+localStorage.fixtures=JSON.stringify(fixtures);
+
 }
-let seconds=1800,interval=null;
-function showTime(){
- document.getElementById("timer").textContent=
- String(Math.floor(seconds/60)).padStart(2,"0")+":"+
- String(seconds%60).padStart(2,"0");
+
+function page(name){
+
+document.querySelectorAll("main section").forEach(x=>x.classList.add("hidden"));
+
+$(name).classList.remove("hidden");
+
+render();
+
 }
-function startGame(){
- if(interval)return;
- interval=setInterval(()=>{
- if(seconds>0){seconds--;showTime()}
- else pauseGame();
- },1000);
+
+function addTeam(){
+
+let name=$("tname").value.trim();
+
+if(!name||teams.length>=12)return alert("名前を入力してください。最大12チームです。");
+
+teams.push({id:Date.now(),name,color:$("tcolor").value,p:0,w:0,d:0,l:0,gf:0,ga:0});
+
+$("tname").value="";save();render();
+
 }
-function pauseGame(){clearInterval(interval);interval=null}
-function resetGame(){
- pauseGame();seconds=1800;showTime();
- document.getElementById("blueScore").textContent=0;
- document.getElementById("redScore").textContent=0;
+
+function addPlayer(){
+
+let name=$("pname").value.trim(),team=Number($("pteam").value);
+
+if(!name)return alert("選手名を入力してください。");
+
+players.push({id:Date.now(),name,number:$("pnumber").value||players.length+1,pos:$("ppos").value,team});
+
+$("pname").value="";save();render();
+
 }
-makePlayers();showTime();
+
+function render(){
+
+$("pteam").innerHTML=teams.map(t=>`<option value="${t.id}">${t.name}</option>`).join("");
+
+$("playerList").innerHTML=players.map(p=>
+
+`<div class="panel">#${p.number} ${p.name} / ${p.pos} / ${teams.find(t=>t.id===p.team)?.name||"未所属"} <button onclick="delPlayer(${p.id})">削除</button></div>`).join("");
+
+$("teamList").innerHTML=teams.map(t=>
+
+`<div class="panel"><span style="color:${t.color}">●</span> ${t.name} <button onclick="delTeam(${t.id})">削除</button></div>`).join("");
+
+let sorted=[...teams].sort((a,b)=>b.pts-a.pts||b.gd-a.gd);
+
+$("standings").innerHTML=sorted.map((t,i)=>
+
+`<tr><td>${i+1}</td><td>${t.name}</td><td>${t.p}</td><td>${t.w}</td><td>${t.d}</td><td>${t.l}</td><td>${t.gf}-${t.ga}</td><td>${t.pts||0}</td></tr>`).join("");
+
+$("homeName").textContent=teams[0]?.name||"HOME";
+
+$("awayName").textContent=teams[1]?.name||"AWAY";
+
+}
+
+function delPlayer(id){players=players.filter(p=>p.id!==id);save();render()}
+
+function delTeam(id){
+
+if(teams.length<=2)return alert("最低2チーム必要です。");
+
+teams=teams.filter(t=>t.id!==id);
+
+players=players.filter(p=>p.team!==id);
+
+save();render();
+
+}
+
+function makeSchedule(){
+
+if(teams.length!==12)return alert("リーグ日程には12チーム必要です。");
+
+let list=teams.map(t=>t.id),rounds=[];
+
+for(let r=0;r<11;r++){
+
+let games=[];
+
+for(let i=0;i<6;i++)games.push([list[i],list[11-i]]);
+
+rounds.push(games);
+
+list=[list[0],list[11],...list.slice(1,11)];
+
+}
+
+fixtures=[];
+
+rounds.forEach((games,r)=>games.forEach((g,i)=>fixtures.push({
+
+round:r+1,home:g[0],away:g[1],done:false
+
+})));
+
+rounds.forEach((games,r)=>games.forEach((g,i)=>fixtures.push({
+
+round:r+12,home:g[1],away:g[0],done:false
+
+})));
+
+save();renderSchedule();
+
+}
+
+function renderSchedule(){
+
+$("scheduleList").innerHTML=fixtures.map(f=>
+
+`<div class="panel">第${f.round}節：${teams.find(t=>t.id===f.home)?.name||"?"} VS ${teams.find(t=>t.id===f.away)?.name||"?"} ${f.done?"✅終了":""}</div>`).join("");
+
+}
+
+let ctx=$("court").getContext("2d");
+
+let blue=[],red=[],ball={x:400,y:200},selected=0,hasBall=true;
+
+let seconds=180,interval=null,bs=0,rs=0;
+
+function setup(){
+
+blue=Array.from({length:7},(_,i)=>({x:130+(i%3)*65,y:65+Math.floor(i/3)*115}));
+
+red=Array.from({length:7},(_,i)=>({x:670-(i%3)*65,y:65+Math.floor(i/3)*115}));
+
+selected=0;ball={x:blue[3].x,y:blue[3].y};hasBall=true;draw();
+
+}
+
+function draw(){
+
+ctx.clearRect(0,0,800,400);
+
+ctx.fillStyle="#c99a63";ctx.fillRect(0,0,800,400);
+
+ctx.strokeStyle="white";ctx.lineWidth=4;
+
+ctx.strokeRect(3,3,794,394);
+
+ctx.beginPath();ctx.moveTo(400,0);ctx.lineTo(400,400);ctx.stroke();
+
+ctx.beginPath();ctx.arc(400,200,70,0,Math.PI*2);ctx.stroke();
+
+ctx.strokeRect(0,120,70,160);ctx.strokeRect(730,120,70,160);
+
+ctx.beginPath();ctx.arc(0,200,90,-Math.PI/2,Math.PI/2);ctx.stroke();
+
+ctx.beginPath();ctx.arc(800,200,90,Math.PI/2,Math.PI*1.5);ctx.stroke();
+
+function group(arr,color){
+
+arr.forEach((p,i)=>{
+
+ctx.fillStyle=color;ctx.beginPath();ctx.arc(p.x,p.y,19,0,Math.PI*2);ctx.fill();
+
+ctx.strokeStyle=i===selected&&arr===blue?"yellow":"white";ctx.lineWidth=4;ctx.stroke();
+
+ctx.fillStyle="white";ctx.font="bold 15px Arial";ctx.textAlign="center";ctx.fillText(i+1,p.x,p.y+5);
+
+});
+
+}
+
+group(blue,"#1269ce");group(red,"#d93636");
+
+ctx.fillStyle="white";ctx.beginPath();ctx.arc(ball.x,ball.y,9,0,Math.PI*2);ctx.fill();
+
+ctx.strokeStyle="black";ctx.stroke();
+
+}
+
+function start(){
+
+if(interval)return;
+
+interval=setInterval(()=>{
+
+if(seconds>0){seconds--;updateClock();moveAI();draw();}
+
+else{pause();$("matchInfo").textContent="試合終了！";}
+
+},1000);
+
+}
+
+function pause(){clearInterval(interval);interval=null}
+
+function updateClock(){$("clock").textContent=String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0")}
+
+function resetMatch(){pause();seconds=180;bs=0;rs=0;hasBall=true;$("score").textContent="0 - 0";setup();updateClock()}
+
+function switchPlayer(){selected=(selected+1)%7;draw()}
+
+function moveAI(){
+
+red.forEach((p,i)=>{
+
+let target=ball;
+
+let dx=target.x-p.x,dy=target.y-p.y,d=Math.hypot(dx,dy);
+
+if(d>25){p.x+=dx/d*2;p.y+=dy/d*2;}
+
+});
+
+}
+
+function passBall(){
+
+let p=blue[selected],next=blue[(selected+1)%7];
+
+ball={x:next.x,y:next.y};hasBall=true;
+
+selected=(selected+1)%7;draw();
+
+}
+
+function shoot(){
+
+let p=blue[selected];
+
+if(Math.abs(ball.x-p.x)>45||Math.abs(ball.y-p.y)>45)return alert("ボールを持っている選手を選んでね。");
+
+if(Math.random()>.35){bs++;$("matchInfo").textContent="GOAL!!";}
+
+else $("matchInfo").textContent="シュート失敗！";
+
+$("score").textContent=bs+" - "+rs;
+
+ball={x:400,y:200};setup();draw();
+
+}
+
+$("court").addEventListener("pointerdown",e=>{
+
+let r=$("court").getBoundingClientRect();
+
+let x=(e.clientX-r.left)*800/r.width,y=(e.clientY-r.top)*400/r.height;
+
+let nearby=blue.findIndex(p=>Math.hypot(p.x-x,p.y-y)<30);
+
+if(nearby>=0){selected=nearby;return draw();}
+
+blue[selected].x=x;blue[selected].y=y;
+
+if(hasBall){ball.x=x;ball.y=y;}
+
+draw();
+
+});
+
+setup();updateClock();render();
+
 </script>
+
 </body>
+
 </html>
