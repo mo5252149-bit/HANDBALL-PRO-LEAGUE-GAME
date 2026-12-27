@@ -2,363 +2,755 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>HANDBALL PRO LEAGUE</title>
 <style>
+:root{--bg:#0b1220;--panel:#131f33;--panel2:#1b2b45;--line:#2b405f;--txt:#eef4ff;--muted:#9db0cc;--blue:#4ea1ff;--green:#39c98a;--red:#ff6878;--gold:#f6c85f}
 *{box-sizing:border-box}
-body{margin:0;background:#101827;color:#fff;font-family:Arial,sans-serif}
-header{background:#192941;text-align:center;padding:20px;border-bottom:3px solid #e8ad32}
-header h1{color:#f5bd45;margin:0;font-size:25px}
-header p{color:#aebbd0;font-size:12px}
-.money{text-align:center;background:#263750;padding:13px;color:#ffd15c;font-weight:bold}
-nav{display:flex;flex-wrap:wrap;justify-content:center;background:#1b2940}
-nav button{border:0;background:none;color:white;padding:14px 12px;cursor:pointer}
-nav button.active{background:#e8ad32;color:#111;font-weight:bold}
-main{max-width:1100px;margin:auto;padding:16px}
-.panel{background:#1b2940;border:1px solid #394c68;border-radius:12px;padding:17px;margin-bottom:15px}
-h2{color:#f5bd45;margin-top:0}
-input,select{width:100%;padding:12px;margin:7px 0 14px;background:#101827;color:white;border:1px solid #536780;border-radius:6px}
-button.action{background:#e8ad32;color:#111;border:0;padding:11px 15px;border-radius:7px;font-weight:bold;cursor:pointer}
-button.secondary{background:#40546e;color:white;border:0;padding:9px;border-radius:6px}
-button:disabled{opacity:.35}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
-.card{background:#293b55;border-radius:9px;padding:14px}
-.small{font-size:12px;color:#aebbd0}
-.hidden{display:none!important}
-table{width:100%;border-collapse:collapse;font-size:12px}
-th,td{text-align:center;padding:9px 4px;border-bottom:1px solid #455872}
-th{color:#f5bd45}
-#creation{max-width:500px;margin:35px auto;padding:15px}
+body{margin:0;background:linear-gradient(145deg,#07101d,#101d31 55%,#091321);color:var(--txt);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif}
+header{padding:18px 16px;border-bottom:1px solid var(--line);background:#0b1525;position:sticky;top:0;z-index:5}
+.brand{font-weight:900;letter-spacing:1.5px;font-size:20px}
+.sub{font-size:11px;color:var(--muted);margin-top:3px}
+.wrap{max-width:1180px;margin:auto;padding:14px}
+.topline{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:130px;flex:1}
+.stat small{display:block;color:var(--muted);font-size:11px}
+.stat b{font-size:19px}
+nav{display:flex;gap:7px;overflow:auto;padding:5px 0 12px}
+button{border:1px solid var(--line);background:var(--panel2);color:var(--txt);padding:10px 13px;border-radius:9px;font-weight:700;cursor:pointer;white-space:nowrap}
+button:hover{border-color:var(--blue);filter:brightness(1.12)}
+button.primary{background:#1767bd;border-color:#398fe7}
+button.good{background:#126c4b;border-color:#2ca879}
+button.danger{background:#752b3a;border-color:#b94b5d}
+button:disabled{opacity:.4;cursor:not-allowed}
+.panel{background:rgba(19,31,51,.96);border:1px solid var(--line);border-radius:14px;padding:15px;margin:10px 0}
+h2{font-size:19px;margin:0 0 12px}
+h3{font-size:15px;margin:0 0 9px}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+input,select{background:#091525;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:10px;max-width:100%}
+input{width:100%}
+.field{min-width:150px;flex:1}
+.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:9px 7px;border-bottom:1px solid #263851}
+th{color:var(--muted);font-size:11px;white-space:nowrap}
+.scroll{overflow:auto}
+.pill{display:inline-block;border-radius:30px;padding:3px 8px;background:#263b59;font-size:11px}
+.pill.green{background:#15583f}
+.pill.red{background:#642b39}
+.pill.gold{background:#59491f}
+.cardgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.clubcard{background:#0d192a;border:1px solid var(--line);padding:12px;border-radius:11px}
+.player{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.player b{font-size:14px}
+.rating{font-weight:900;color:var(--gold);font-size:18px}
+.notice{padding:11px;border-radius:9px;background:#102c46;border:1px solid #24547a;margin:8px 0;font-size:13px}
+.goodtxt{color:var(--green)}
+.badtxt{color:var(--red)}
+.goldtxt{color:var(--gold)}
+.court{position:relative;background:#c98b4d;border:5px solid #f4e2c6;border-radius:9px;height:310px;overflow:hidden;margin-top:10px}
+.court:before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:2px solid #fff}
+.center{position:absolute;width:100px;height:100px;border:2px solid #fff;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%)}
+.arc{position:absolute;width:145px;height:210px;border:2px solid #fff;top:50%;transform:translateY(-50%);border-radius:50%}
+.arc.left{left:-80px}
+.arc.right{right:-80px}
+.dot{position:absolute;width:13px;height:13px;border-radius:50%;background:#123f9c;border:2px solid white;transform:translate(-50%,-50%);transition:all .35s}
+.dot.redteam{background:#b52738}
+.ball{position:absolute;width:12px;height:12px;border-radius:50%;background:#fff500;border:2px solid #664a00;left:50%;top:50%;transition:all .3s}
+#log{height:110px;overflow:auto;background:#081321;border-radius:8px;padding:8px;font-size:12px;line-height:1.7}
+.hidden{display:none}
+.footer{color:#7086a5;font-size:11px;text-align:center;padding:20px}
+@media(max-width:600px){.brand{font-size:17px}.court{height:250px}table{font-size:12px}th,td{padding:7px 5px}.stat{min-width:100px}}
 </style>
 </head>
 <body>
-
 <header>
-<h1>HANDBALL PRO LEAGUE</h1>
-<p>BUILD YOUR CLUB. RULE THE LEAGUE.</p>
+<div class="brand">🏆 HANDBALL PRO LEAGUE</div>
+<div class="sub">CLUB MANAGEMENT & LEAGUE SIMULATOR</div>
 </header>
 
-<div id="creation">
-<div class="panel">
-<h2>CREATE YOUR CLUB</h2>
-<p>最初に自分のクラブを作成しよう。</p>
-<label>チーム名</label>
-<input id="teamName" placeholder="チーム名">
+<div class="wrap">
+<div id="setup" class="panel">
+<h2>クラブを設立しよう</h2>
+<p class="muted small">12チーム・200選手のリーグが始まります。</p>
+<div class="row">
+<div class="field">
+<label>クラブ名</label>
+<input id="clubName" maxlength="20" placeholder="例：千曲フェニックス">
+</div>
+<div class="field">
 <label>チームカラー</label>
-<select id="teamColor">
-<option value="#2459b5">ブルー</option>
-<option value="#c52b35">レッド</option>
-<option value="#15945b">グリーン</option>
-<option value="#e5a928">イエロー</option>
-<option value="#743ca8">パープル</option>
-<option value="#222222">ブラック</option>
-</select>
-<label>ホームアリーナ</label>
-<input id="arenaName" placeholder="アリーナ名">
-<button class="action" onclick="createClub()">チームを作成</button>
+<input id="clubColor" type="color" value="#2878d0">
+</div>
+</div>
+<div class="row" style="margin-top:12px">
+<button class="primary" onclick="startGame()">クラブを設立してゲーム開始</button>
 </div>
 </div>
 
 <div id="game" class="hidden">
-<div class="money">
-H-BALL MONEY：¥<span id="money">100,000,000</span>
+<div class="topline">
+<div class="stat"><small>所持金 / H-BALL MONEY</small><b id="money">500万円</b></div>
+<div class="stat"><small>シーズン</small><b id="season">1</b></div>
+<div class="stat"><small>リーグ戦</small><b id="progress">0 / 22 試合</b></div>
+<div class="stat"><small>次の対戦</small><b id="nextOpponent">-</b></div>
 </div>
 
 <nav>
-<button class="active" onclick="page('home',this)">HOME</button>
-<button onclick="page('team',this)">TEAM</button>
-<button onclick="page('league',this)">リーグ表・順位</button>
-<button onclick="page('market',this)">選手市場</button>
-<button onclick="page('sponsor',this)">スポンサー契約</button>
-<button onclick="page('match',this)">MATCH</button>
+<button onclick="showPage('home')">HOME</button>
+<button onclick="showPage('team')">TEAM</button>
+<button onclick="showPage('league')">リーグ表・順位</button>
+<button onclick="showPage('market')">選手市場</button>
+<button onclick="showPage('sponsor')">スポンサー契約</button>
+<button class="primary" onclick="showPage('match')">PLAY GAME</button>
 </nav>
 
-<main>
 <section id="home" class="page">
 <div class="panel">
-<h2>CLUB HOME</h2>
-<h3 id="clubTitle"></h3>
-<p id="arenaTitle" class="small"></p>
-<div class="grid">
-<div class="card">所属選手<h2 id="playerCount">0</h2></div>
-<div class="card">スポンサー<h2 id="sponsorCount">0/3</h2></div>
-<div class="card">勝ち点<h2 id="points">0</h2></div>
-</div>
-</div>
-<div class="panel">
-<h2>試合報酬</h2>
-<p>勝利：500万円</p>
-<p>引き分け：200万円</p>
-<p>敗北：0円</p>
+<h2 id="welcome">HOME</h2>
+<div class="notice">ホーム＆アウェーの2回総当たり。勝利2点・引き分け1点・敗北0点です。</div>
+<div class="cardgrid" id="homeCards"></div>
 </div>
 </section>
 
 <section id="team" class="page hidden">
 <div class="panel">
-<h2>MY TEAM</h2>
-<div id="roster" class="grid"></div>
+<div class="row between">
+<h2>TEAM / 所属選手</h2>
+<span class="pill" id="rosterCount"></span>
+</div>
+<div class="scroll">
+<table>
+<thead><tr><th>背番号</th><th>選手名</th><th>ポジション</th><th>能力</th><th>年齢</th><th>年俸</th></tr></thead>
+<tbody id="rosterRows"></tbody>
+</table>
+</div>
 </div>
 </section>
 
 <section id="league" class="page hidden">
 <div class="panel">
-<h2>LEAGUE TABLE</h2>
+<h2>リーグ順位表</h2>
+<div class="scroll">
 <table>
-<thead><tr>
-<th>順位</th><th>チーム</th><th>試合</th>
-<th>勝</th><th>分</th><th>敗</th>
-<th>得失点</th><th>勝点</th>
-</tr></thead>
+<thead><tr><th>順位</th><th>クラブ</th><th>試合</th><th>勝</th><th>分</th><th>敗</th><th>得失点</th><th>勝点</th></tr></thead>
 <tbody id="leagueRows"></tbody>
 </table>
+</div>
+</div>
+<div class="panel">
+<h2>試合日程</h2>
+<div class="scroll">
+<table>
+<thead><tr><th>節</th><th>ホーム</th><th>スコア</th><th>アウェー</th><th>状態</th></tr></thead>
+<tbody id="fixtureRows"></tbody>
+</table>
+</div>
 </div>
 </section>
 
 <section id="market" class="page hidden">
 <div class="panel">
-<h2>PLAYER MARKET</h2>
-<p class="small">能力70〜100の選手を獲得しよう。</p>
-<div id="marketPlayers" class="grid"></div>
+<h2>選手取引</h2>
+<div class="notice">獲得：他クラブの選手を移籍金で獲得できます。放出：自クラブの選手をフリー選手として市場へ放出します。選手は重複所属しません。</div>
+<div class="row">
+<button id="buyTab" class="primary" onclick="marketMode='buy';renderMarket()">獲得</button>
+<button id="sellTab" onclick="marketMode='sell';renderMarket()">放出</button>
+<div class="field">
+<label>選手検索</label>
+<input id="playerSearch" placeholder="選手名で検索" oninput="renderMarket()">
+</div>
+<div class="field">
+<label>ポジション</label>
+<select id="positionFilter" onchange="renderMarket()">
+<option value="">すべて</option>
+<option>GK</option><option>LW</option><option>LB</option><option>CB</option><option>RB</option><option>RW</option><option>PV</option>
+</select>
+</div>
+</div>
+<div id="marketContent" class="cardgrid" style="margin-top:12px"></div>
 </div>
 </section>
 
 <section id="sponsor" class="page hidden">
 <div class="panel">
-<h2>SPONSOR MARKET</h2>
-<p>スポンサーは最大3社まで契約可能。</p>
-<div id="sponsorList" class="grid"></div>
-</div>
-<div class="panel">
-<h2>契約中のスポンサー</h2>
-<div id="mySponsors"></div>
+<h2>スポンサー契約</h2>
+<p class="muted small">最大3社と契約可能。契約中は試合ごとにスポンサー収入を獲得します。</p>
+<div id="sponsorStatus"></div>
+<div class="cardgrid" id="sponsorCards"></div>
 </div>
 </section>
 
 <section id="match" class="page hidden">
 <div class="panel">
-<h2>MATCH</h2>
-<p>試合AI・選手操作・ボールの動きは次の開発段階で実装するよ。</p>
+<h2>次のリーグ戦</h2>
+<div id="matchInfo" class="notice"></div>
+<div class="row">
+<button class="primary" id="playButton" onclick="playMatch()">試合を開始する</button>
+<button onclick="showPage('league')">日程を確認</button>
+</div>
+<div id="matchResult" class="hidden">
+<div class="court" id="court">
+<div class="center"></div>
+<div class="arc left"></div>
+<div class="arc right"></div>
+<div id="dots"></div>
+<div class="ball" id="ball"></div>
+</div>
+<div id="scoreLine" class="notice"></div>
+<div id="log"></div>
+</div>
 </div>
 </section>
-</main>
+</div>
+<div class="footer">HANDBALL PRO LEAGUE · ブラウザ内セーブ対応</div>
 </div>
 
 <script>
-const names=[
-"佐藤翔","田中海斗","鈴木蓮","山本大地","高橋悠真",
-"小林陸","伊藤健","渡辺颯","中村蒼","加藤大翔",
-"吉田湊","山田陽斗","松本玲央","井上拓海","木村悠斗",
-"林大和","清水颯太","山口蓮斗","森田陽向","池田直樹",
-"橋本陸斗","石川颯","前田悠","藤田大輝","岡本海",
-"後藤拓真","長谷川蓮","村上颯真","近藤陽","石井悠人",
-"坂本大河","遠藤蒼太","青木翔太","藤井健太","西村玲",
-"福田陽介","太田陸","三浦颯","岡田真和","原田大樹",
-"酒井悠真","横山蓮","宮崎蒼","大野海斗","安藤翔",
-"河野大和","丸山陽斗","新井颯太","小川陸","武田悠斗"
+const POS=['GK','LW','LB','CB','RB','RW','PV'];
+
+const firstJP=['川田','中村','佐藤','鈴木','高橋','田中','小林','伊藤','渡辺','山本','加藤','吉田','山田','松本','井上','木村','林','清水','斎藤','森','池田','橋本','阿部','石川','山口','前田','藤田','岡田','後藤','長谷川','村上','近藤','石井','坂本','遠藤','青木','藤井','西村','福田','太田'];
+const givenJP=['陽輝','匠','悠真','蓮','大翔','颯太','湊','蒼','陸','悠斗','健太','翔','拓海','大和','直樹','駿','優','晴','海斗','樹','涼','一輝','拓也','玲央','光','悠','隼人','颯','奏太','瑛太'];
+const firstForeign=['ヨハン','ルーカス','マティアス','アレックス','ニコ','エミル','オリバー','ミゲル','カルロス','レオン','マルコ','ダニエル','トーマス','エリアス','ノア','ヴィクトル','ラファエル','フェリペ','アンドレ','イヴァン'];
+const lastForeign=['バラスケス','シュミット','ヨルゲンセン','ペデルセン','ノバック','ガルシア','ロペス','ミュラー','ハンセン','コヴァチ','マルティネス','ロッシ','アンダーソン','モレノ','ペトロフ','シルバ','ベルグ','デュポン','コスタ','ラルセン'];
+
+const clubNames=[
+'信州ブルーファルコン',
+'東京ヴァルキリーズ',
+'大阪ブレイザーズ',
+'横浜グリフィンズ',
+'名古屋フェニックス',
+'福岡ヴォルテックス',
+'北海道ノーススターズ',
+'京都サムライズ',
+'神戸アイアンウォール',
+'仙台ライトニング',
+'広島レッドアローズ'
 ];
 
-const foreign=[
-["Lukas Muller","ドイツ"],["Erik Andersson","スウェーデン"],
-["Lucas Martin","フランス"],["Nikola Petrovic","セルビア"],
-["Ivan Kovacic","クロアチア"],["Pavel Novak","チェコ"],
-["Carlos Garcia","スペイン"],["Joao Silva","ポルトガル"],
-["Mikkel Hansen","デンマーク"],["Adam Nagy","ハンガリー"],
-["Andrei Popescu","ルーマニア"],["Oleksandr Bondar","ウクライナ"],
-["Ahmed Hassan","エジプト"],["Youssef Ben Ali","チュニジア"],
-["Mateo Fernandez","アルゼンチン"],["Gabriel Santos","ブラジル"],
-["James Wilson","アメリカ"],["Sean Murphy","アイルランド"],
-["Kim Min-jun","韓国"],["Jonas Weber","ドイツ"],
-["Felix Schmidt","ドイツ"],["Oscar Lindberg","スウェーデン"],
-["Hugo Dubois","フランス"],["Marko Jovanovic","セルビア"],
-["Luka Horvat","クロアチア"],["Tomas Dvorak","チェコ"],
-["Diego Lopez","スペイン"],["Tiago Costa","ポルトガル"],
-["Emil Nielsen","デンマーク"],["Bence Toth","ハンガリー"],
-["Vlad Ionescu","ルーマニア"],["Dmytro Shevchenko","ウクライナ"],
-["Omar Ibrahim","エジプト"],["Karim Mansour","エジプト"],
-["Santiago Ruiz","アルゼンチン"],["Pedro Oliveira","ブラジル"],
-["Michael Johnson","アメリカ"],["Patrick Kelly","アイルランド"],
-["Park Ji-hoon","韓国"],["Stefan Bauer","ドイツ"],
-["Anders Holm","スウェーデン"],["Pierre Moreau","フランス"],
-["Dusan Markovic","セルビア"],["Ante Babic","クロアチア"],
-["Jan Svoboda","チェコ"],["Pablo Torres","スペイン"],
-["Rafael Mendes","ポルトガル"],["Magnus Larsen","デンマーク"],
-["David Nagy","ハンガリー"],["Alexandru Stan","ルーマニア"]
+const clubColors=['#2684d9','#c43b55','#f0a22e','#4b72b8','#e34b36','#168a75','#8d65bf','#d2a62c','#526b7c','#34a3a8','#c55b28'];
+
+const sponsors=[
+{name:'NEXUS株式会社',fee:100,per:80},
+{name:'POWER DRINK',fee:150,per:120},
+{name:'FUTURE BANK',fee:200,per:150},
+{name:'SPORTS LIFE',fee:80,per:65},
+{name:'GLOBAL SPORTS',fee:250,per:180},
+{name:'NEXT GENERATION',fee:120,per:100}
 ];
 
-const pos=["LW","LB","CB","RB","RW","PV","GK"];
-let data={
-club:null,money:100000000,roster:[],market:[],sponsors:[],league:[]
-};
+let state=null;
+let marketMode='buy';
+let matchTimer=null;
+
+const yen=n=>Math.round(n).toLocaleString('ja-JP')+'万円';
+function rnd(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+
+function makePlayer(i){
+ let foreign=i>=100;
+ let name=foreign
+ ?firstForeign[(i-100)%20]+'・'+lastForeign[Math.floor((i-100)/20)%20]
+ :firstJP[i%40]+' '+givenJP[Math.floor(i/40)%30];
+
+ let pos=POS[i%7];
+ let rating=i<5?100:rnd(70,99);
+
+ if(i===0)name='川田 陽輝';
+ if(i===1)name='ヨハン・バラスケス';
+ if(i===2)name='中村 匠';
+
+ return {
+ id:i+1,
+ name,
+ pos,
+ rating,
+ age:rnd(18,34),
+ salary:Math.max(80,rating*15),
+ club:null,
+ number:0
+ };
+}
+
+function makeFixtures(n){
+ let arr=Array.from({length:n},(_,i)=>i);
+ let rounds=[];
+
+ for(let r=0;r<arr.length-1;r++){
+  let games=[];
+  for(let i=0;i<arr.length/2;i++){
+   let a=arr[i];
+   let b=arr[arr.length-1-i];
+   games.push({
+    home:r%2?b:a,
+    away:r%2?a:b,
+    round:r+1,
+    done:false,
+    hs:null,
+    as:null
+   });
+  }
+
+  rounds.push(games);
+  arr=[arr[0],arr[arr.length-1],...arr.slice(1,-1)];
+ }
+
+ let second=rounds.map(games=>games.map(g=>({
+  home:g.away,
+  away:g.home,
+  round:g.round+rounds.length,
+  done:false,
+  hs:null,
+  as:null
+ })));
+
+ return rounds.flat().concat(second.flat());
+}
+
+function initialState(name,color){
+ let clubs=[{
+  id:0,name,color,players:[],
+  played:0,w:0,d:0,l:0,gf:0,ga:0,pts:0
+ }];
+
+ clubNames.forEach((n,i)=>{
+  clubs.push({
+   id:i+1,name:n,color:clubColors[i],players:[],
+   played:0,w:0,d:0,l:0,gf:0,ga:0,pts:0
+  });
+ });
+
+ let players=Array.from({length:200},(_,i)=>makePlayer(i));
+ let shuffled=[...players].sort(()=>Math.random()-.5);
+ let idx=0;
+
+ clubs.forEach((c,ci)=>{
+  let count=ci<8?17:16;
+  for(let j=0;j<count;j++){
+   let p=shuffled[idx++];
+   p.club=c.id;
+   p.number=j+1;
+   c.players.push(p.id);
+  }
+ });
+
+ return {
+  clubName:name,
+  clubColor:color,
+  money:500,
+  season:1,
+  clubs,
+  players,
+  fixtures:makeFixtures(clubs.length),
+  sponsors:[],
+  playedMatches:0
+ };
+}
 
 function save(){
-localStorage.setItem("HPL_SAVE",JSON.stringify(data));
+ localStorage.setItem('hpl_save',JSON.stringify(state));
 }
-function money(n){return Math.floor(n).toLocaleString("ja-JP")}
-function createLeague(){
-let teams=["TOKYO IMPULSE","OSAKA FALCONS","NAGANO WOLVES",
-"YOKOHAMA MARINERS","NAGOYA BLAZERS","FUKUOKA STORM",
-"SAPPORO NORTH","KYOTO PHOENIX","KOBE TITANS","SENDAI THUNDER",
-"HIROSHIMA RAVENS","SHIZUOKA DRAGONS"];
-data.league=teams.map(name=>({
-name,played:0,w:0,d:0,l:0,gf:0,ga:0,pts:0
-}));
-}
-function createMarket(){
-let list=[
-["川田 陽輝","日本","CB",3,100],
-["ヨハン・バラスケス","スペイン","CB",3,100],
-["中村 匠","日本","GK",0,100]
-];
-names.forEach((n,i)=>{
-list.push([n,"日本",pos[i%7],i%6+1,70+i%26]);
-});
-foreign.forEach((f,i)=>{
-list.push([f[0],f[1],pos[i%7],i%6+1,70+i%26]);
-});
-return list.map((p,i)=>({
-id:i,name:p[0],country:p[1],position:p[2],
-defense:p[2]==="GK"?0:p[3],
-ability:p[4],
-price:p[4]*p[4]*10000
-}));
-}
-function createClub(){
-let name=document.getElementById("teamName").value.trim();
-if(!name){alert("チーム名を入力してね");return}
-data.club={
-name,arena:document.getElementById("arenaName").value,
-color:document.getElementById("teamColor").value
-};
-data.money=100000000;
-data.roster=[];
-data.sponsors=[];
-data.market=createMarket();
-createLeague();
-save();
-start();
-}
-function start(){
-document.getElementById("creation").classList.add("hidden");
-document.getElementById("game").classList.remove("hidden");
-refresh();
-}
-function page(id,btn){
-document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));
-document.getElementById(id).classList.remove("hidden");
-document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
-btn.classList.add("active");
-refresh();
-}
-function refresh(){
-if(!data.club)return;
-document.getElementById("money").textContent=money(data.money);
-document.getElementById("clubTitle").textContent=data.club.name;
-document.getElementById("arenaTitle").textContent="ARENA："+data.club.arena;
-document.getElementById("playerCount").textContent=data.roster.length;
-document.getElementById("sponsorCount").textContent=data.sponsors.length+"/3";
-document.getElementById("points").textContent=
-data.league.find(t=>t.name===data.club.name)?.pts||0;
-renderRoster();renderMarket();renderSponsors();renderLeague();
-}
-function renderRoster(){
-document.getElementById("roster").innerHTML=
-data.roster.map((p,i)=>`
-<div class="card">
-<h3>${p.name}</h3>
-<p>${p.country} ・ ${p.position}</p>
-<p>能力：${p.ability}</p>
-<p>守備位置：${p.defense?p.defense+"枚目":"GK固定"}</p>
-<p>価格：¥${money(p.price)}</p>
-<button class="secondary" onclick="sell(${i})">売却する</button>
-</div>`).join("")||"所属選手はいません。";
-}
-function renderMarket(){
-document.getElementById("marketPlayers").innerHTML=
-data.market.map((p,i)=>`
-<div class="card">
-<h3>${p.name}</h3>
-<p>${p.country} ・ ${p.position}</p>
-<p>能力：${p.ability}</p>
-<p>守備位置：${p.defense?p.defense+"枚目":"GK固定"}</p>
-<p>価格：¥${money(p.price)}</p>
-<button class="action" onclick="buy(${i})"
-${data.money<p.price?"disabled":""}>購入する</button>
-</div>`).join("");
-}
-function buy(i){
-let p=data.market[i];
-if(!p||data.money<p.price)return;
-if(!confirm(p.name+"を購入しますか？"))return;
-data.money-=p.price;
-data.roster.push(p);
-data.market.splice(i,1);
-save();refresh();
-}
-function sell(i){
-let p=data.roster[i];
-if(!p)return;
-let price=Math.floor(p.price*.8);
-if(!confirm(p.name+"を"+money(price)+"円で売却しますか？"))return;
-data.money+=price;
-data.market.push(p);
-data.roster.splice(i,1);
-save();refresh();
-}
-const sponsorOptions=[
-{name:"NEXUS株式会社",fee:20000000,reward:5000000},
-{name:"POWER DRINK",fee:10000000,reward:3000000},
-{name:"FUTURE BANK",fee:50000000,reward:8000000},
-{name:"SPORTS LIFE",fee:15000000,reward:4000000},
-{name:"GLOBAL SPORTS",fee:30000000,reward:6000000},
-{name:"NEXT GENERATION",fee:5000000,reward:2000000}
-];
-function renderSponsors(){
-document.getElementById("sponsorList").innerHTML=
-sponsorOptions.map((s,i)=>`
-<div class="card">
-<h3>${s.name}</h3>
-<p>契約金：¥${money(s.fee)}</p>
-<p>試合ごと：¥${money(s.reward)}</p>
-<button class="action" onclick="contract(${i})"
-${data.money<s.fee||data.sponsors.length>=3||
-data.sponsors.some(x=>x.name===s.name)?"disabled":""}>
-契約する</button>
-</div>`).join("");
-document.getElementById("mySponsors").innerHTML=
-data.sponsors.map(s=>`
-<div class="card">
-<b>${s.name}</b>
-<p>残り契約試合：${s.remaining}試合</p>
-<p>収入：¥${money(s.reward)} / 試合</p>
-</div>`).join("")||"契約中のスポンサーはいません。";
-}
-function contract(i){
-let s=sponsorOptions[i];
-if(data.sponsors.length>=3||data.money<s.fee)return;
-if(data.sponsors.some(x=>x.name===s.name))return;
-if(!confirm(s.name+"と契約しますか？"))return;
-data.money-=s.fee;
-data.sponsors.push({...s,remaining:10});
-save();refresh();
-}
-function renderLeague(){
-let rows=[...data.league].sort((a,b)=>
-b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga));
-document.getElementById("leagueRows").innerHTML=
-rows.map((t,i)=>`
-<tr><td>${i+1}</td><td>${t.name}</td>
-<td>${t.played}</td><td>${t.w}</td><td>${t.d}</td>
-<td>${t.l}</td><td>${t.gf-t.ga}</td><td>${t.pts}</td></tr>`
-).join("");
-}
+
 function load(){
-try{
-let saved=localStorage.getItem("HPL_SAVE");
-if(saved)data=JSON.parse(saved);
-}catch(e){}
+ try{return JSON.parse(localStorage.getItem('hpl_save'))}
+ catch(e){return null}
 }
-load();
-if(data.club)start();
+
+function startGame(){
+ let n=document.getElementById('clubName').value.trim();
+ if(!n){alert('クラブ名を入力してください');return}
+
+ state=initialState(n,document.getElementById('clubColor').value);
+
+ document.getElementById('setup').classList.add('hidden');
+ document.getElementById('game').classList.remove('hidden');
+
+ save();
+ refresh();
+ showPage('home');
+}
+
+function own(){return state.clubs[0]}
+function playerById(id){return state.players.find(p=>p.id===id)}
+function clubById(id){return state.clubs.find(c=>c.id===id)}
+
+function showPage(id){
+ document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));
+ document.getElementById(id).classList.remove('hidden');
+
+ if(id==='market')renderMarket();
+ if(id==='team')renderTeam();
+ if(id==='league')renderLeague();
+ if(id==='sponsor')renderSponsors();
+ if(id==='match')renderMatchInfo();
+}
+
+function refresh(){
+ document.getElementById('money').textContent=yen(state.money);
+ document.getElementById('season').textContent=state.season;
+ document.getElementById('progress').textContent=own().played+' / 22 試合';
+
+ let next=state.fixtures.find(f=>!f.done);
+ document.getElementById('nextOpponent').textContent=
+ next?(next.home===0?clubById(next.away).name:next.away===0?clubById(next.home).name:'リーグ戦'):'終了';
+
+ document.getElementById('welcome').textContent=own().name+' のクラブ運営';
+
+ document.getElementById('homeCards').innerHTML=`
+ <div class="clubcard"><small class="muted">所属選手</small><h2>${own().players.length}人</h2></div>
+ <div class="clubcard"><small class="muted">スポンサー</small><h2>${state.sponsors.length}/3社</h2></div>
+ <div class="clubcard"><small class="muted">総試合数</small><h2>${own().played}/22</h2></div>`;
+
+ save();
+}
+
+function renderTeam(){
+ let list=own().players.map(playerById).filter(Boolean);
+
+ document.getElementById('rosterCount').textContent=list.length+'人';
+
+ document.getElementById('rosterRows').innerHTML=list
+ .sort((a,b)=>a.number-b.number)
+ .map(p=>`
+ <tr>
+ <td>${p.number}</td>
+ <td><b>${p.name}</b></td>
+ <td>${p.pos}</td>
+ <td class="goldtxt"><b>${p.rating}</b></td>
+ <td>${p.age}歳</td>
+ <td>${yen(p.salary)}</td>
+ </tr>`).join('');
+}
+
+function transferPrice(p){
+ if(p.rating===100)return 50000;
+ if(p.rating>=95)return rnd(20000,40000);
+ if(p.rating>=90)return rnd(10000,20000);
+ if(p.rating>=85)return rnd(5000,10000);
+ if(p.rating>=80)return rnd(2000,5000);
+ if(p.rating>=75)return rnd(1000,2000);
+ return rnd(500,1000);
+}
+
+function renderMarket(){
+ document.getElementById('buyTab').className=marketMode==='buy'?'primary':'';
+ document.getElementById('sellTab').className=marketMode==='sell'?'primary':'';
+
+ let q=(document.getElementById('playerSearch')?.value||'').toLowerCase();
+ let pos=document.getElementById('positionFilter')?.value||'';
+
+ let list=marketMode==='buy'
+ ?state.players.filter(p=>p.club!==0)
+ :own().players.map(playerById).filter(Boolean);
+
+ list=list.filter(p=>p.name.toLowerCase().includes(q)&&(!pos||p.pos===pos));
+
+ document.getElementById('marketContent').innerHTML=list.map(p=>{
+  let c=p.club===null?'フリー選手':clubById(p.club)?.name||'未所属';
+  let price=transferPrice(p);
+
+  return `
+  <div class="clubcard">
+   <div class="player">
+    <b>${p.name}</b>
+    <span class="rating">${p.rating}</span>
+   </div>
+   <p class="small muted">${p.pos} · ${p.age}歳 · ${c}</p>
+   <p class="small">移籍金目安：<b>${yen(price)}</b></p>
+   ${marketMode==='buy'
+    ?`<button class="good" onclick="buyPlayer(${p.id},${price})">獲得交渉</button>`
+    :`<button class="danger" onclick="releasePlayer(${p.id})">放出する</button>`}
+  </div>`;
+ }).join('')||'<div class="notice">該当する選手がいません。</div>';
+}
+
+function buyPlayer(id,price){
+ let p=playerById(id);
+ if(!p||p.club===0)return;
+
+ if(state.money<price){
+  alert('所持金が足りません。');
+  return;
+ }
+
+ if(!confirm(`${p.name}（能力${p.rating}）を移籍金${yen(price)}で獲得交渉しますか？`))return;
+
+ let from=p.club===null?null:clubById(p.club);
+ let success=p.club===null||Math.random()<(p.rating===100?.16:p.rating>=95?.35:.72);
+
+ if(!success){
+  alert('交渉はまとまりませんでした。条件を見直して再交渉してください。');
+  return;
+ }
+
+ if(from){
+  from.players=from.players.filter(x=>x!==p.id);
+  from.players.forEach((pid,i)=>playerById(pid).number=i+1);
+ }
+
+ state.money-=price;
+ p.club=0;
+ p.number=own().players.length+1;
+ own().players.push(p.id);
+
+ alert(`${p.name}の獲得に成功しました！`);
+ refresh();
+ renderMarket();
+}
+
+function releasePlayer(id){
+ let p=playerById(id);
+ if(!p||p.club!==0)return;
+
+ if(own().players.length<=7){
+  alert('選手が7人未満になる放出はできません。');
+  return;
+ }
+
+ if(!confirm(`${p.name}を放出してフリー選手市場に登録しますか？`))return;
+
+ own().players=own().players.filter(x=>x!==id);
+ own().players.forEach((pid,i)=>playerById(pid).number=i+1);
+
+ p.club=null;
+ p.number=0;
+
+ alert(`${p.name}を市場に放出しました。`);
+ refresh();
+ renderMarket();
+}
+
+function renderLeague(){
+ let sorted=[...state.clubs].sort((a,b)=>
+  b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf
+ );
+
+ document.getElementById('leagueRows').innerHTML=sorted.map((c,i)=>`
+ <tr>
+ <td>${i+1}</td>
+ <td><b>${c.name}</b>${c.id===0?' <span class="pill">MY CLUB</span>':''}</td>
+ <td>${c.played}</td>
+ <td>${c.w}</td>
+ <td>${c.d}</td>
+ <td>${c.l}</td>
+ <td>${c.gf-c.ga}</td>
+ <td><b>${c.pts}</b></td>
+ </tr>`).join('');
+
+ document.getElementById('fixtureRows').innerHTML=state.fixtures.map(f=>`
+ <tr>
+ <td>${f.round}</td>
+ <td>${clubById(f.home).name}</td>
+ <td>${f.done?f.hs+' - '+f.as:'-'}</td>
+ <td>${clubById(f.away).name}</td>
+ <td>${f.done?'<span class="pill green">終了</span>':'未実施'}</td>
+ </tr>`).join('');
+}
+
+function renderSponsors(){
+ document.getElementById('sponsorStatus').innerHTML=
+ `<p>契約中：<b>${state.sponsors.length}/3社</b></p>`+
+ state.sponsors.map(s=>`<span class="pill green">${s.name} · 試合ごと${yen(s.per)}</span>`).join(' ');
+
+ document.getElementById('sponsorCards').innerHTML=sponsors.map((s,i)=>{
+  let active=state.sponsors.some(x=>x.name===s.name);
+
+  return `
+  <div class="clubcard">
+   <h3>${s.name}</h3>
+   <p class="small muted">契約金：${yen(s.fee)} · 試合ごとの収入：${yen(s.per)}</p>
+   <button ${active||state.sponsors.length>=3?'disabled':''} class="good" onclick="signSponsor(${i})">
+   ${active?'契約中':'契約する'}
+   </button>
+  </div>`;
+ }).join('');
+}
+
+function signSponsor(i){
+ let s=sponsors[i];
+
+ if(state.sponsors.length>=3||state.sponsors.some(x=>x.name===s.name))return;
+
+ if(state.money<s.fee){
+  alert('契約金が足りません');
+  return;
+ }
+
+ if(!confirm(`${s.name}と契約しますか？`))return;
+
+ state.money-=s.fee;
+ state.sponsors.push({...s});
+
+ refresh();
+ renderSponsors();
+}
+
+function renderMatchInfo(){
+ let f=state.fixtures.find(x=>!x.done);
+
+ if(!f){
+  document.getElementById('matchInfo').textContent='今シーズンのリーグ戦は終了しました。';
+  document.getElementById('playButton').disabled=true;
+  return;
+ }
+
+ document.getElementById('playButton').disabled=false;
+
+ document.getElementById('matchInfo').textContent=
+ `第${f.round}節　${clubById(f.home).name} vs ${clubById(f.away).name}`+
+ (f.home===0||f.away===0?'（あなたのクラブの試合）':'（CPU同士の試合も同時に進行）');
+}
+
+function teamPower(c){
+ let ps=c.players.map(playerById).filter(Boolean);
+ if(!ps.length)return 70;
+
+ let avg=ps.reduce((s,p)=>s+p.rating,0)/ps.length;
+ let gk=ps.filter(p=>p.pos==='GK').sort((a,b)=>b.rating-a.rating)[0];
+
+ return avg+(gk?Math.max(0,gk.rating-avg)*.12:0);
+}
+
+function simScore(a,b){
+ let pa=teamPower(a);
+ let pb=teamPower(b);
+ let baseA=rnd(20,32);
+ let baseB=rnd(20,32);
+ let diff=(pa-pb)*.18;
+
+ return [
+  Math.max(10,Math.round(baseA+diff)),
+  Math.max(10,Math.round(baseB-diff))
+ ];
+}
+
+function updateClub(c,gf,ga){
+ c.played++;
+ c.gf+=gf;
+ c.ga+=ga;
+
+ if(gf>ga){c.w++;c.pts+=2}
+ else if(gf===ga){c.d++;c.pts++}
+ else{c.l++}
+}
+
+function playMatch(){
+ let pending=state.fixtures.filter(f=>!f.done);
+ if(!pending.length)return;
+
+ let thisRound=Math.min(...pending.map(f=>f.round));
+ let games=pending.filter(f=>f.round===thisRound);
+
+ let userGame=games.find(f=>f.home===0||f.away===0);
+ if(!userGame)userGame=games[0];
+
+ let lines=[];
+
+ games.forEach(f=>{
+  let [hs,as]=simScore(clubById(f.home),clubById(f.away));
+
+  f.hs=hs;
+  f.as=as;
+  f.done=true;
+
+  updateClub(clubById(f.home),hs,as);
+  updateClub(clubById(f.away),as,hs);
+
+  if(f===userGame){
+   lines.push(`${clubById(f.home).name} ${hs} - ${as} ${clubById(f.away).name}`);
+  }
+ });
+
+ let userHome=userGame.home===0;
+ let us=userHome?userGame.hs:userGame.as;
+ let them=userHome?userGame.as:userGame.hs;
+
+ let reward=us>them?500:us===them?200:0;
+ let sponsorIncome=state.sponsors.reduce((s,x)=>s+x.per,0);
+
+ state.money+=reward+sponsorIncome;
+ state.playedMatches++;
+
+ document.getElementById('matchResult').classList.remove('hidden');
+
+ document.getElementById('scoreLine').innerHTML=`
+ <b>${lines[0]}</b><br>
+ ${us>them?'<span class="goodtxt">WIN！勝利報酬 500万円</span>':us===them?'<span class="goldtxt">DRAW！引き分け報酬 200万円</span>':'<span class="badtxt">LOSE！敗北報酬なし</span>'}
+ · スポンサー収入 ${yen(sponsorIncome)}`;
+
+ const log=document.getElementById('log');
+ log.innerHTML='';
+
+ let events=[
+ '試合開始！',
+ '速攻からシュート！',
+ 'GKがセーブ！',
+ 'サイドから鋭いシュート！',
+ 'ディフェンスがパスをカット！',
+ 'ピボットへパスが通った！',
+ '強烈なロングシュート！',
+ '試合終了！'
+ ];
+
+ events.forEach((e,i)=>{
+  let div=document.createElement('div');
+  div.textContent=`${String(i*4).padStart(2,'0')}:00　${e}`;
+  log.appendChild(div);
+ });
+
+ animateCourt();
+ refresh();
+ renderMatchInfo();
+ save();
+}
+
+function animateCourt(){
+ const dots=document.getElementById('dots');
+ const ball=document.getElementById('ball');
+ dots.innerHTML='';
+
+ for(let i=0;i<12;i++){
+  let d=document.createElement('div');
+  d.className='dot '+(i>=6?'redteam':'');
+  d.style.left=(12+(i%6)*14+Math.random()*5)+'%';
+  d.style.top=(20+Math.floor(i/6)*55+Math.random()*20)+'%';
+  dots.appendChild(d);
+ }
+
+ let step=0;
+ if(matchTimer)clearInterval(matchTimer);
+
+ matchTimer=setInterval(()=>{
+  step++;
+  ball.style.left=(15+Math.random()*70)+'%';
+  ball.style.top=(15+Math.random()*70)+'%';
+
+  dots.querySelectorAll('.dot').forEach(d=>{
+   d.style.left=Math.max(5,Math.min(95,parseFloat(d.style.left)+(Math.random()*12-6)))+'%';
+   d.style.top=Math.max(8,Math.min(92,parseFloat(d.style.top)+(Math.random()*16-8)))+'%';
+  });
+
+  if(step>15)clearInterval(matchTimer);
+ },350);
+}
+
+function boot(){
+ let s=load();
+
+ if(s&&s.clubs&&s.players){
+  state=s;
+
+  document.getElementById('setup').classList.add('hidden');
+  document.getElementById('game').classList.remove('hidden');
+
+  refresh();
+  showPage('home');
+ }
+}
+
+boot();
 </script>
 </body>
 </html>
