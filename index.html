@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HANDBALL PRO LEAGUE v21 完全版</title>
+<title>HANDBALL PRO LEAGUE v21.1 完全版</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
@@ -253,7 +253,7 @@ tr.zone-relegate td:first-child{border-left:4px solid var(--red)}
   <div class="row" style="gap:12px">
     <div id="headerEmblem"></div>
     <div>
-      <div class="brand">HANDBALL PRO LEAGUE <span class="pill gold">v21 完全版 · 24 Teams</span></div>
+      <div class="brand">HANDBALL PRO LEAGUE <span class="pill gold">v21.1 完全版 · 24 Teams</span></div>
       <div class="sub">DIV 1 &amp; DIV 2 PROMOTION / RELEGATION SIMULATOR</div>
     </div>
   </div>
@@ -603,7 +603,7 @@ tr.zone-relegate td:first-child{border-left:4px solid var(--red)}
 <div id="nationalContent" style="margin-top:10px"></div>
 </div></section>
 </div>
-<div class="footer">HANDBALL PRO LEAGUE v21 完全版 · DIV 1 &amp; DIV 2 · 24 TEAMS · AUTO SAVE</div>
+<div class="footer">HANDBALL PRO LEAGUE v21.1 完全版 · DIV 1 &amp; DIV 2 · 24 TEAMS · AUTO SAVE</div>
 </div>
 
 <div id="playerModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeModal('playerModal')">
@@ -781,7 +781,7 @@ const sponsors=[
   {name:'ミズノ',fee:110,per:90}
 ];
 const countries=['🇯🇵 日本','🇩🇪 ドイツ','🇫🇷 フランス','🇩🇰 デンマーク','🇸🇪 スウェーデン','🇳🇴 ノルウェー','🇪🇸 スペイン','🇭🇷 クロアチア','🇮🇸 アイスランド','🇸🇮 スロベニア','🇵🇹 ポルトガル','🇪🇬 エジプト'];
-const SAVE_KEY='hpl_save_v21';
+const SAVE_KEY='hpl_save_v21_1';
 let S=null,marketMode='buy',leagueViewDiv=1,prevStandingsDiv=1,live=null,timer=null,htTimer=null,toTimer=null,cdTimer=null,passLineTimer=null,nationalTab='japan',skipping=false,matchSpeed=1;
 const $=id=>document.getElementById(id),rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a,yen=n=>Math.round(n).toLocaleString('ja-JP')+'万円',pick=a=>a&&a.length?a[rnd(0,a.length-1)]:null;
 
@@ -828,7 +828,13 @@ function ensureSafeState(){
   const d1Count = S.clubs.filter(c=>c.division===1).length;
   const d2Count = S.clubs.filter(c=>c.division===2).length;
   if(d1Count!==12 || d2Count!==12){
-    S.clubs.forEach((c,i)=>{ c.division = i<12 ? 1 : 2; });
+    const startDiv = S.clubs[0].division===2 ? 2 : 1;
+    S.clubs.forEach((c,i)=>{
+      if(c.id===0){c.division=startDiv;return;}
+      if(i<=11)c.division=1;
+      else if(i===23 && startDiv===2)c.division=1;
+      else c.division=2;
+    });
     rebuildDivisionFixtures();
   }
   if(!Array.isArray(S.fixturesD1)||!Array.isArray(S.fixturesD2))rebuildDivisionFixtures();
@@ -914,8 +920,7 @@ function initialState(name,color,emblem,startDiv=1){
   let clubs=[{id:0,name,color,emblem,division:startDiv,players:[],played:0,w:0,d:0,l:0,gf:0,ga:0,pts:0}];
   clubNames.forEach((n,i)=>{
     const col=clubColors[i];
-    const div=(startDiv===2 && i===10)?2:1;
-    clubs.push({id:i+1,name:n,color:col,emblem:autoEmblemConfig(i+1,n,col),division:div,players:[],played:0,w:0,d:0,l:0,gf:0,ga:0,pts:0});
+    clubs.push({id:i+1,name:n,color:col,emblem:autoEmblemConfig(i+1,n,col),division:1,players:[],played:0,w:0,d:0,l:0,gf:0,ga:0,pts:0});
   });
   div2Teams.forEach((t,i)=>{
     const id=12+i;
