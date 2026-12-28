@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HANDBALL PRO LEAGUE v27.5 超大型アップデート 完全版</title>
+<title>HANDBALL PRO LEAGUE v27.6 完全版</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
@@ -97,8 +97,6 @@ tr.zone-promote{background:rgba(16,185,129,.12)}
 tr.zone-promote td:first-child{border-left:4px solid var(--green)}
 tr.zone-relegate{background:rgba(244,63,94,.12)}
 tr.zone-relegate td:first-child{border-left:4px solid var(--red)}
-.zone-line-top td{border-top:2px dashed #fb7185}
-.zone-line-bot td{border-bottom:2px dashed #34d399}
 .cardgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
 .twocol{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:10px}
 .clubcard{background:linear-gradient(145deg,#0f1e35,#0a1526);border:1px solid var(--line);padding:13px;border-radius:11px}
@@ -254,7 +252,7 @@ tr.zone-relegate td:first-child{border-left:4px solid var(--red)}
   <div class="row" style="gap:12px">
     <div id="headerEmblem"></div>
     <div>
-      <div class="brand">HANDBALL PRO LEAGUE <span class="pill gold">v27.5 超大型アップデート · 48 Teams</span></div>
+      <div class="brand">HANDBALL PRO LEAGUE <span class="pill gold">v27.6 完全版 · 48 Teams</span></div>
       <div class="sub">DIV 1 / DIV 2 / JHL / REGIONAL · ALL JAPAN CUP</div>
     </div>
   </div>
@@ -526,6 +524,10 @@ tr.zone-relegate td:first-child{border-left:4px solid var(--red)}
   <div id="cupStatus" class="notice">1部・2部・JHLの36チームが参加するノックアウト杯（優勝賞金 1,500万円／地域リーグは不参加）。</div>
   <div id="cupBracket" class="cardgrid"></div>
 </div>
+<div class="panel">
+  <h2 style="border-left-color:var(--pink)">📜 過去の全日本選手権 結果</h2>
+  <div id="cupHistoryBox"></div>
+</div>
 </section>
 
 <section id="market" class="page hidden">
@@ -626,7 +628,7 @@ tr.zone-relegate td:first-child{border-left:4px solid var(--red)}
 <div id="nationalContent" style="margin-top:10px"></div>
 </div></section>
 </div>
-<div class="footer">HANDBALL PRO LEAGUE v27.5 超大型アップデート · 4 DIVISIONS · 48 TEAMS · ALL JAPAN CUP</div>
+<div class="footer">HANDBALL PRO LEAGUE v27.6 完全版 · 4 DIVISIONS · 48 TEAMS · ALL JAPAN CUP</div>
 </div>
 
 <div id="playerModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeModal('playerModal')">
@@ -670,7 +672,7 @@ tr.zone-relegate td:first-child{border-left:4px solid var(--red)}
 <script>
 const TUT_SLIDES=[
   {icon:'🏆',title:'4部制リーグ（全48チーム）',body:'1部・2部・JHL・地域リーグ（各12チーム）。昇降格は 1⇄2:3 / 2⇄JHL:1 / JHL⇄地域:2！'},
-  {icon:'🏟️',title:'全日本選手権大会',body:'1部・2部・JHLの36チームで戦うノックアウト杯。優勝賞金1,500万円を目指そう！'},
+  {icon:'🏟️',title:'全日本選手権大会',body:'1部・2部・JHLの36チームで戦うノックアウト杯。優勝賞金1,500万円を目指そう！終了後は自動で過去記録に保存されます。'},
   {icon:'🇯🇵',title:'1部・2部限定の代表選考',body:'日本代表は1部・2部所属の日本人選手のみから、活躍度と混合枠で選出されます。'},
   {icon:'👥',title:'選手＋100名追加',body:'有名・プロ／レジェンド40名と一般日本人60名を追加し、選手層がさらに厚くなりました。'},
   {icon:'🚀',title:'3秒カウントダウン＆スローオフ',body:'15人枠＋無制限交代を駆使して、全48チームの頂点へ！'}
@@ -885,6 +887,7 @@ function ensureSafeState(){
   if(!S||!Array.isArray(S.clubs)||!Array.isArray(S.players)||!S.clubs[0]||!Array.isArray(S.clubs[0].players))return false;
   if(!Array.isArray(S.news))S.news=[];if(!Array.isArray(S.history))S.history=[];if(!Array.isArray(S.sponsors))S.sponsors=[];
   if(!Array.isArray(S.hallOfFame))S.hallOfFame=[];if(!Array.isArray(S.standingsHistory))S.standingsHistory=[];
+  if(!Array.isArray(S.cupHistory))S.cupHistory=[];
   if(typeof S.lastFate==='undefined')S.lastFate=null;
   S.clubs.forEach((c,i)=>{
     if(![1,2,3,4].includes(c.division)) c.division = i<12?1:i<24?2:i<36?3:4;
@@ -987,7 +990,7 @@ function initialState(name,color,emblem,startDiv=1){
   });
   let players=generateAllPlayers(),shuffled=[...players].sort(()=>Math.random()-.5),index=0;
   clubs.forEach(c=>{for(let j=0;j<15;j++){let p=shuffled[index++];if(!p)break;p.club=c.id;p.number=j+1;c.players.push(p.id);}});
-  const state={clubName:name,clubColor:color,money:startDiv===1?500:startDiv===2?400:startDiv===3?320:260,season:1,leagueTitles:0,createdPlayersUsed:0,rivalClubId:1,pendingOffer:null,hallOfFame:[],standingsHistory:[],lastFate:null,leagueChampionAnnounced:false,nextPlayerId:players.length+1,captainId:clubs[0].players[0],youthCandidate:null,practice:'attack',facilities:{stadium:1,training:1,scout:1},history:[],clubs,players,fixturesD1:[],fixturesD2:[],fixturesD3:[],fixturesD4:[],fixtures:[],sponsors:[],playedMatches:0,nationalUnlocked:false,national:null,allJapan:null,lineup:null,matchSquad:[],news:[{type:'league',tag:'開幕',text:`<b>${name}</b> が<b>${divLabel(startDiv)}</b>から新規参入！全48チームによるシーズン1が開幕しました。`,season:1,round:0}],tactics:{attack:'3-3',defense:'6-0',tempo:'標準',intensity:'標準'}};
+  const state={clubName:name,clubColor:color,money:startDiv===1?500:startDiv===2?400:startDiv===3?320:260,season:1,leagueTitles:0,createdPlayersUsed:0,rivalClubId:1,pendingOffer:null,hallOfFame:[],standingsHistory:[],cupHistory:[],lastFate:null,leagueChampionAnnounced:false,nextPlayerId:players.length+1,captainId:clubs[0].players[0],youthCandidate:null,practice:'attack',facilities:{stadium:1,training:1,scout:1},history:[],clubs,players,fixturesD1:[],fixturesD2:[],fixturesD3:[],fixturesD4:[],fixtures:[],sponsors:[],playedMatches:0,nationalUnlocked:false,national:null,allJapan:null,lineup:null,matchSquad:[],news:[{type:'league',tag:'開幕',text:`<b>${name}</b> が<b>${divLabel(startDiv)}</b>から新規参入！全48チームによるシーズン1が開幕しました。`,season:1,round:0}],tactics:{attack:'3-3',defense:'6-0',tempo:'標準',intensity:'標準'}};
   S=state;
   rebuildDivisionFixtures();
   leagueViewDiv=startDiv;prevStandingsDiv=startDiv;
@@ -1007,7 +1010,24 @@ function startGame(){ensureAudio();let n=$('clubName').value.trim();if(!n){alert
 function own(){return S.clubs[0]}
 function playerById(id){return S&&Array.isArray(S.players)?S.players.find(p=>p.id===id):null}
 function clubById(id){return S&&Array.isArray(S.clubs)?S.clubs.find(c=>c.id===id):null}
-function showPage(id){if(!ensureSafeState())return;document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));$(id).classList.remove('hidden');document.querySelectorAll('#mainNav button').forEach(b=>b.classList.toggle('active-tab',b.dataset.page===id));if(id==='home'){renderPractice();renderNews();renderYouthBanner();renderOfferBanner();renderFateBanner();}if(id==='players')renderAllPlayers();if(id==='team')renderTeam();if(id==='facility')renderFacilities();if(id==='league')renderLeague();if(id==='cup')renderAllJapanCup();if(id==='market')renderMarket();if(id==='sponsor')renderSponsors();if(id==='history')renderHistory();if(id==='match'){renderMatchInfo();renderLiveSubPanel();}if(id==='national')renderNational();}
+function showPage(id){
+  if(!ensureSafeState())return;
+  if(id==='match'&&live&&live.type==='cup'&&live.phase==='finished'){live=null;}
+  document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));
+  $(id).classList.remove('hidden');
+  document.querySelectorAll('#mainNav button').forEach(b=>b.classList.toggle('active-tab',b.dataset.page===id));
+  if(id==='home'){renderPractice();renderNews();renderYouthBanner();renderOfferBanner();renderFateBanner();}
+  if(id==='players')renderAllPlayers();
+  if(id==='team')renderTeam();
+  if(id==='facility')renderFacilities();
+  if(id==='league')renderLeague();
+  if(id==='cup')renderAllJapanCup();
+  if(id==='market')renderMarket();
+  if(id==='sponsor')renderSponsors();
+  if(id==='history')renderHistory();
+  if(id==='match'){renderMatchInfo();renderLiveSubPanel();}
+  if(id==='national')renderNational();
+}
 function refresh(){
   if(!ensureSafeState())return;ensureLineup();
   $('headerEmblem').innerHTML=emblemSVG(own().emblem,46);$('homeEmblem').innerHTML=emblemSVG(own().emblem,58);
@@ -1209,8 +1229,20 @@ function advanceAllJapanIfReady(){
   cup.seeds=[];
   if(winners.length===0){cup.active=false;return;}
   if(winners.length===1){
+    const finalM=cup.matches[0];
     cup.active=false;cup.champion=winners[0];
     const champ=clubById(winners[0]);
+    const runnerUpId=finalM?(finalM.home===winners[0]?finalM.away:finalM.home):null;
+    const runnerUp=runnerUpId!==null?clubById(runnerUpId):null;
+    S.cupHistory=S.cupHistory||[];
+    S.cupHistory.unshift({
+      season:S.season,
+      champion:champ?.name||'-',
+      championId:winners[0],
+      runnerUp:runnerUp?.name||'-',
+      score:finalM&&finalM.hs!==null?`${finalM.hs}-${finalM.as}`:'-'
+    });
+    if(S.cupHistory.length>30)S.cupHistory.length=30;
     if(winners[0]===0){S.money+=1500;addNews('award','全日本優勝',`<b>${champ.name}</b> が全日本選手権優勝！賞金 1,500万円獲得！`);}
     else if(champ)addNews('award','全日本優勝',`全日本選手権は <b>${champ.name}</b> が制覇！`);
     return;
@@ -1237,7 +1269,7 @@ function playNextAllJapanMatch(){
   }
   if(!cup.active||cup.champion!==null){
     renderAllJapanCup();
-    alert('この全日本選手権はすでに終了しています。次の大会を開くか、次シーズンへ進んでください。');
+    alert('この全日本選手権はすでに終了しています（過去の大会結果に保存済み）。');
     return;
   }
   let m=cup.matches.find(x=>!x.done&&(x.home===0||x.away===0));
@@ -1270,15 +1302,22 @@ function playNextAllJapanMatch(){
   showPage('match');
   runStartCountdown(()=>{timer=setInterval(matchTick,TICK_MS/matchSpeed);});
 }
+function renderCupHistory(){
+  const box=$('cupHistoryBox');if(!box)return;
+  const hist=S.cupHistory||[];
+  if(!hist.length){box.innerHTML='<div class="muted small">まだ終了した全日本選手権の記録はありません。</div>';return;}
+  box.innerHTML=`<div class="scroll"><table><thead><tr><th>シーズン</th><th>優勝</th><th>スコア</th><th>準優勝</th></tr></thead><tbody>${hist.map(h=>`<tr><td><b>S${h.season}</b></td><td class="goldtxt">🏆 ${h.champion}</td><td>${h.score}</td><td>${h.runnerUp}</td></tr>`).join('')}</tbody></table></div>`;
+}
 function renderAllJapanCup(){
   const cup=S.allJapan;
-  if(!cup){$('cupStatus').textContent='未開催です。「大会を開く / 抽選」で36チームトーナメントを開始できます。';$('cupBracket').innerHTML='';return;}
-  if(cup.champion!==null){const ch=clubById(cup.champion);$('cupStatus').className='notice win';$('cupStatus').innerHTML=`🏆 全日本選手権 優勝：<b>${ch?.name||'-'}</b>`;}
+  if(!cup){$('cupStatus').className='notice';$('cupStatus').textContent='未開催です。「大会を開く / 抽選」で36チームトーナメントを開始できます。';$('cupBracket').innerHTML='';renderCupHistory();return;}
+  if(cup.champion!==null){const ch=clubById(cup.champion);$('cupStatus').className='notice win';$('cupStatus').innerHTML=`🏆 全日本選手権 優勝：<b>${ch?.name||'-'}</b>（過去の結果に保存済み）`;}
   else{$('cupStatus').className='notice';$('cupStatus').textContent=`開催中：${cup.roundLabel}（シード：${(cup.seeds||[]).length}チーム）`;}
   $('cupBracket').innerHTML=(cup.matches||[]).map(m=>{
     const h=clubById(m.home),a=clubById(m.away),ours=m.home===0||m.away===0;
     return `<div class="clubcard" style="${ours?'border-color:var(--gold)':''}"><div class="small muted">${cup.roundLabel}</div><div class="row between" style="margin-top:4px"><span class="row" style="gap:5px">${h?emblemSVG(h.emblem,20):''}<b>${h?.name||'-'}</b></span><span class="goldtxt">${m.done?`${m.hs}-${m.as}`:'VS'}</span><span class="row" style="gap:5px"><b>${a?.name||'-'}</b>${a?emblemSVG(a.emblem,20):''}</span></div></div>`;
   }).join('');
+  renderCupHistory();
 }
 
 function renderSponsors(){$('sponsorStatus').innerHTML=`<p>契約中：${S.sponsors.length}/${MAX_SPONSORS}社</p>`+S.sponsors.map(s=>`<span class="pill green">${s.name} · ${yen(s.per)}/試合</span>`).join(' ');$('sponsorCards').innerHTML=sponsors.map((s,i)=>{let active=S.sponsors.some(x=>x.name===s.name);return `<div class="clubcard"><h3>${s.name}</h3><p class="small">契約金：${yen(s.fee)}</p><p class="small">試合ごとの収入：${yen(s.per)}</p><button class="good" ${active||S.sponsors.length>=MAX_SPONSORS?'disabled':''} onclick="signSponsor(${i})">${active?'契約中':'契約する'}</button></div>`}).join('');}
@@ -1294,12 +1333,7 @@ function renderMatchInfo(){
   const hasNationalMatch=Boolean(S.national&&S.national.active&&Array.isArray(S.national.matches)&&S.national.matches.some(x=>!x.done));
   const isPlaying=Boolean(live&&(live.phase==='countdown'||live.phase==='playing'||live.phase==='halftime'||live.phase==='overtime'||live.phase==='timeout'));
   if(live&&live.type==='cup'&&live.phase==='finished'){
-    const cup=S.allJapan;
-    $('matchInfo').innerHTML=cup&&cup.active
-      ? '🏆 全日本選手権の試合が終了しました。<button class="gold" style="margin-left:8px" onclick="playNextAllJapanMatch()">次のカップ戦へ</button>'
-      : '🏆 全日本選手権が終了しました。<button class="primary" style="margin-left:8px" onclick="showPage(\'cup\')">トーナメント表を見る</button>';
-    $('playButton').disabled=true;$('skipButton').disabled=true;$('timeoutButton').disabled=true;
-    return;
+    live=null;
   }
   let f=S.fixtures.find(x=>!x.done&&(x.home===0||x.away===0));
   if(S.national&&S.national.active){
@@ -1619,8 +1653,11 @@ function finishLiveMatch(){
  let hs=live.homeScore,as=live.awayScore;
  if(live.type==='cup'){
   const m=live.cupMatch;if(m){m.hs=hs;m.as=as;m.done=true;m.winner=hs>=as?m.home:m.away;if(m.winner===0){S.money+=300;addNews('award','全日本勝利',`全日本選手権で勝利！賞金300万円獲得。`);}advanceAllJapanIfReady();}
-  $('finalPanel').className=`notice ${m?.winner===0?'win':'lose'}`;$('finalPanel').innerHTML=`<b>全日本選手権 試合終了</b><br>${live.homeClub.name} ${hs} - ${as} ${live.awayClub.name}`;$('finalPanel').classList.remove('hidden');
-  renderBoxScore();refresh();renderAllJapanCup();renderMatchInfo();save();return;
+  const cupActive=Boolean(S.allJapan&&S.allJapan.active);
+  $('finalPanel').className=`notice ${m?.winner===0?'win':'lose'}`;
+  $('finalPanel').innerHTML=`<b>全日本選手権 試合終了</b><br>${live.homeClub.name} ${hs} - ${as} ${live.awayClub.name}`+(cupActive?'':'<br>🏆 大会が終了し、過去の結果に保存されました。');
+  $('finalPanel').classList.remove('hidden');
+  renderBoxScore();live=null;refresh();renderAllJapanCup();renderMatchInfo();save();return;
  }
  if(live.type==='league'){
   let f=live.fixture;f.hs=hs;f.as=as;f.done=true;updateClub(clubById(f.home),hs,as);updateClub(clubById(f.away),as,hs);
