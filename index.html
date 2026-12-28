@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HANDBALL PRO LEAGUE v15.1 完全版</title>
+<title>HANDBALL PRO LEAGUE v20 完全版</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
@@ -222,7 +222,7 @@ tr.zone-relegate td:first-child{border-left:4px solid var(--red)}
   <div class="row" style="gap:12px">
     <div id="headerEmblem"></div>
     <div>
-      <div class="brand">HANDBALL PRO LEAGUE <span class="pill gold">v15.1 完全版 · 24 Teams</span></div>
+      <div class="brand">HANDBALL PRO LEAGUE <span class="pill gold">v20 完全版 · 24 Teams</span></div>
       <div class="sub">DIV 1 &amp; DIV 2 PROMOTION / RELEGATION SIMULATOR</div>
     </div>
   </div>
@@ -443,6 +443,10 @@ tr.zone-relegate td:first-child{border-left:4px solid var(--red)}
     </table>
   </div>
 </div>
+<div class="panel">
+  <h2 style="border-left-color:var(--cyan)" id="lastRoundTitle">📋 前節の結果</h2>
+  <div id="lastRoundResults" class="cardgrid"></div>
+</div>
 <div class="twocol">
   <div class="panel"><h2 style="border-left-color:var(--gold)">⚽ 得点王ランキング</h2><div id="scorerRanking"></div></div>
   <div class="panel"><h2 style="border-left-color:var(--cyan)">🧤 ベストGKランキング</h2><div id="keeperRanking"></div></div>
@@ -468,7 +472,7 @@ tr.zone-relegate td:first-child{border-left:4px solid var(--red)}
 </section>
 
 <section id="sponsor" class="page hidden">
-<div class="panel"><h2 style="border-left-color:var(--gold)">💼 スポンサー契約</h2><p class="muted small">最大3社。スタジアムLvに応じて試合収入ボーナスが付きます。</p><div id="sponsorStatus" style="margin-bottom:10px"></div><div class="cardgrid" id="sponsorCards"></div></div>
+<div class="panel"><h2 style="border-left-color:var(--gold)">💼 スポンサー契約</h2><p class="muted small">最大5社。スタジアムLvに応じて試合収入ボーナスが付きます。</p><div id="sponsorStatus" style="margin-bottom:10px"></div><div class="cardgrid" id="sponsorCards"></div></div>
 </section>
 
 <section id="history" class="page hidden">
@@ -551,7 +555,7 @@ tr.zone-relegate td:first-child{border-left:4px solid var(--red)}
 <div id="nationalContent" style="margin-top:10px"></div>
 </div></section>
 </div>
-<div class="footer">HANDBALL PRO LEAGUE v15.1 完全版 · DIV 1 &amp; DIV 2 · 24 TEAMS · AUTO SAVE</div>
+<div class="footer">HANDBALL PRO LEAGUE v20 完全版 · DIV 1 &amp; DIV 2 · 24 TEAMS · AUTO SAVE</div>
 </div>
 
 <div id="playerModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeModal('playerModal')">
@@ -679,7 +683,15 @@ const STAR_PLAYERS=[
   {name:'ミケル・ハンセン',pos:'LB',trait:'finisher',rating:98,age:33,nationality:'DK'},{name:'キリル・ラザロフ',pos:'RB',trait:'finisher',rating:95,age:34,nationality:'MK'},{name:'グジョン・ヴァルル・シグルズソン',pos:'LW',trait:'speed',rating:94,age:34,nationality:'IS'},
   {name:'オラフル・ステファンソン',pos:'RB',trait:'leader',rating:95,age:34,nationality:'IS'},{name:'ジェローム・フェルナンデス',pos:'LB',trait:'finisher',rating:94,age:33,nationality:'FR'},{name:'アンディ・シュミット',pos:'CB',trait:'leader',rating:94,age:33,nationality:'CH'},
   {name:'タラント・デュイシェバエフ',pos:'CB',trait:'leader',rating:95,age:34,nationality:'ES'},{name:'シュテファン・レーヴグレン',pos:'CB',trait:'normal',rating:93,age:33,nationality:'SE'},{name:'ミカエル・ギグー',pos:'LW',trait:'speed',rating:92,age:33,nationality:'FR'},
-  {name:'アハメド・エル＝アフマル',pos:'RB',trait:'finisher',rating:92,age:32,nationality:'EG'},{name:'エドゥアルド・コクシャロフ',pos:'LW',trait:'speed',rating:92,age:33,nationality:'RU'},{name:'カトリーヌ・ルンデ',pos:'GK',trait:'wall',rating:95,age:33,nationality:'NO'}
+  {name:'アハメド・エル＝アフマル',pos:'RB',trait:'finisher',rating:92,age:32,nationality:'EG'},{name:'エドゥアルド・コクシャロフ',pos:'LW',trait:'speed',rating:92,age:33,nationality:'RU'},{name:'カトリーヌ・ルンデ',pos:'GK',trait:'wall',rating:95,age:33,nationality:'NO'},
+  // --- 追加：日本人有名選手20人 ---
+  {name:'土井 レミイ杏利',pos:'LW',trait:'finisher',rating:88,age:34,nationality:'JP'},{name:'東江 雄斗',pos:'CB',trait:'leader',rating:89,age:31,nationality:'JP'},{name:'徳田 新之介',pos:'RB',trait:'finisher',rating:88,age:29,nationality:'JP'},
+  {name:'坂井 幹',pos:'GK',trait:'wall',rating:87,age:29,nationality:'JP'},{name:'笠原 謙哉',pos:'PV',trait:'wall',rating:86,age:35,nationality:'JP'},{name:'高智 海吏',pos:'LB',trait:'finisher',rating:85,age:25,nationality:'JP'},
+  {name:'元木 博紀',pos:'RW',trait:'speed',rating:87,age:32,nationality:'JP'},{name:'成田 幸平',pos:'LB',trait:'wall',rating:86,age:34,nationality:'JP'},{name:'信太 弘樹',pos:'LB',trait:'finisher',rating:87,age:35,nationality:'JP'},
+  {name:'門山 哲也',pos:'CB',trait:'leader',rating:84,age:35,nationality:'JP'},{name:'甲斐 昭人',pos:'GK',trait:'wall',rating:85,age:34,nationality:'JP'},{name:'久保 二千翔',pos:'GK',trait:'wall',rating:84,age:24,nationality:'JP'},
+  {name:'宮﨑 大輔',pos:'CB',trait:'speed',rating:90,age:34,nationality:'JP'},{name:'東長濱 秀希',pos:'LB',trait:'finisher',rating:85,age:34,nationality:'JP'},{name:'棚原 良',pos:'RB',trait:'finisher',rating:84,age:33,nationality:'JP'},
+  {name:'津屋 大将',pos:'CB',trait:'leader',rating:84,age:27,nationality:'JP'},{name:'小澤 基',pos:'RW',trait:'speed',rating:83,age:28,nationality:'JP'},{name:'蔦谷 大雅',pos:'RB',trait:'finisher',rating:84,age:24,nationality:'JP'},
+  {name:'高野 颯太',pos:'LW',trait:'speed',rating:83,age:26,nationality:'JP'},{name:'山田 信也',pos:'PV',trait:'wall',rating:84,age:27,nationality:'JP'}
 ];
 const JP_LAST=['佐藤','鈴木','高橋','田中','渡辺','伊藤','山本','中村','小林','加藤','吉田','山田','佐々木','山口','松本','井上','木村','林','斎藤','清水','山崎','阿部','森','池田','橋本','石川','前田','藤田','小川','後藤','岡田','長谷川','青木','村上','近藤','石井','坂本','遠藤','西村','福田','太田','三浦','藤原','岡本','松田','中川','中野','原田','小野','田村'];
 const JP_FIRST=['蓮','颯太','悠真','大翔','湊','蒼','陸','悠斗','健太','翔','拓海','大和','直樹','駿','優','晴','海斗','樹','涼','一輝','拓也','玲央','光','隼人','颯','奏太','瑛太','遥斗','晄','琉生','旭','湊斗','律','惺','凪','暖','琥珀','碧','稜','颯真','朔','陽翔','悠人','匠海','慶太','蓮司','翼','晃大','凱','慎之介'];
@@ -703,9 +715,23 @@ const div2Teams=[
   {name:'暁フォース',abbr:'AKT',color:'#dc2626'},
   {name:'ホワイト・ノヴァ',abbr:'WNV',color:'#cbd5e1'}
 ];
-const sponsors=[{name:'NEXUS株式会社',fee:100,per:80},{name:'POWER DRINK',fee:150,per:120},{name:'FUTURE BANK',fee:200,per:150},{name:'SPORTS LIFE',fee:80,per:65},{name:'GLOBAL SPORTS',fee:250,per:180},{name:'NEXT GENERATION',fee:120,per:100}];
+const MAX_SPONSORS=5;
+const sponsors=[
+  {name:'サントリー・スポーツ',fee:120,per:95},
+  {name:'大和ハウス工業',fee:180,per:140},
+  {name:'トヨタモビリティ',fee:250,per:190},
+  {name:'明治プロテイン',fee:100,per:80},
+  {name:'三菱UFJフィナンシャル',fee:220,per:170},
+  {name:'楽天スポーツ',fee:160,per:125},
+  {name:'アシックス・ジャパン',fee:150,per:120},
+  {name:'大塚製薬（ポカリ）',fee:140,per:110},
+  {name:'ソフトバンク',fee:240,per:185},
+  {name:'日本生命',fee:200,per:155},
+  {name:'ANA 全日本空輸',fee:210,per:160},
+  {name:'ミズノ',fee:110,per:90}
+];
 const countries=['🇯🇵 日本','🇩🇪 ドイツ','🇫🇷 フランス','🇩🇰 デンマーク','🇸🇪 スウェーデン','🇳🇴 ノルウェー','🇪🇸 スペイン','🇭🇷 クロアチア','🇮🇸 アイスランド','🇸🇮 スロベニア','🇵🇹 ポルトガル','🇪🇬 エジプト'];
-const SAVE_KEY='hpl_save_v15';
+const SAVE_KEY='hpl_save_v20';
 let S=null,marketMode='buy',leagueViewDiv=1,live=null,timer=null,htTimer=null,toTimer=null,cdTimer=null,passLineTimer=null,nationalTab='japan',skipping=false,matchSpeed=1;
 const $=id=>document.getElementById(id),rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a,yen=n=>Math.round(n).toLocaleString('ja-JP')+'万円',pick=a=>a&&a.length?a[rnd(0,a.length-1)]:null;
 
@@ -856,7 +882,7 @@ function refresh(){
   $('money').textContent=yen(S.money||0);$('season').textContent=`S${S.season||1} (${own().division}部)`;$('progress').textContent=(own().played||0)+' / 22 試合';
   let next=S.fixtures.find(f=>!f.done&&(f.home===0||f.away===0));$('nextOpponent').textContent=next?(next.home===0?clubById(next.away).name:clubById(next.home).name):'終了';
   $('welcome').textContent=own().name+' のクラブ運営';
-  $('homeCards').innerHTML=`<div class="clubcard"><small>所属リーグ</small><h2>${own().division}部リーグ</h2></div><div class="clubcard"><small>所属選手 / 15人枠</small><h2>${own().players.length} / ${(S.matchSquad||[]).length}</h2></div><div class="clubcard"><small>スポンサー</small><h2>${S.sponsors.length}/3社</h2></div><div class="clubcard"><small>1部優勝星</small><h2>${S.leagueTitles||0}★</h2></div>`;
+  $('homeCards').innerHTML=`<div class="clubcard"><small>所属リーグ</small><h2>${own().division}部リーグ</h2></div><div class="clubcard"><small>所属選手 / 15人枠</small><h2>${own().players.length} / ${(S.matchSquad||[]).length}</h2></div><div class="clubcard"><small>スポンサー</small><h2>${S.sponsors.length}/${MAX_SPONSORS}社</h2></div><div class="clubcard"><small>1部優勝星</small><h2>${S.leagueTitles||0}★</h2></div>`;
   $('rivalSelect').innerHTML=S.clubs.filter(c=>c.id!==0).map(c=>`<option value="${c.id}" ${c.id===S.rivalClubId?'selected':''}>${c.name}（${c.division}部）</option>`).join('');
   $('nationalButton').disabled=!S.nationalUnlocked;$('nationalButton').textContent=S.nationalUnlocked?'🇯🇵 代表戦':'🇯🇵 代表戦 🔒';
   $('leagueNotice').textContent=S.national&&S.national.active?'国内リーグ一時中断。代表戦終了後に再開します。':`現在 ${own().division}部リーグ（1部下位3チーム降格 / 2部上位3チーム昇格）。`;
@@ -993,11 +1019,26 @@ function renderLeague(){
   $('keeperRanking').innerHTML=`<table><thead><tr><th>順位</th><th>選手</th><th>クラブ</th><th>セーブ</th></tr></thead><tbody>${topKeepers.map((p,i)=>`<tr><td>${i+1}</td><td><b>${p.name}</b></td><td class="small">${clubById(p.club)?.name||'フリー'}</td><td class="bluetxt">${p.saves||0}</td></tr>`).join('')}</tbody></table>`;
   const myFixtures=own().division===1?S.fixturesD1:S.fixturesD2;
   $('fixtureRows').innerHTML=myFixtures.filter(f=>f.home===0||f.away===0).map(f=>{const h=clubById(f.home),a=clubById(f.away);return `<tr><td>${f.round}</td><td><div class="row" style="gap:5px">${emblemSVG(h.emblem,20)}<span>${h.name}</span></div></td><td>${f.done?f.hs+' - '+f.as:'-'}</td><td><div class="row" style="gap:5px">${emblemSVG(a.emblem,20)}<span>${a.name}</span></div></td><td>${f.done?'<span class="pill green">終了</span>':'<span class="pill">未実施</span>'}</td></tr>`;}).join('');
+  const divFixtures=leagueViewDiv===1?S.fixturesD1:S.fixturesD2;
+  const doneRounds=[...new Set(divFixtures.filter(f=>f.done).map(f=>f.round))];
+  const lastRound=doneRounds.length?Math.max(...doneRounds):0;
+  if($('lastRoundTitle'))$('lastRoundTitle').textContent=lastRound?`📋 ${leagueViewDiv}部 前節（第${lastRound}節）の結果`:`📋 ${leagueViewDiv}部 前節の結果`;
+  if($('lastRoundResults')){
+    if(!lastRound){$('lastRoundResults').innerHTML='<div class="muted small">まだ終了した試合はありません。</div>';}
+    else{
+      const games=divFixtures.filter(f=>f.round===lastRound&&f.done);
+      $('lastRoundResults').innerHTML=games.map(g=>{
+        const h=clubById(g.home),a=clubById(g.away);
+        const isOurs=g.home===0||g.away===0;
+        return `<div class="clubcard" style="padding:10px;${isOurs?'border-color:var(--cyan);':''}"><div class="row between small"><span class="row" style="gap:5px">${emblemSVG(h.emblem,20)}<b>${h.name}</b></span><span class="goldtxt" style="font-size:15px">${g.hs} - ${g.as}</span><span class="row" style="gap:5px"><b>${a.name}</b>${emblemSVG(a.emblem,20)}</span></div></div>`;
+      }).join('');
+    }
+  }
   if(S.national&&S.national.active){$('pauseNotice').classList.remove('hidden');$('pauseNotice').textContent='国内リーグ一時中断。代表戦終了後に再開します。'}else $('pauseNotice').classList.add('hidden');
 }
 
-function renderSponsors(){$('sponsorStatus').innerHTML=`<p>契約中：${S.sponsors.length}/3社</p>`+S.sponsors.map(s=>`<span class="pill green">${s.name} · ${yen(s.per)}/試合</span>`).join(' ');$('sponsorCards').innerHTML=sponsors.map((s,i)=>{let active=S.sponsors.some(x=>x.name===s.name);return `<div class="clubcard"><h3>${s.name}</h3><p class="small">契約金：${yen(s.fee)}</p><p class="small">試合ごとの収入：${yen(s.per)}</p><button class="good" ${active||S.sponsors.length>=3?'disabled':''} onclick="signSponsor(${i})">${active?'契約中':'契約する'}</button></div>`}).join('');}
-function signSponsor(i){let s=sponsors[i];if(S.sponsors.length>=3||S.sponsors.some(x=>x.name===s.name)||S.money<s.fee)return;if(!confirm(s.name+'と契約しますか？'))return;S.money-=s.fee;S.sponsors.push({...s});refresh();renderSponsors();}
+function renderSponsors(){$('sponsorStatus').innerHTML=`<p>契約中：${S.sponsors.length}/${MAX_SPONSORS}社</p>`+S.sponsors.map(s=>`<span class="pill green">${s.name} · ${yen(s.per)}/試合</span>`).join(' ');$('sponsorCards').innerHTML=sponsors.map((s,i)=>{let active=S.sponsors.some(x=>x.name===s.name);return `<div class="clubcard"><h3>${s.name}</h3><p class="small">契約金：${yen(s.fee)}</p><p class="small">試合ごとの収入：${yen(s.per)}</p><button class="good" ${active||S.sponsors.length>=MAX_SPONSORS?'disabled':''} onclick="signSponsor(${i})">${active?'契約中':'契約する'}</button></div>`}).join('');}
+function signSponsor(i){let s=sponsors[i];if(S.sponsors.length>=MAX_SPONSORS||S.sponsors.some(x=>x.name===s.name)||S.money<s.fee)return;if(!confirm(s.name+'と契約しますか？'))return;S.money-=s.fee;S.sponsors.push({...s});refresh();renderSponsors();}
 function renderHistory(){
   const hof=S.hallOfFame||[];
   $('hallOfFameBox').innerHTML=hof.length?`<div class="notice" style="border-left-color:var(--gold)"><b>🏛️ 殿堂入り選手：</b>${hof.map(x=>`<span class="pill gold">${x.name}（${x.pos} / 能力${x.rating}）</span>`).join(' ')}</div>`:'';
