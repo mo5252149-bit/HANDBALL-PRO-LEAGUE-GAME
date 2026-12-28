@@ -1539,6 +1539,7 @@ function createNational(){
     .filter(p => p.nationality === 'JP')
     .sort((a,b) => activeScore(b) - activeScore(a) || (b.goals||0) - (a.goals||0) || (b.saves||0) - (a.saves||0) || b.rating - a.rating);
   let selected = jpPlayers.slice(0, 16);
+  const div1Pool=jpPlayers.filter(p=>clubById(p.club)?.division===1);const div2Pool=jpPlayers.filter(p=>clubById(p.club)?.division===2);const picked=[];const pushUnique=arr=>{for(const p of arr){if(picked.length>=16)break;if(!picked.some(x=>x.id===p.id))picked.push(p)}};pushUnique(div1Pool.slice(0,8));pushUnique(div2Pool.slice(0,8));pushUnique(jpPlayers);selected=picked;
   if (!selected.some(p => p.pos === 'GK')) {
     const topGK = jpPlayers.find(p => p.pos === 'GK');
     if (topGK) selected[selected.length - 1] = topGK;
