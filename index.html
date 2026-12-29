@@ -805,7 +805,7 @@ tr.zone-relegate td:first-child{border-left:4px solid var(--red)}
 <script>
 const TUT_SLIDES=[
   {icon:'🎰',title:'スター＆レジェンド ガチャ',body:'単発5,000万円／10連4億5,000万円（SR確定）。SSR能力110・SR能力103の超強力ラインナップ！'},
-  {icon:'🔥',title:'能力差が爆発する試合エンジン',body:'最低3回パスからの攻守モーション！高能力FPほど決め、高能力GKは鉄壁セーブ！'},
+  {icon:'🔥',title:'新パスルール搭載の試合エンジン',body:'最低2回パス〜最大6回パスの攻守モーション！6回目に達するとパッシブで相手ボールに交代！'},
   {icon:'🏆',title:'4部制リーグ（全48チーム）',body:'1部・2部・JHL・地域リーグ（各12チーム）。昇降格は 1⇄2:3 / 2⇄JHL:1 / JHL⇄地域:2！'},
   {icon:'🇯🇵',title:'1部・2部限定の代表選考',body:'日本代表は1部・2部所属の日本人選手のみから、活躍度と混合枠で選出されます。'},
   {icon:'🚀',title:'3秒カウントダウン＆スローオフ',body:'15人枠＋無制限交代を駆使して、全48チームの頂点へ！'}
@@ -923,6 +923,7 @@ function sfxStay(){playTone(440,0.14,'sine',0.09,0);playTone(554.37,0.22,'sine',
 const POS=['GK','LW','LB','CB','RB','RW','PV'],FIELD_SLOTS=['LW','LB','CB','RB','RW','PV'],LINEUP_SLOTS=['GK','LW','LB','CB','RB','RW','PV'];
 const BASE_UPGRADE_COST=300,MAX_UPGRADE=15;
 const HALF_REAL_MS=25000,HALF_GAME_SEC=25*60,HT_REAL_MS=10000,HT_GAME_SEC=10*60,OT_REAL_MS=10000,OT_GAME_SEC=10*60,TICK_MS=300,TIMEOUT_REAL_MS=7000;
+const MIN_PASSES=2,MAX_PASSES=6;
 const TRAITS=[{id:'finisher',label:'⚡ 決定力',atk:5,gk:0},{id:'wall',label:'🧱 鉄壁',atk:0,gk:6},{id:'speed',label:'🌪️ 速攻',atk:3,gk:1},{id:'leader',label:'👑 司令塔',atk:3,gk:3},{id:'normal',label:'✨ 堅実',atk:1,gk:1}];
 const FACILITIES=[{key:'stadium',name:'🏟️ スタジアム',desc:'1試合ごとの入場料ボーナス（Lv×60万円）'},{key:'training',name:'🏋️ トレーニング棟',desc:'能力強化コスト割引（Lv×5%）＆成長率UP'},{key:'scout',name:'🔭 スカウト事務所',desc:'市場での獲得交渉成功率UP（Lv×5%）'}];
 const PRACTICE={attack:{label:'攻撃重視',desc:'次の試合で自チームの攻撃力が +5 されます。',atk:5,gk:0,cond:false},defense:{label:'守備重視',desc:'次の試合で自チームのGK力が +6 されます。',atk:0,gk:6,cond:false},physical:{label:'フィジカル調整',desc:'試合後の調子が上がりやすくなり、攻守が +2 されます。',atk:2,gk:2,cond:true}};
@@ -1078,14 +1079,14 @@ function generateAllPlayers(){
     list.push({id:id++,name:sp.name,pos:sp.pos,trait:sp.trait,contract:3,rating:sp.rating,baseRating:sp.rating,upgrades:0,condition:1,injury:0,age:sp.age,salary:Math.max(120,sp.rating*14),club:null,number:0,points:0,goals:0,assists:0,saves:0,nationality:sp.nationality});
   });
   let jpCount=0,guard=0;
-  while(jpCount<380&&guard<9000){
+  while(jpCount<520&&guard<12000){
     guard++;const name=pick(JP_LAST)+' '+pick(JP_FIRST);if(usedNames.has(name))continue;usedNames.add(name);
-    const pos=POS[jpCount%7],rating=jpCount<320?rnd(64,90):rnd(62,82),trait=pos==='GK'?(Math.random()<0.55?'wall':'normal'):pick(['finisher','speed','leader','normal']);
+    const pos=POS[jpCount%7],rating=jpCount<380?rnd(64,90):rnd(62,82),trait=pos==='GK'?(Math.random()<0.55?'wall':'normal'):pick(['finisher','speed','leader','normal']);
     list.push({id:id++,name,pos,trait,contract:rnd(1,3),rating,baseRating:rating,upgrades:0,condition:2,injury:0,age:rnd(18,34),salary:Math.max(80,rating*11),club:null,number:0,points:0,goals:0,assists:0,saves:0,nationality:'JP'});
     jpCount++;
   }
   let forCount=0,guard2=0;
-  while(forCount<175&&guard2<6000){
+  while(forCount<220&&guard2<8000){
     guard2++;const name=pick(FOR_FIRST)+'・'+pick(FOR_LAST);if(usedNames.has(name))continue;usedNames.add(name);
     const pos=POS[forCount%7],rating=rnd(66,92),trait=pos==='GK'?(Math.random()<0.55?'wall':'normal'):pick(['finisher','speed','leader','normal']);
     list.push({id:id++,name,pos,trait,contract:rnd(1,3),rating,baseRating:rating,upgrades:0,condition:2,injury:0,age:rnd(19,34),salary:Math.max(90,rating*12),club:null,number:0,points:0,goals:0,assists:0,saves:0,nationality:'FR'});
@@ -1681,7 +1682,7 @@ function renderMatchInfo(){
   }
   $('playButton').disabled=skipping||isPlaying;$('skipButton').disabled=skipping;$('timeoutButton').disabled=!(live&&(live.phase==='playing'||live.phase==='overtime')&&!live.timeoutUsed);
   const isRival=(f.home===0&&f.away===S.rivalClubId)||(f.away===0&&f.home===S.rivalClubId);
-  $('matchInfo').innerHTML=`[${divLabel(own().division)} 第${f.round}節] <b>${clubById(f.home).name}</b> vs <b>${clubById(f.away).name}</b>${isRival?' <span class="pill red">🔥 宿敵ダービー</span>':''}`;
+  $('matchInfo').innerHTML=`[${divLabel(own().division)} 第${f.round}節] <b>${clubById(f.home).name}</b> vs <b>${clubById(f.away).name}</b>${isRival?' <span class="pill red">🔥 宿敵ダービー</span>':''} <span class="pill cyan">パス: 最低2回 / 上限6回</span>`;
 }
 function teamRoster(c){if(!c)return [];if(Array.isArray(c._nationalRoster))return c._nationalRoster;if(Array.isArray(c.players)&&c.players.length&&typeof c.players[0]==='object')return c.players;return (c.players||[]).map(playerById).filter(Boolean);}
 function fieldPlayers(c){if(c&&c.id===0&&S&&S.lineup){ensureLineup();const chosen=FIELD_SLOTS.map(s=>playerById(S.lineup[s])).filter(p=>p&&(p.injury||0)===0);if(chosen.length===6)return chosen;}let ps=teamRoster(c),out=[];FIELD_SLOTS.forEach(pos=>{let p=ps.filter(x=>x.pos===pos&&!out.includes(x)&&(x.injury||0)===0).sort((a,b)=>b.rating-a.rating)[0];if(p)out.push(p)});ps.sort((a,b)=>b.rating-a.rating).forEach(p=>{if(out.length<6&&!out.includes(p)&&p.pos!=='GK'&&(p.injury||0)===0)out.push(p)});return out.slice(0,6);}
@@ -1704,7 +1705,7 @@ function drawPassLine(x1,y1,x2,y2){
 }
 function addLog(message,type=''){
   let line=document.createElement('div'),cls='logline';
-  if(!type){if(message.includes('ゴーーール'))type='goal';else if(message.includes('セーブ'))type='save';else if(message.includes('7mスロー')||message.includes('2分間退場'))type='pen';else if(message.includes('タイムアウト'))type='timeout';else if(message.includes('奪った'))type='steal';else if(message.includes('前半終了')||message.includes('後半開始')||message.includes('延長')||message.includes('スローオフ'))type='half';else if(message.includes('試合終了'))type='end';}
+  if(!type){if(message.includes('ゴーーール'))type='goal';else if(message.includes('セーブ'))type='save';else if(message.includes('7mスロー')||message.includes('2分間退場'))type='pen';else if(message.includes('タイムアウト'))type='timeout';else if(message.includes('奪った')||message.includes('パス上限'))type='steal';else if(message.includes('前半終了')||message.includes('後半開始')||message.includes('延長')||message.includes('スローオフ'))type='half';else if(message.includes('試合終了'))type='end';}
   if(type==='goal'){cls+=' log-goal';message='🔥 '+message+' 🎉';}else if(type==='save'){cls+=' log-save';message='🧤 '+message;}else if(type==='pen'){cls+=' log-pen';}else if(type==='timeout'){cls+=' log-timeout';}else if(type==='steal'){cls+=' log-steal';message='💪 '+message;}else if(type==='half'){cls+=' log-half';message='⏱️ '+message;}else if(type==='end'){cls+=' log-end';message='🏁 '+message;}
   line.className=cls;line.textContent=(live?.clockText||'00:00')+'　'+message;$('log').prepend(line);
 }
@@ -1862,13 +1863,33 @@ function matchEvent(){
  const fromDot=attDots[prevSlot]||attDots[0],toDot=attDots[live.carrierSlot]||attDots[0];
  live.passCount=(live.passCount||0);
 
- if(live.passCount<3){
+ if(live.passCount<MIN_PASSES){
    live.passCount++;
-   live.attackPhase=live.passCount===2?'weave':'build';
-   live.defAction=live.passCount===2?'press':'slide';
+   live.attackPhase=live.passCount>=2?'weave':'build';
+   live.defAction=live.passCount>=2?'press':'slide';
    sfxPass();
    if(fromDot&&toDot)drawPassLine(fromDot.x,fromDot.y,toDot.x,toDot.y);
-   addLog(`パス(${live.passCount}/3)：${name} → ${toDot?.p?.name||name} へ展開！`);
+   addLog(`パス(${live.passCount}/${MAX_PASSES})：${name} → ${toDot?.p?.name||name} へ展開！`);
+   renderBall(toDot?toDot.x:(attack===0?rnd(50,74):rnd(26,50)),toDot?toDot.y:rnd(16,84),false);
+   movePlayers();
+   return;
+ }
+
+ if(live.passCount<MAX_PASSES && Math.random()<0.35){
+   live.passCount++;
+   if(live.passCount>=MAX_PASSES){
+     sfxWhistle('short');
+     addLog(`⚠️ パス上限(${MAX_PASSES}/${MAX_PASSES})到達！パッシブで ${defenseClub.name} ボールに交代！`,'steal');
+     live.possession=defender;live.passCount=0;live.attackPhase='build';live.defAction='slide';
+     renderBall(defender===0?38:62,rnd(25,75),false);
+     movePlayers();
+     return;
+   }
+   live.attackPhase='weave';
+   live.defAction='press';
+   sfxPass();
+   if(fromDot&&toDot)drawPassLine(fromDot.x,fromDot.y,toDot.x,toDot.y);
+   addLog(`パス(${live.passCount}/${MAX_PASSES})：${name} → ${toDot?.p?.name||name} へ展開！（残り${MAX_PASSES-live.passCount}回）`);
    renderBall(toDot?toDot.x:(attack===0?rnd(50,74):rnd(26,50)),toDot?toDot.y:rnd(16,84),false);
    movePlayers();
    return;
@@ -1889,9 +1910,18 @@ function matchEvent(){
   live.possession=defender;live.passCount=0;live.attackPhase='build';live.defAction='slide';live.goalPauseUntil=Date.now()+400;setTimeout(()=>{if(live&&live.phase!=='finished')renderBall(50,50,false);},350);movePlayers();return;
  }
  if(action<=24){
+  live.passCount++;
+  if(live.passCount>=MAX_PASSES){
+    sfxWhistle('short');
+    addLog(`⚠️ パス上限(${MAX_PASSES}/${MAX_PASSES})到達！パッシブで ${defenseClub.name} ボールに交代！`,'steal');
+    live.possession=defender;live.passCount=0;live.attackPhase='build';live.defAction='slide';
+    renderBall(defender===0?38:62,rnd(25,75),false);
+    movePlayers();
+    return;
+  }
   live.attackPhase='drive';live.defAction='press';sfxPass();
   if(fromDot&&toDot)drawPassLine(fromDot.x,fromDot.y,toDot.x,toDot.y);
-  addLog(`🔥 ${name} が縦へ切れ込むドライブ！守備陣がステップインで寄せる！`);
+  addLog(`🔥 ${name} が縦へ切れ込むドライブ！(${live.passCount}/${MAX_PASSES}) 守備陣がステップインで寄せる！`);
   renderBall(attack===0?rnd(68,86):rnd(14,32),rnd(16,84),false);
  }
  else if(action<=94){
@@ -2029,201 +2059,230 @@ function matchTick(){
   let elapsed=Date.now()-live.halfStart;live.clockText=clockText(elapsed,live.half);$('clock').textContent=live.clockText;$('halfLabel').className='phase-badge phase-half';$('halfLabel').textContent=live.half===1?'前半（25分制・実25秒）':'後半（25分制・実25秒）';matchEvent();
   if(elapsed>=HALF_REAL_MS/matchSpeed){
    clearInterval(timer);timer=null;
-   if(live.half===1){live.phase='halftime';live.htStart=Date.now();sfxWhistle('short');$('halfPanel').classList.remove('hidden');$('halfLabel').className='phase-badge phase-ht';$('halfLabel').textContent='ハーフタイム（10分・実10秒）';$('clock').textContent='10:00';$('halfScore').textContent=`前半終了（25:00）　${live.homeScore} - ${live.awayScore}　残り 10:00`;addLog('前半終了！','half');htTimer=setInterval(()=>{if(!live||live.phase!=='halftime'){clearMatchTimers();return;}const htElapsed=Date.now()-live.htStart,t=htClockText(htElapsed);$('clock').textContent=t;$('halfScore').textContent=`前半終了（25:00）　${live.homeScore} - ${live.awayScore}　残り ${t}`;if(htElapsed>=HT_REAL_MS/matchSpeed){clearInterval(htTimer);htTimer=null;startSecondHalf();}},100);}
-   else{if((live.type==='national'||live.type==='cup')&&live.homeScore===live.awayScore)startOvertime();else{$('clock').textContent='50:00';finishLiveMatch();}}
+   if(live.half===1){live.phase='halftime';live.htStart=Date.now();sfxWhistle('short');$('halfPanel').classList.remove('hidden');$('halfLabel').className='phase-badge phase-ht';$('halfLabel').textContent='ハーフタイム（10分・実10秒）';$('clock').textContent='10:00';$('timeoutButton').disabled=true;$('halfScore').textContent=`前半スコア：${live.homeClub.name} ${live.homeScore} - ${live.awayScore} ${live.awayClub.name}`;addLog('前半終了！ハーフタイムに入ります。','half');htTimer=setInterval(halftimeTick,150);}
+   else{if((live.type==='national'||live.type==='cup')&&live.homeScore===live.awayScore&&!live.isOT){live.isOT=true;live.phase='overtime';live.otStart=Date.now();sfxWhistle('short');$('halfLabel').className='phase-badge phase-ot';$('halfLabel').textContent='延長戦（10分制・実10秒）';addLog('同点のため延長戦突入！','half');timer=setInterval(matchTick,TICK_MS/matchSpeed);return;}finishLiveMatch();}
   }
  }else if(live.phase==='overtime'){
-  let elapsed=Date.now()-live.otStart;live.clockText=otClockText(elapsed);$('clock').textContent=live.clockText;$('halfLabel').className='phase-badge phase-ot';$('halfLabel').textContent='延長戦（5分×2・実10秒）';if(Math.random()<0.65)matchEvent();
-  if(elapsed>=OT_REAL_MS/matchSpeed){clearInterval(timer);timer=null;if(live.homeScore===live.awayScore){const winSide=Math.random()<0.5?0:1;if(winSide===0)live.homeScore++;else live.awayScore++;updateScore(winSide);triggerGoalFlash(winSide,'GOLDEN GOAL!!');sfxGoal();addLog('サドンデス決勝ゴール！！','goal');}$('clock').textContent='60:00';finishLiveMatch();}
+  let elapsed=Date.now()-live.otStart;live.clockText=otClockText(elapsed);$('clock').textContent=live.clockText;$('halfLabel').className='phase-badge phase-ot';$('halfLabel').textContent='延長戦（10分制・実10秒）';matchEvent();
+  if(elapsed>=OT_REAL_MS/matchSpeed){clearInterval(timer);timer=null;if(live.homeScore===live.awayScore){if(Math.random()<.5)live.homeScore++;else live.awayScore++;updateScore();addLog('7mスロー決着！','pen');}finishLiveMatch();}
  }
 }
-function startSecondHalf(){if(!live||live.phase!=='halftime')return;clearMatchTimers();sfxWhistle('short');live.half=2;live.phase='playing';live.halfStart=Date.now();$('halfPanel').classList.add('hidden');$('halfLabel').className='phase-badge phase-half';$('halfLabel').textContent='後半（25分制・実25秒）';$('clock').textContent='25:00';addLog('後半スローオフ！','half');timer=setInterval(matchTick,TICK_MS/matchSpeed);}
-function startOvertime(){if(!live)return;clearMatchTimers();sfxWhistle('short');live.phase='overtime';live.isOT=true;live.otStart=Date.now();$('halfLabel').className='phase-badge phase-ot';$('halfLabel').textContent='延長戦（5分×2・実10秒）';$('clock').textContent='50:00';addLog('延長戦に突入！','half');timer=setInterval(matchTick,TICK_MS/matchSpeed);}
-function renderBoxScore(){if(!live||!live.matchStats)return;const rows=Object.values(live.matchStats).sort((a,b)=>(b.goals+b.saves)-(a.goals+a.saves));const hRows=rows.filter(r=>r.side===0),aRows=rows.filter(r=>r.side===1);const tbl=arr=>`<table><thead><tr><th>選手</th><th>得点</th><th>7m</th><th>SV</th><th>2分</th></tr></thead><tbody>${arr.map(r=>`<tr><td><b>${r.name}</b></td><td class="goldtxt">${r.goals||0}</td><td>${r.penGoals||0}</td><td class="bluetxt">${r.saves||0}</td><td>${r.susp||0}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">記録なし</td></tr>'}</tbody></table>`;const box=$('boxScorePanel');box.classList.remove('hidden');box.innerHTML=`<h3>📊 試合スタッツ＆ハイライト</h3><div class="twocol"><div><div class="small muted" style="margin-bottom:4px"><b>${live.homeClub.name}</b></div>${tbl(hRows)}</div><div><div class="small muted" style="margin-bottom:4px"><b>${live.awayClub.name}</b></div>${tbl(aRows)}</div></div><div style="margin-top:8px" class="small muted"><b>ハイライト：</b>${(live.highlights||[]).slice(-6).join(' / ')||'なし'}</div>`;}
-
+function halftimeTick(){if(!live||live.phase!=='halftime'){clearInterval(htTimer);htTimer=null;return;}let elapsed=Date.now()-live.htStart;$('clock').textContent=htClockText(elapsed);if(elapsed>=HT_REAL_MS/matchSpeed){clearInterval(htTimer);htTimer=null;$('halfPanel').classList.add('hidden');live.half=2;live.phase='playing';live.halfStart=Date.now();$('timeoutButton').disabled=Boolean(live.timeoutUsed);sfxWhistle('short');addLog('後半開始！','half');timer=setInterval(matchTick,TICK_MS/matchSpeed);}}
+function renderBoxScore(){
+  const stats=Object.values(live?.matchStats||{});
+  if(!stats.length){$('boxScorePanel').classList.add('hidden');return;}
+  const homeRows=stats.filter(s=>s.side===0).sort((a,b)=>(b.goals+b.saves)-(a.goals+a.saves));
+  const awayRows=stats.filter(s=>s.side===1).sort((a,b)=>(b.goals+b.saves)-(a.goals+a.saves));
+  const mvp=[...stats].sort((a,b)=>(b.goals*3+b.saves*2)-(a.goals*3+a.saves*2))[0];
+  const tbl=rows=>`<table><thead><tr><th>選手</th><th>得点</th><th>7m</th><th>SV</th><th>退場</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.name}</td><td class="goldtxt">${r.goals}</td><td>${r.penGoals}</td><td class="bluetxt">${r.saves}</td><td>${r.susp}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">-</td></tr>'}</tbody></table>`;
+  $('boxScorePanel').innerHTML=`<div class="row between" style="margin-bottom:8px"><b>📊 試合スタッツ＆個人成績</b>${mvp?`<span class="pill gold">🏅 MOM: ${mvp.name}</span>`:''}</div><div class="twocol"><div><div class="small muted" style="margin-bottom:4px">${live.homeClub.name}</div>${tbl(homeRows)}</div><div><div class="small muted" style="margin-bottom:4px">${live.awayClub.name}</div>${tbl(awayRows)}</div></div>`;
+  $('boxScorePanel').classList.remove('hidden');
+}
 function finishLiveMatch(){
- if(!live)return;clearMatchTimers();live.phase='finished';$('timeoutButton').disabled=true;sfxWhistle('long');let hs=live.homeScore,as=live.awayScore,panel=$('finalPanel');panel.classList.remove('hidden');addLog(`試合終了！${live.homeClub.name} ${hs} - ${as} ${live.awayClub.name}`,'end');renderBoxScore();
-
- if(live.type==='cup'&&live.cupMatch){
-  const m=live.cupMatch;m.hs=hs;m.as=as;m.done=true;m.winner=hs>=as?m.home:m.away;
-  const won=m.winner===0;
-  panel.className=`notice ${won?'win':'lose'}`;
-  panel.innerHTML=won?`🏆 全日本選手権 勝利！(${hs} - ${as}) <button class="gold" onclick="showPage('cup')">トーナメント表へ</button>`:`全日本選手権 敗退… (${hs} - ${as}) <button class="primary" onclick="showPage('cup')">トーナメント表へ</button>`;
-  live.cupMatch.done=true;
-  S.allJapan.matches.forEach(x=>{if(!x.done)simCupMatch(x);});
-  advanceAllJapanIfReady();
-  save();refresh();renderAllJapanCup();return;
+ if(!live)return;clearMatchTimers();live.phase='finished';$('timeoutButton').disabled=true;sfxWhistle('long');$('halfLabel').className='phase-badge phase-half';$('halfLabel').textContent='試合終了';$('clock').textContent=live.isOT?'60:00':'50:00';addLog(`試合終了！${live.homeClub.name} ${live.homeScore} - ${live.awayScore} ${live.awayClub.name}`,'end');
+ const ourScore=live.homeClub.id===0||live.homeClub.id===100?live.homeScore:live.awayScore,oppScore=live.homeClub.id===0||live.homeClub.id===100?live.awayScore:live.homeScore;
+ let resCls='close-game',resBadge='🤝 引き分け';if(ourScore>oppScore){resCls='win';resBadge='🎉 勝利！';}else if(ourScore<oppScore){resCls='lose';resBadge='💔 敗戦…';}else if(Math.abs(ourScore-oppScore)<=2)resCls='close-game';
+ $('finalPanel').className=`notice ${resCls}`;$('finalPanel').innerHTML=`<b>${resBadge}</b> 最終スコア：<b>${live.homeClub.name} ${live.homeScore} - ${live.awayScore} ${live.awayClub.name}</b>`;
+ renderBoxScore();
+ if(live.type==='cup'){
+  const m=live.cupMatch;
+  if(m&&!m.done){
+   if(live.homeScore===live.awayScore){if(Math.random()<.5)live.homeScore++;else live.awayScore++;updateScore();}
+   m.hs=live.homeScore;m.as=live.awayScore;m.done=true;m.winner=m.hs>m.as?m.home:m.away;
+   if(m.winner===0){const winBonus=400;S.money+=winBonus;addNews('award','全日本突破',`<b>${own().name}</b> が全日本選手権で勝利！(+${yen(winBonus)})`);}
+   else{addNews('league','全日本敗退',`<b>${own().name}</b> は全日本選手権で敗退。`);}
+   advanceAllJapanIfReady();
+  }
+  const doneCup=S.allJapan;
+  live=null;
+  if(doneCup&&doneCup.active&&doneCup.matches.some(x=>!x.done&&(x.home===0||x.away===0))){
+    $('finalPanel').innerHTML+=` <button class="gold" style="margin-left:8px" onclick="playNextAllJapanMatch()">次の全日本試合へ →</button>`;
+  }else if(doneCup&&doneCup.champion!==null){
+    const ch=clubById(doneCup.champion);
+    $('finalPanel').innerHTML+=` <span class="pill gold" style="margin-left:8px">🏆 優勝: ${ch?.name||'-'}</span> <button class="cyan" style="margin-left:6px" onclick="showPage('cup')">トーナメント表へ</button>`;
+  }else{
+    $('finalPanel').innerHTML+=` <button class="cyan" style="margin-left:8px" onclick="showPage('cup')">全日本選手権画面へ</button>`;
+  }
+  save();refresh();renderAllJapanCup();renderMatchInfo();return;
  }
-
- if(live.type==='national'&&live.nationalMatch){
-  let m=live.nationalMatch;m.hs=hs;m.as=as;m.done=true;m.winner=hs>=as?m.a:m.b;
-  if(m.a==='JPN'||m.b==='JPN'){
-   let won=(m.a==='JPN'&&hs>as)||(m.b==='JPN'&&as>hs);
-   panel.className=`notice ${won?'win':'lose'}`;
-   panel.innerHTML=won?`🇯🇵 日本代表 勝利！(${hs} - ${as}) <button class="gold" onclick="showPage('national')">大会画面へ</button>`:`🇯🇵 日本代表 敗退… (${hs} - ${as}) <button class="primary" onclick="showPage('national')">大会画面へ</button>`;
-  }else{panel.className='notice';panel.innerHTML=`世界大会 試合終了 (${hs} - ${as}) <button class="primary" onclick="showPage('national')">大会画面へ</button>`;}
-  advanceWorldTournament();save();refresh();renderNational();return;
+ if(live.type==='national'){
+  let m=live.nationalMatch;
+  if(!m.done){
+    m.hs=live.homeScore;m.as=live.awayScore;m.done=true;m.winner=m.hs>m.as?m.a:m.b;
+    S.national.matches.forEach(x=>{if(!x.done&&x.stage===m.stage){let ta=getNationalTeam(x.a),tb=getNationalTeam(x.b);if(!ta||!tb){x.done=true;x.winner=ta?x.a:x.b;return;}let sa=rnd(20,32)+(ta.rating-80)/3,sb=rnd(20,32)+(tb.rating-80)/3;if(sa===sb)sa++;x.hs=Math.round(sa);x.as=Math.round(sb);x.done=true;x.winner=x.hs>x.as?x.a:x.b;}});
+    advanceNationalStage();
+  }
+  refresh();renderNational();renderMatchInfo();
+  if(S.national&&!S.national.active&&S.national.champion){$('finalPanel').innerHTML+=` <button class="primary" style="margin-left:8px" onclick="nextSeason()">次のシーズンを開始</button>`;}
+  return;
  }
- let f=live.fixture;if(f&&!f.done){
-  f.hs=hs;f.as=as;f.done=true;
-  const fxMap={1:S.fixturesD1,2:S.fixturesD2,3:S.fixturesD3,4:S.fixturesD4};
-  const divFx=fxMap[own().division]||S.fixtures;
-  updateClub(clubById(f.home),hs,as);updateClub(clubById(f.away),as,hs);
-  divFx.filter(g=>!g.done&&g.round===f.round).forEach(g=>{let h=clubById(g.home),a=clubById(g.away),[gh,ga]=simulateScore(h,a,1);g.hs=gh;g.as=ga;g.done=true;updateClub(h,gh,ga);updateClub(a,ga,gh);});
-  [1,2,3,4].forEach(d=>{
-    if(d===own().division)return;
-    const arr=fxMap[d]||[];const nextR=arr.find(g=>!g.done)?.round;if(!nextR)return;
-    arr.filter(g=>!g.done&&g.round===nextR).forEach(g=>{let h=clubById(g.home),a=clubById(g.away);if(!h||!a)return;let [gh,ga]=simulateScore(h,a,1);g.hs=gh;g.as=ga;g.done=true;updateClub(h,gh,ga);updateClub(a,ga,gh);});
+ let f=live.fixture;
+ if(!f.done){
+  f.hs=live.homeScore;f.as=live.awayScore;f.done=true;updateClub(clubById(f.home),f.hs,f.as);updateClub(clubById(f.away),f.as,f.hs);
+  [S.fixturesD1,S.fixturesD2,S.fixturesD3,S.fixturesD4].forEach(fxList=>{
+    fxList.filter(x=>x.round===f.round&&!x.done).forEach(x=>{
+      const [hs,as]=simulateScore(clubById(x.home),clubById(x.away),1);
+      x.hs=hs;x.as=as;x.done=true;updateClub(clubById(x.home),hs,as);updateClub(clubById(x.away),as,hs);
+    });
   });
-  let isHome=f.home===0,myScore=isHome?hs:as,oppScore=isHome?as:hs;
-  let income=100+(S.facilities?.stadium||1)*60+S.sponsors.reduce((sum,s)=>sum+s.per,0);
-  if(live.isDerby&&myScore>oppScore)income+=200;
-  S.money+=income;S.playedMatches++;
-  const diff=myScore-oppScore;
-  panel.className=diff===0?'notice close-game':(diff>0?'notice win':'notice lose');
-  const nextBtnHtml=S.fixtures.some(x=>!x.done&&(x.home===0||x.away===0))?'<button class="good" onclick="playMatch()">▶ 次の試合へ</button>':'<button class="gold" onclick="showPage(\'national\')">🌍 世界大会へ</button>';
-  panel.innerHTML=`<b>${diff>0?'🎉 勝利！':diff===0?'🤝 引き分け':'😢 敗戦'}</b>（${myScore} - ${oppScore}） 収入：<b>${yen(income)}</b> ${nextBtnHtml}`;
-  rotateConditionsAndInjuries();maybeTriggerYouth();maybeTriggerOffer();
-  if(S.playedMatches%3===0)runAITransfers();
- }
- if(!S.fixtures.some(x=>!x.done&&(x.home===0||x.away===0))){
-  S.nationalUnlocked=true;
-  const d1Sorted=S.clubs.filter(c=>c.division===1).sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga));
-  if(d1Sorted[0]&&d1Sorted[0].id===0&&!S.leagueChampionAnnounced){
-    S.leagueChampionAnnounced=true;S.leagueTitles=(S.leagueTitles||0)+1;
-    addNews('award','1部リーグ優勝',`<b>${own().name}</b> が1部リーグ優勝！優勝星 ★${S.leagueTitles} ＆ オリジナル選手作成枠を獲得！`);
+  let income=S.sponsors.reduce((s,x)=>s+x.per,0)+(S.facilities?.stadium||1)*60;
+  let winBonus=ourScore>oppScore?180:ourScore===oppScore?60:0;
+  let derbyBonus=(live.isDerby&&ourScore>oppScore)?200:0;
+  S.money+=income+winBonus+derbyBonus;S.playedMatches++;
+  if(live.isDerby&&ourScore>oppScore)addNews('award','宿敵撃破',`<b>${own().name}</b> が宿敵とのダービーに勝利！ボーナス +200万円！`);
+  rotateConditionsAndInjuries();runAITransfers();maybeTriggerYouth();maybeTriggerOffer();
+  if(S.fixtures.filter(x=>!x.done&&(x.home===0||x.away===0)).length===0){
+   S.nationalUnlocked=true;
+   if(!S.leagueChampionAnnounced){
+    const divNow=own().division;
+    const sorted=[...S.clubs.filter(c=>c.division===divNow)].sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga));
+    const champ=sorted[0];const ownRank=sorted.findIndex(c=>c.id===0)+1;
+    const out=getDivOutcome(divNow,ownRank);
+    S.leagueChampionAnnounced=true;
+    if(champ&&champ.id===0&&divNow===1){S.leagueTitles=(S.leagueTitles||0)+1;S.money+=1000;addNews('award','1部優勝',`<b>${own().name}</b> が1部リーグ優勝（通算${S.leagueTitles}回目）！賞金1,000万円＆オリジナル選手作成枠獲得！`);}
+    if(out==='champion')showFateCutin('promote','1部優勝！',`<b>${own().name}</b> が1部 ${ownRank}位で優勝！賞金1,000万円＆オリジナル選手作成枠を獲得！`);
+    else if(out==='promote')showFateCutin('promote','昇格決定！',`<b>${own().name}</b> が ${divLabel(divNow)} ${ownRank}位で来季 <b>${divLabel(divNow-1)}</b> へ昇格！`);
+    else if(out==='relegate')showFateCutin('relegate','降格決定…',`<b>${own().name}</b> が ${divLabel(divNow)} ${ownRank}位で来季 <b>${divLabel(divNow+1)}</b> へ降格…`);
+    else showFateCutin('stay','リーグ残留',`<b>${own().name}</b> が ${divLabel(divNow)} ${ownRank}位で残留確定！`);
+    if(champ)showChampionBanner(`🏆 ${divLabel(divNow)} 優勝（第${S.season}シーズン）`,champ.name,'全日程終了！世界大会へ進出できます！');
+    $('finalPanel').innerHTML+=` <button class="gold" style="margin-left:8px" onclick="showPage('national')">🌍 世界大会スタート画面へ</button>`;
+   }
   }
-  if(!S.national)initNational();
  }
- save();refresh();
+ refresh();renderMatchInfo();
 }
 
-const WORLD_TEAMS=[{id:'JPN',name:'日本代表',flag:'🇯🇵',rating:94},{id:'FRA',name:'フランス',flag:'🇫🇷',rating:99},{id:'DEN',name:'デンマーク',flag:'🇩🇰',rating:100},{id:'ESP',name:'スペイン',flag:'🇪🇸',rating:97},{id:'SWE',name:'スウェーデン',flag:'🇸🇪',rating:97},{id:'GER',name:'ドイツ',flag:'🇩🇪',rating:95},{id:'NOR',name:'ノルウェー',flag:'🇳🇴',rating:96},{id:'CRO',name:'クロアチア',flag:'🇭🇷',rating:92}];
-function getNationalTeam(id){return WORLD_TEAMS.find(t=>t.id===id)}
-function stageName(st){return ({qf:'準々決勝',sf:'準決勝',f:'決勝'})[st]||st}
-function buildNationalRoster(teamId,baseRating){
-  const posList=['GK','LW','LB','CB','RB','RW','PV'],out=[];
-  if(teamId==='JPN'&&S&&Array.isArray(S.players)){
-    const jps=S.players.filter(p=>p.nationality==='JP'&&p.club!==null&&clubById(p.club)&&clubById(p.club).division<=2).sort((a,b)=>(b.goals*2+b.saves*2+b.rating)-(a.goals*2+a.saves*2+a.rating));
-    const gkList=jps.filter(p=>p.pos==='GK').slice(0,2),fpList=jps.filter(p=>p.pos!=='GK').slice(0,12);
-    [...gkList,...fpList].forEach((p,idx)=>out.push({...p,number:idx+1,matchNumber:idx+1}));
-  }
-  for(let i=out.length;i<14;i++){const pos=posList[i%posList.length],r=Math.max(72,Math.min(108,baseRating+rnd(-4,5)));out.push({id:9000+i,name:`${teamId}選手${i+1}`,pos,trait:pos==='GK'?'wall':'finisher',rating:r,condition:1,injury:0,number:i+1,matchNumber:i+1,goals:0,saves:0,points:0});}
-  return out;
+const countries=[{id:'JPN',name:'日本',flag:'🇯🇵',rating:88},{id:'DEN',name:'デンマーク',flag:'🇩🇰',rating:94},{id:'FRA',name:'フランス',flag:'🇫🇷',rating:93},{id:'SWE',name:'スウェーデン',flag:'🇸🇪',rating:90},{id:'ESP',name:'スペイン',flag:'🇪🇸',rating:89},{id:'GER',name:'ドイツ',flag:'🇩🇪',rating:87},{id:'NOR',name:'ノルウェー',flag:'🇳🇴',rating:87},{id:'CRO',name:'クロアチア',flag:'🇭🇷',rating:85},{id:'HUN',name:'ハンガリー',flag:'🇭🇺',rating:84},{id:'EGY',name:'エジプト',flag:'🇪🇬',rating:86},{id:'BRA',name:'ブラジル',flag:'🇧🇷',rating:81},{id:'KOR',name:'韓国',flag:'🇰🇷',rating:80},{id:'QAT',name:'カタール',flag:'🇶🇦',rating:78},{id:'POR',name:'ポルトガル',flag:'🇵🇹',rating:84},{id:'SLO',name:'スロベニア',flag:'🇸🇮',rating:83},{id:'ISL',name:'アイスランド',flag:'🇮🇸',rating:86}];
+const getNationalTeam=id=>countries.find(c=>c.id===id);
+function buildNationalRoster(countryId,baseRating){let out=[];for(let i=0;i<15;i++){let pos=i<2?'GK':POS[i%7];out.push({id:50000+countryId.charCodeAt(0)*100+i,name:countryId+' '+pos+' #'+(i+1),pos,rating:Math.max(70,Math.min(96,baseRating+rnd(-4,4))),number:i+1,condition:2,injury:0,trait:'normal'});}return out;}
+function stageName(s){return ({16:'ラウンド16',8:'準々決勝',4:'準決勝',2:'決勝'})[s]||s}
+function selectJapanNationalSquad(){
+  const div12Ids=new Set(S.clubs.filter(c=>c.division===1||c.division===2).map(c=>c.id));
+  const jp=S.players.filter(p=>p.nationality==='JP'&&p.club!==null&&div12Ids.has(p.club));
+  if(!jp.length)return [];
+  const scorePerf=p=>(p.goals||0)*3.2+(p.saves||0)*1.9+(p.points||0)*0.8;
+  const gks=[...jp].filter(p=>p.pos==='GK').sort((a,b)=>(b.rating*0.5+scorePerf(b)*0.5)-(a.rating*0.5+scorePerf(a)*0.5)).slice(0,2);
+  const used=new Set(gks.map(p=>p.id));
+  const topOvr=[...jp].filter(p=>!used.has(p.id)&&p.pos!=='GK').sort((a,b)=>b.rating-a.rating).slice(0,7);
+  topOvr.forEach(p=>used.add(p.id));
+  const topPerf=[...jp].filter(p=>!used.has(p.id)&&p.pos!=='GK').sort((a,b)=>scorePerf(b)-scorePerf(a)||b.rating-a.rating).slice(0,6);
+  topPerf.forEach(p=>used.add(p.id));
+  const rest=[...jp].filter(p=>!used.has(p.id)).sort((a,b)=>b.rating-a.rating);
+  return [...gks,...topOvr,...topPerf,...rest].slice(0,15);
 }
-function initNational(){
-  if(S.national&&Array.isArray(S.national.matches)&&S.national.matches.length)return;
-  const jpCandidates=S.players.filter(p=>p.nationality==='JP'&&p.club!==null&&clubById(p.club)&&clubById(p.club).division<=2).sort((a,b)=>(b.goals*2+b.saves*2+b.rating)-(a.goals*2+a.saves*2+a.rating));
-  const jpSquad=jpCandidates.slice(0,14);
-  const others=WORLD_TEAMS.filter(t=>t.id!=='JPN').map(t=>t.id).sort(()=>Math.random()-.5);
-  const qfPairs=[['JPN',others[0]],[others[1],others[2]],[others[3],others[4]],[others[5],others[6]]].sort(()=>Math.random()-.5);
-  S.national={active:true,squad:jpSquad,matches:qfPairs.map((pair,i)=>({id:i+1,stage:'qf',a:pair[0],b:pair[1],done:false,hs:null,as:null,winner:null})),champion:null};
-}
-function advanceWorldTournament(){
-  let n=S.national;if(!n)return;
-  const qf=n.matches.filter(m=>m.stage==='qf');
-  const sf=n.matches.filter(m=>m.stage==='sf');
-  const f=n.matches.filter(m=>m.stage==='f');
-
-  if(qf.length===4&&qf.every(m=>m.done)&&sf.length===0){
-    let w=qf.map(m=>m.winner).filter(Boolean);
-    if(w.length===4){
-      n.matches.push(
-        {id:5,stage:'sf',a:w[0],b:w[1],done:false,hs:null,as:null,winner:null},
-        {id:6,stage:'sf',a:w[2],b:w[3],done:false,hs:null,as:null,winner:null}
-      );
-    }
-  }else if(sf.length===2&&sf.every(m=>m.done)&&f.length===0){
-    let w=sf.map(m=>m.winner).filter(Boolean);
-    if(w.length===2){
-      n.matches.push(
-        {id:7,stage:'f',a:w[0],b:w[1],done:false,hs:null,as:null,winner:null}
-      );
-    }
-  }else if(f.length===1&&f[0].done){
-    n.champion=f[0].winner;n.active=false;
-    const champName=getNationalTeam(n.champion)?.name||'-';
-    if(n.champion==='JPN'){S.money+=1500;addNews('award','世界制覇','日本代表が世界大会優勝！賞金 1,500万円獲得！');}
-    showChampionBanner('WORLD TOURNAMENT CHAMPION',champName,'「次のシーズンを開始」から次シーズンへ進めます！');
-  }
+function startNational(){
+  if(!S.nationalUnlocked)return;
+  const squad=selectJapanNationalSquad();
+  let seeded=[...countries].sort(()=>Math.random()-.5),matches=[];
+  for(let i=0;i+1<seeded.length;i+=2)matches.push({stage:16,a:seeded[i].id,b:seeded[i+1].id,done:false,hs:null,as:null,winner:null});
+  S.national={active:true,squad,stage:16,matches,results:[],champion:null};
+  addNews('league','世界大会','1部・2部所属の日本人から選出された日本代表15名が世界大会へ出陣！');
+  save();renderNational();renderMatchInfo();
 }
 function playNextNational(){
-  if(skipping||(live&&(live.phase==='countdown'||live.phase==='playing'||live.phase==='halftime'||live.phase==='overtime'||live.phase==='timeout')))return;
-  if(!S.national)initNational();
-  let m=S.national.matches.find(x=>!x.done);if(!m){advanceWorldTournament();renderNational();return;}
+  if(!S.national||!S.national.active)return;
+  let m=S.national.matches.find(x=>!x.done);
+  if(!m){alert('次の試合がありません。');return;}
   let a=getNationalTeam(m.a),b=getNationalTeam(m.b);
+  if(!a||!b){m.done=true;m.winner=a?m.a:m.b;advanceNationalStage();renderNational();return;}
   a._nationalRoster=(a.id==='JPN'&&S.national.squad&&S.national.squad.length)?S.national.squad:buildNationalRoster(a.id,a.rating);
   b._nationalRoster=(b.id==='JPN'&&S.national.squad&&S.national.squad.length)?S.national.squad:buildNationalRoster(b.id,b.rating);
-  live={type:'national',homeClub:a,awayClub:b,homeId:a.id,awayId:b.id,isDerby:false,homeScore:0,awayScore:0,phase:'countdown',half:1,halfStart:Date.now(),clockText:'00:00',possession:0,carrierSlot:2,passCount:0,attackPhase:'build',defAction:'slide',timeoutUsed:false,boostUntil:0,goalPauseUntil:0,isOT:false,suspend:[0,0],suspIds:[{},{}],matchStats:{},highlights:[],nationalMatch:m};
-  prepareMatchScreen(a,b);$('playButton').disabled=true;$('matchInfo').textContent=`世界大会（${stageName(m.stage)}）：${a.name} vs ${b.name}`;showPage('match');
-  runStartCountdown(()=>{timer=setInterval(matchTick,TICK_MS/matchSpeed);});
+  setMatchTeams(a.id,b.id,'national');live.homeClub=a;live.awayClub=b;live.nationalMatch=m;prepareMatchScreen(a,b);$('playButton').disabled=true;
+  showPage('match');runStartCountdown(()=>{timer=setInterval(matchTick,TICK_MS/matchSpeed);});
 }
-function showNationalTab(t){nationalTab=t;renderNational();}
+function advanceNationalStage(){
+  let n=S.national,current=n.matches.filter(m=>m.stage===n.stage);
+  if(current.some(m=>!m.done))return;
+  let winners=current.map(m=>m.winner).filter(id=>Boolean(getNationalTeam(id)));
+  if(winners.length<=1){
+    n.active=false;n.champion=winners[0]||'JPN';
+    const champTeam=getNationalTeam(n.champion);
+    n.results.push({stage:2,winner:champTeam?champTeam.name:'-'});
+    addNews('award','世界大会優勝',`世界大会優勝国は <b>${champTeam?champTeam.flag+' '+champTeam.name:'-'}</b>！`);
+    save();renderNational();return;
+  }
+  n.stage/=2;let next=[];
+  for(let i=0;i+1<winners.length;i+=2)next.push({stage:n.stage,a:winners[i],b:winners[i+1],done:false,hs:null,as:null,winner:null});
+  n.matches.push(...next);save();
+}
+function showNationalTab(t){nationalTab=t;renderNational()}
 function renderNational(){
-  if(!S.nationalUnlocked){$('nationalStatus').textContent='国内リーグ全22試合終了後に解放されます。';$('nationalContent').innerHTML='';return;}
-  if(!S.national)initNational();
+  if(!S.nationalUnlocked){$('nationalStatus').textContent='国内リーグ（22試合）終了後に解放されます。';$('nationalContent').innerHTML='';return;}
+  if(!S.national){$('nationalStatus').textContent='国内リーグ終了！世界大会（日本代表戦）を開始できます。';$('nationalContent').innerHTML='<button class="primary" onclick="startNational()">🌍 世界大会をスタート</button>';return;}
   let n=S.national;
-  $('nationalStatus').innerHTML=n.active?`世界大会開催中（1部・2部所属の日本人選手から選出） <button class="primary" onclick="playNextNational()">次の試合</button>`:`世界大会終了！優勝：<b>${getNationalTeam(n.champion)?.name||'-'}</b> <button class="good" onclick="nextSeason()">次のシーズンを開始</button>`;
-  if(nationalTab==='japan'){$('nationalContent').innerHTML=`<h3>🇯🇵 日本代表メンバー（1部・2部限定・14人）</h3>`+(n.squad||[]).map(p=>`<div class="clubcard" style="margin-bottom:6px"><b>${p.name}</b> ${posPill(p.pos)} · 能力 ${p.rating} · 所属：${clubById(p.club)?.name||'-'}</div>`).join('');}
-  else if(nationalTab==='world'){$('nationalContent').innerHTML=`<h3>🌍 世界大会トーナメント</h3>`+WORLD_TEAMS.map(t=>`<span class="pill ${t.id===n.champion?'gold':''}" style="margin:3px">${t.flag} ${t.name} (${t.rating})</span>`).join('');}
-  else if(nationalTab==='schedule'){$('nationalContent').innerHTML=n.matches.map(m=>`<div class="clubcard" style="margin-bottom:6px">${stageName(m.stage)}：<b>${getNationalTeam(m.a)?.name||'?'}</b> ${m.done?`${m.hs} - ${m.as}`:'VS'} <b>${getNationalTeam(m.b)?.name||'?'}</b></div>`).join('');}
-  else{$('nationalContent').innerHTML=n.champion?`<div class="notice win">🏆 世界大会優勝：<b>${getNationalTeam(n.champion)?.name}</b></div>`:'<div class="notice">まだ優勝国は決まっていません。</div>';}
+  $('nationalStatus').textContent=n.active?'世界大会開催中：'+stageName(n.stage):`世界大会終了。優勝：${getNationalTeam(n.champion)?.flag||''} ${getNationalTeam(n.champion)?.name||'-'}`;
+  if(nationalTab==='japan'){$('nationalContent').innerHTML='<h3>🇯🇵 日本代表メンバー（1部・2部所属のみ／能力×活躍度）</h3><div class="cardgrid">'+n.squad.map(p=>`<div class="clubcard"><b>${p.name}</b><br><span class="small">${posPill(p.pos)} · ${clubById(p.club)?.name||''}（${divLabel(clubById(p.club)?.division||1)}） · 能力${p.rating} / 得点${p.goals||0} / SV${p.saves||0}</span></div>`).join('')+'</div>';}
+  else if(nationalTab==='world'){$('nationalContent').innerHTML='<div class="cardgrid">'+countries.map(c=>`<div class="clubcard"><b>${c.flag} ${c.name}</b><br><span class="small muted">国力 ${c.rating}</span></div>`).join('')+'</div>';}
+  else if(nationalTab==='schedule'){$('nationalContent').innerHTML=`<div class="scroll"><table><thead><tr><th>段階</th><th>対戦</th><th>結果</th><th></th></tr></thead><tbody>${n.matches.map((m,i)=>`<tr><td>${stageName(m.stage)}</td><td>${getNationalTeam(m.a)?.flag||''} ${getNationalTeam(m.a)?.name||'?'} vs ${getNationalTeam(m.b)?.flag||''} ${getNationalTeam(m.b)?.name||'?'}</td><td>${m.done?m.hs+'-'+m.as:'未実施'}</td><td>${!m.done&&i===n.matches.findIndex(x=>!x.done)?'<button class="primary" onclick="playNextNational()">試合へ</button>':''}</td></tr>`).join('')}</tbody></table></div>`;}
+  else{let champTeam=n.champion?getNationalTeam(n.champion):null;$('nationalContent').innerHTML=`<div class="notice">${n.champion?'優勝国：'+(champTeam?champTeam.flag+' '+champTeam.name:'-'):'大会進行中'}</div>`+(!n.active?'<button class="primary" onclick="nextSeason()">次のシーズンを開始（昇降格・契約更新・年齢進行）</button>':'');}
 }
 
 function nextSeason(){
-  clearMatchTimers();live=null;skipping=false;$('matchResult').classList.add('hidden');
+  const snapDiv=div=>{
+    const list=[...S.clubs.filter(c=>c.division===div)].sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga));
+    return list.map((c,i)=>({rank:i+1,id:c.id,name:c.name,division:div,emblem:c.emblem,played:c.played,w:c.w,d:c.d,l:c.l,gf:c.gf,ga:c.ga,gd:c.gf-c.ga,pts:c.pts,outcome:getDivOutcome(div,i+1)}));
+  };
+  const d1Snap=snapDiv(1),d2Snap=snapDiv(2),d3Snap=snapDiv(3),d4Snap=snapDiv(4);
+  S.standingsHistory=S.standingsHistory||[];
+  S.standingsHistory.unshift({season:S.season,d1:d1Snap,d2:d2Snap,d3:d3Snap,d4:d4Snap});
+  if(S.standingsHistory.length>15)S.standingsHistory.length=15;
+
+  const d1=[...S.clubs.filter(c=>c.division===1)].sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga));
+  const d2=[...S.clubs.filter(c=>c.division===2)].sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga));
+  const d3=[...S.clubs.filter(c=>c.division===3)].sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga));
+  const d4=[...S.clubs.filter(c=>c.division===4)].sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga));
+
+  const mvp=[...S.players].sort((a,b)=>(b.points||0)-(a.points||0))[0];
+  const scorer=[...S.players].sort((a,b)=>(b.goals||0)-(a.goals||0))[0];
+  const wc=S.national?.champion?getNationalTeam(S.national.champion)?.name:'-';
+  S.history.push({season:S.season,champ:d1[0]?.name||'-',div2Champ:d2[0]?.name||'-',jhlChamp:d3[0]?.name||'-',mvp:mvp?.name||'-',scorer:scorer?.name||'-',worldChamp:wc});
+
+  const oldDiv=own().division;
+  const ownRank=({1:d1,2:d2,3:d3,4:d4}[oldDiv]||d1).findIndex(c=>c.id===0)+1;
+
+  d1.slice(9,12).forEach(c=>{c.division=2;});
+  d2.slice(0,3).forEach(c=>{c.division=1;});
+  if(d2[11])d2[11].division=3;
+  if(d3[0])d3[0].division=2;
+  d3.slice(10,12).forEach(c=>{c.division=4;});
+  d4.slice(0,2).forEach(c=>{c.division=3;});
+
+  const newDiv=own().division;
+  if(newDiv<oldDiv){
+    S.lastFate={type:'promote',badge:'▲ 昇格決定！',message:`前季 ${divLabel(oldDiv)} ${ownRank}位 → シーズン${S.season+1}は <b>${divLabel(newDiv)}</b> で戦います！`};
+    showFateCutin('promote','昇格！新シーズン開幕',`前季 ${divLabel(oldDiv)} ${ownRank}位<br>→ <b>${divLabel(newDiv)}</b> 昇格！`);
+  }else if(newDiv>oldDiv){
+    S.lastFate={type:'relegate',badge:'▼ 降格決定…',message:`前季 ${divLabel(oldDiv)} ${ownRank}位 → シーズン${S.season+1}は <b>${divLabel(newDiv)}</b> からの再挑戦です。`};
+    showFateCutin('relegate','降格…新シーズン開幕',`前季 ${divLabel(oldDiv)} ${ownRank}位<br>→ <b>${divLabel(newDiv)}</b> 降格…`);
+  }else{
+    S.lastFate={type:'stay',badge:'● リーグ残留',message:`前季 ${divLabel(oldDiv)} ${ownRank}位 → シーズン${S.season+1}も <b>${divLabel(newDiv)}</b> で戦います！`};
+    showFateCutin('stay','リーグ残留',`前季 ${divLabel(oldDiv)} ${ownRank}位<br>→ <b>${divLabel(newDiv)}</b> 残留`);
+  }
+  prevStandingsDiv=oldDiv;leagueViewDiv=newDiv;
+
+  S.season++;S.nationalUnlocked=false;S.national=null;S.allJapan=null;S.leagueChampionAnnounced=false;S.playedMatches=0;S.pendingOffer=null;
+  S.clubs.forEach(c=>{c.played=0;c.w=0;c.d=0;c.l=0;c.gf=0;c.ga=0;c.pts=0;});
+  const totalSalary=own().players.map(playerById).filter(Boolean).reduce((s,p)=>s+(p.salary||100),0);
+  S.money=Math.max(0,S.money-Math.round(totalSalary*0.25));
+  S.players.forEach(p=>{p.goals=0;p.assists=0;p.saves=0;p.points=0;p.injury=0;p.age++;if(p.club===0){p.contract=(p.contract||1)-1;if(p.contract<=0&&p.id!==S.captainId){p.contract=1;}}if(p.age<=22&&Math.random()<0.65)p.rating=Math.min(110,p.rating+1);else if(p.age>=35&&Math.random()<0.45)p.rating=Math.max(60,p.rating-1);});
+  S.players.filter(p=>p.club===0&&p.age>=37).forEach(p=>{if(own().players.length>10){S.hallOfFame.push({name:p.name,pos:p.pos,rating:p.rating});own().players=own().players.filter(id=>id!==p.id);S.matchSquad=(S.matchSquad||[]).filter(id=>id!==p.id);p.club=null;addNews('award','引退＆殿堂',`ベテラン <b>${p.name}</b> が現役引退・殿堂入り！`);}});
+  rebuildDivisionFixtures();
+  addNews('league','新シーズン',`シーズン ${S.season} 開幕！自クラブは <b>${divLabel(own().division)}</b> で戦います。`);
   const banner=$('championBanner');if(banner)banner.remove();
-  const prevSeason=S.season;
-  const sortedByDiv={};
-  [1,2,3,4].forEach(d=>{sortedByDiv[d]=S.clubs.filter(c=>c.division===d).sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga));});
-  const snap={season:prevSeason};
-  [1,2,3,4].forEach(d=>{snap['d'+d]=sortedByDiv[d].map((c,idx)=>({rank:idx+1,id:c.id,name:c.name,emblem:c.emblem,division:d,played:c.played,w:c.w,d:c.d,l:c.l,gf:c.gf,ga:c.ga,gd:c.gf-c.ga,pts:c.pts,outcome:getDivOutcome(d,idx+1)}));});
-  S.standingsHistory=S.standingsHistory||[];S.standingsHistory.unshift(snap);if(S.standingsHistory.length>20)S.standingsHistory.length=20;
-  prevStandingsDiv=own().division;
-
-  const d1Rel=sortedByDiv[1].slice(-3),d2Pro=sortedByDiv[2].slice(0,3);
-  const d2Rel=sortedByDiv[2].slice(-1),d3Pro=sortedByDiv[3].slice(0,1);
-  const d3Rel=sortedByDiv[3].slice(-2),d4Pro=sortedByDiv[4].slice(0,2);
-  d1Rel.forEach(c=>c.division=2);d2Pro.forEach(c=>c.division=1);
-  d2Rel.forEach(c=>c.division=3);d3Pro.forEach(c=>c.division=2);
-  d3Rel.forEach(c=>c.division=4);d4Pro.forEach(c=>c.division=3);
-
-  const ownRank=sortedByDiv[own().division].findIndex(c=>c.id===0)+1;
-  const prevDiv=snap['d'+own().division]?.find(r=>r.id===0)?.division||own().division;
-  const prevOut=getDivOutcome(prevDiv,ownRank);
-  if(prevOut==='champion'){S.lastFate={type:'champion',badge:`🏆 S${prevSeason} 1部優勝`,message:`おめでとうございます！1部リーグを制覇し、来季も最高峰1部で戦います！`};showFateCutin('promote','1部リーグ優勝！',`S${prevSeason} 1位達成！優勝星 ★${S.leagueTitles} 獲得！`);}
-  else if(own().division<prevDiv){S.lastFate={type:'promote',badge:`▲ S${prevSeason} 昇格決定`,message:`${divLabel(prevDiv)} ${ownRank}位で <b>${divLabel(own().division)}</b> へ昇格しました！`};showFateCutin('promote','昇格決定！',`${divLabel(prevDiv)} → <b>${divLabel(own().division)}</b>`);}
-  else if(own().division>prevDiv){S.lastFate={type:'relegate',badge:`▼ S${prevSeason} 降格決定`,message:`${divLabel(prevDiv)} ${ownRank}位で <b>${divLabel(own().division)}</b> へ降格しました。巻き返そう！`};showFateCutin('relegate','降格決定…',`${divLabel(prevDiv)} → <b>${divLabel(own().division)}</b>`);}
-  else{S.lastFate={type:'stay',badge:`● S${prevSeason} 残留決定`,message:`${divLabel(own().division)} ${ownRank}位で残留しました！`};showFateCutin('stay','リーグ残留！',`来季も <b>${divLabel(own().division)}</b> で戦います！`);}
-
-  const champ=sortedByDiv[1][0],div2Champ=sortedByDiv[2][0],jhlChamp=sortedByDiv[3][0];
-  let mvp=[...S.players].sort((a,b)=>(b.points||0)-(a.points||0))[0],scorer=[...S.players].sort((a,b)=>(b.goals||0)-(a.goals||0))[0];
-  if(mvp&&!S.hallOfFame.some(x=>x.name===mvp.name))S.hallOfFame.unshift({name:mvp.name,pos:mvp.pos,rating:mvp.rating});
-  S.history.unshift({season:prevSeason,champ:champ?champ.name:'-',div2Champ:div2Champ?div2Champ.name:'-',jhlChamp:jhlChamp?jhlChamp.name:'-',mvp:mvp?mvp.name:'-',scorer:scorer?scorer.name:'-',worldChamp:S.national&&S.national.champion?getNationalTeam(S.national.champion)?.name:'-'});
-  const totalSal=own().players.map(playerById).filter(Boolean).reduce((s,p)=>s+(p.salary||0),0);
-  S.money=Math.max(0,(S.money||0)-totalSal);
-  S.season++;S.playedMatches=0;S.nationalUnlocked=false;S.national=null;S.allJapan=null;S.leagueChampionAnnounced=false;
-  const growBonus=(S.facilities?.training||1)*0.08;
-  S.clubs.forEach(c=>{c.played=c.w=c.d=c.l=c.gf=c.ga=c.pts=0;});
-  S.players.forEach(p=>{p.goals=p.saves=p.points=0;p.injury=0;p.age=(p.age||24)+1;p.contract=(p.contract||2)-1;if(p.age<=24&&Math.random()<0.38+growBonus)p.rating=Math.min(110,p.rating+rnd(1,2));if(p.age>=33&&Math.random()<0.45)p.rating=Math.max(60,p.rating-rnd(1,3));if(p.contract<=0&&p.club===0){p.contract=2;S.money=Math.max(0,S.money-Math.round((p.salary||150)*0.5));}});
-  rebuildDivisionFixtures();leagueViewDiv=own().division;
-  addNews('league','新シーズン',`シーズン${S.season}が開幕！年俸総額 ${yen(totalSal)} を支払い、<b>${divLabel(own().division)}</b> で再スタート。`);
-  save();refresh();showPage('home');
+  ensureLineup();save();refresh();showPage('home');
 }
 
-window.addEventListener('DOMContentLoaded',()=>{
-  renderTutorial();
-  let saved=load();
-  if(saved){
-    S=saved;
+(function init(){
+  let loaded=load();
+  if(loaded){
+    S=loaded;
     if(ensureSafeState()){
-      $('tutorialScreen').classList.add('hidden');$('setup').classList.add('hidden');$('game').classList.remove('hidden');
-      refresh();showPage('home');return;
+      $('tutorialScreen').classList.add('hidden');$('setup').classList.add('hidden');$('game').classList.remove('hidden');refresh();showPage('home');return;
     }
-    S=null;
+    S=null;localStorage.removeItem(SAVE_KEY);
   }
-  updateEmblemPreview();
-});
+  renderTutorial();updateEmblemPreview();
+})();
 </script>
 </body>
 </html>
