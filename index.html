@@ -219,7 +219,7 @@ tr.zone-relegate td:first-child{border-left:4px solid var(--red)}
 .jersey{width:12px;height:12px;margin:auto;border:1.7px solid white;border-radius:6px 6px 4px 4px;display:flex;align-items:center;justify-content:center;color:white;font-family:var(--font-num);font-size:8px;font-weight:700;text-shadow:1px 1px 2px #000;box-shadow:0 1px 4px #333;position:relative;font-variant-numeric:tabular-nums;transition:transform .15s,box-shadow .15s}
 .jersey .cap-badge{position:absolute;top:-6px;right:-6px;background:var(--gold);color:#111;font-size:8px;font-weight:900;width:13px;height:13px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid #111}
 .player-name{font-size:5.5px;color:white;text-shadow:1px 1px 2px black;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46px;margin:1px auto 0;font-weight:800}
-.ball{position:absolute;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0 9%,#fff8a6 18%,#ffea00 56%,#d97706 100%);border:2px solid #451a03;z-index:6;transition:left .42s cubic-bezier(.18,.72,.25,1),top .42s cubic-bezier(.18,.72,.25,1);transform:translate(-50%,-50%);box-shadow:0 0 10px rgba(255,234,0,.72),0 2px 5px rgba(0,0,0,.42);will-change:left,top}
+.ball{position:absolute;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0 9%,#fff8a6 18%,#ffea00 56%,#d97706 100%);border:2px solid #451a03;z-index:6;transition:left .07s linear,top .07s linear;transform:translate(-50%,-50%);box-shadow:0 0 10px rgba(255,234,0,.72),0 2px 5px rgba(0,0,0,.42);will-change:left,top}
 .ball:after{content:'';position:absolute;inset:2px 5px;border-left:1px solid rgba(120,65,0,.62);border-right:1px solid rgba(120,65,0,.62);border-radius:50%;transform:rotate(35deg);animation:ballSpin .42s linear infinite;pointer-events:none}
 .ball.shoot{transition:left .24s cubic-bezier(.16,1,.3,1),top .24s cubic-bezier(.16,1,.3,1);box-shadow:0 0 18px rgba(255,120,0,.9),0 0 8px #fff}
 .ball-trail{position:absolute;border-radius:50%;background:rgba(255,234,0,.58);filter:blur(1.2px);pointer-events:none;z-index:4;transform:translate(-50%,-50%);animation:trailFade .48s ease-out forwards}
@@ -1669,8 +1669,13 @@ function renderLiveSubPanel(){
   }).join('');
 }
 function liveSubIn(slot,inId){
-  const id=Number(inId);if(!id)return;const prevId=S.lineup[slot];S.lineup[slot]=id;
-  if(live&&live.suspIds&&live.suspIds[0]&&prevId&&live.suspIds[0][prevId]){live.suspIds[0][id]=live.suspIds[0][prevId];delete live.suspIds[0][prevId];}
+  const id=Number(inId);if(!id)return;
+  const prevId=S.lineup[slot];
+  if(live&&live.suspIds&&live.suspIds[0]&&prevId&&live.suspIds[0][prevId]>0){
+    alert('2分退場中の選手は、退場時間が終わるまで交代で補充できません。');
+    renderLiveSubPanel();return;
+  }
+  S.lineup[slot]=id;
   save();renderTeam();renderLiveSubPanel();
   if(live&&live.phase!=='finished'){setupCourt();addLog(`🔄 交代：${slot} に ${playerById(id)?.name||''} を投入！`,'steal');}
 }
@@ -1893,16 +1898,37 @@ function addLog(message,type=''){
   line.className=cls;line.textContent=(live?.clockText||'00:00')+'　'+message;$('log').prepend(line);
 }
 function recordMatchStat(p,side,field){if(!live||!p)return;if(!live.matchStats)live.matchStats={};if(!live.matchStats[p.id])live.matchStats[p.id]={name:p.name,side,goals:0,saves:0,penGoals:0,susp:0};live.matchStats[p.id][field]=(live.matchStats[p.id][field]||0)+1;}
-function tickSuspIds(){if(!live||!live.suspIds)return;[0,1].forEach(side=>{const map=live.suspIds[side]||{};Object.keys(map).forEach(pid=>{map[pid]-=1;if(map[pid]<=0)delete map[pid];});});}
+// 1 tick = 約18秒の試合時間。7 tickで約2分間の退場。
+const TWO_MINUTE_SUSPENSION_TICKS=7;
+function isSuspendedPlayer(d){
+  return Boolean(live&&d&&!d.isGK&&d.p&&live.suspIds&&live.suspIds[d.side]&&live.suspIds[d.side][d.p.id]>0);
+}
+function tickSuspIds(){
+  if(!live||!live.suspIds)return;
+  [0,1].forEach(side=>{
+    const map=live.suspIds[side]||{};
+    Object.keys(map).forEach(pid=>{
+      map[pid]-=1;
+      if(map[pid]<=0)delete map[pid];
+    });
+  });
+}
 function updateSuspensionUI(){
-  if(!live)return;if(!live.suspIds)live.suspIds=[{},{}];
-  const hMap=live.suspIds[0]||{},aMap=live.suspIds[1]||{},hCnt=Object.keys(hMap).length,aCnt=Object.keys(aMap).length;
+  if(!live)return;
+  if(!live.suspIds)live.suspIds=[{},{}];
+  const hMap=live.suspIds[0]||{},aMap=live.suspIds[1]||{};
+  const hCnt=Object.keys(hMap).length,aCnt=Object.keys(aMap).length;
   live.suspend=[hCnt>0?Math.max(...Object.values(hMap)):0,aCnt>0?Math.max(...Object.values(aMap)):0];
   let html='';
   if(hCnt>0)html+=`<span class="pill red">ホーム 2分退場(${hCnt}人)</span> `;
   if(aCnt>0)html+=`<span class="pill red">アウェー 2分退場(${aCnt}人)</span>`;
-  $('suspensionStatus').innerHTML=html;
-  (live.dots||[]).forEach(d=>{const map=d.side===0?hMap:aMap;const isSusp=!d.isGK && Boolean(d.p && map[d.p.id] > 0);d.el.classList.toggle('suspended',isSusp);});
+  const status=$('suspensionStatus');
+  if(status)status.innerHTML=html;
+  (live.dots||[]).forEach(d=>{
+    const isSusp=isSuspendedPlayer(d);
+    d.el.classList.toggle('suspended',isSusp);
+    d.el.style.display=isSusp?'none':'';
+  });
 }
 function clockText(elapsedMs,half=1){const ratio=Math.min(1,Math.max(0,elapsedMs/(HALF_REAL_MS/matchSpeed))),gameSec=Math.floor(ratio*HALF_GAME_SEC)+(half===2?HALF_GAME_SEC:0);return `${String(Math.floor(gameSec/60)).padStart(2,'0')}:${String(gameSec%60).padStart(2,'0')}`;}
 function htClockText(elapsedMs){const ratio=Math.min(1,Math.max(0,elapsedMs/(HT_REAL_MS/matchSpeed))),remainSec=Math.max(0,Math.ceil((1-ratio)*HT_GAME_SEC));return `${String(Math.floor(remainSec/60)).padStart(2,'0')}:${String(remainSec%60).padStart(2,'0')}`;}
@@ -2044,7 +2070,7 @@ function movePlayers(){
  if(!live||!Array.isArray(live.dots))return;
  if(live.kickoffSetup){
   const attack=live.possession,defense=1-attack;
-  const a=live.dots.filter(d=>!d.isGK&&d.side===attack),z=live.dots.filter(d=>!d.isGK&&d.side===defense);
+  const a=live.dots.filter(d=>!d.isGK&&d.side===attack&&!isSuspendedPlayer(d)),z=live.dots.filter(d=>!d.isGK&&d.side===defense&&!isSuspendedPlayer(d));
   const ys=[7,23,40,60,77,93],line=[27,22,19,19,22,27];
   a.forEach(d=>{let x=attack===0?68:32,y=ys[d.slot]??50;if(d.slot===2){x=50;y=50;}else if(d.slot===5){x=attack===0?61:39;y=50;}d.x=x;d.y=y;d.el.style.left=x+'%';d.el.style.top=y+'%';});
   z.forEach((d,i)=>{const x=defense===0?line[i]:100-line[i],y=ys[i]??50;d.x=x;d.y=y;d.el.style.left=x+'%';d.el.style.top=y+'%';});
@@ -2057,7 +2083,7 @@ function movePlayers(){
  if(live.lastFormationPossession===undefined)live.lastFormationPossession=attack;
  else if(live.lastFormationPossession!==attack){live.lastFormationPossession=attack;live.defenseRecoveryUntil=tick+22;}
  const recovering=tick<(live.defenseRecoveryUntil||0);
- const attackers=live.dots.filter(d=>!d.isGK&&d.side===attack),defenders=live.dots.filter(d=>!d.isGK&&d.side===defense);
+ const attackers=live.dots.filter(d=>!d.isGK&&d.side===attack&&!isSuspendedPlayer(d)),defenders=live.dots.filter(d=>!d.isGK&&d.side===defense&&!isSuspendedPlayer(d));
  const carrier=attackers.find(d=>d.slot===live.carrierSlot)||attackers.find(d=>d.p?.id===live.carrierId);
  const mirror=x=>attack===0?x:100-x,ax={LW:97,LB:72,CB:68,RB:72,RW:97,PV:84},ay={LW:4,LB:23,CB:40,RB:60,RW:96,PV:50};
  attackers.forEach(d=>{
@@ -2085,15 +2111,15 @@ function movePlayers(){
   d.y+=(ty-d.y)*recoverySpeed;
  });
  for(let i=0;i<attackers.length;i++)for(let j=i+1;j<attackers.length;j++){const a=attackers[i],b=attackers[j],dx=b.x-a.x,dy=b.y-a.y,dist=Math.hypot(dx,dy);if(dist<7.5&&dist>.01){const push=(7.5-dist)*.08;a.x-=dx/dist*push;a.y-=dy/dist*push;b.x+=dx/dist*push;b.y+=dy/dist*push;}}
- live.dots.forEach(d=>{if(d.isGK){const gx=d.side===0?5:95,gy=Math.max(40,Math.min(60,50+(ballY-50)*.12));d.x+=(gx-d.x)*.2;d.y+=(gy-d.y)*.2;}else{d.x=Math.max(3,Math.min(97,d.x));d.y=Math.max(3,Math.min(97,d.y));}d.el.style.left=d.x+'%';d.el.style.top=d.y+'%';});
+ live.dots.forEach(d=>{if(isSuspendedPlayer(d)){d.el.style.display='none';return;}d.el.style.display='';if(d.isGK){const gx=d.side===0?5:95,gy=Math.max(40,Math.min(60,50+(ballY-50)*.12));d.x+=(gx-d.x)*.2;d.y+=(gy-d.y)*.2;}else{d.x=Math.max(3,Math.min(97,d.x));d.y=Math.max(3,Math.min(97,d.y));}d.el.style.left=d.x+'%';d.el.style.top=d.y+'%';});
  // パス飛行中以外は保持者の足元へボールを追従させ、停止したように見える状態を防ぐ。
- if(carrier&&Date.now()>=(live.ballFlightUntil||0))renderBall(carrier.x,carrier.y,false);
+ if(carrier&&Date.now()>=(live.ballFlightUntil||0)){const holdX=carrier.x+(carrier.side===0?1.7:-1.7),holdY=carrier.y-1.4;renderBall(holdX,holdY,false);}
 }
 function animatePassBall(from,to){
  const ballEl=$('ball');
  if(!ballEl||!from||!to){renderBall(to?.x??50,to?.y??50,false);return;}
  if(live.ballAnimation){try{live.ballAnimation.cancel();}catch(e){}live.ballAnimation=null;}
- const sx=from.x,sy=from.y,ex=to.x,ey=to.y;
+ const sx=from.x+(from.side===0?1.7:-1.7),sy=from.y-1.4,ex=to.x+(to.side===0?1.7:-1.7),ey=to.y-1.4;
  live.ballFlightUntil=Date.now()+640;
  live.ballX=ex;live.ballY=ey;
  ballEl.classList.remove('shoot');
@@ -2114,7 +2140,7 @@ function matchEvent(visual=true){
  tickSuspIds();updateSuspensionUI();
  const attack=live.possession,defender=1-attack,attackClub=attack===0?live.homeClub:live.awayClub,defenseClub=defender===0?live.homeClub:live.awayClub;
  const fps=fieldPlayers(attackClub).filter(p=>p&&p.pos!=='GK'),keeper=getKeeper(defenseClub),roles=['LW','LB','CB','RB','RW','PV'];
- const dots=live.dots||[],attackDots=dots.filter(d=>!d.isGK&&d.side===attack),defDots=dots.filter(d=>!d.isGK&&d.side===defender);
+ const dots=live.dots||[],attackDots=dots.filter(d=>!d.isGK&&d.side===attack&&!isSuspendedPlayer(d)),defDots=dots.filter(d=>!d.isGK&&d.side===defender&&!isSuspendedPlayer(d));
  const byRole=role=>attackDots.find(d=>d.role===role)||attackDots.find(d=>d.p?.pos===role);
  if(!attackDots.length||!fps.length){movePlayers();return;}
  const carrier=attackDots.find(d=>d.slot===live.carrierSlot)||attackDots.find(d=>d.p?.id===live.carrierId)||byRole('CB')||attackDots[0];
@@ -2128,6 +2154,43 @@ function matchEvent(visual=true){
  live.nextDecisionTick=(live.engineTick||0)+3; // 攻撃判断を少し速めてシュート機会を増やす
  const rand=matchRandom(),role=carrier.role||carrier.p?.pos||'CB',nearby=defDots.map(d=>({d,dist:Math.hypot((d.x-carrier.x)*.8,d.y-carrier.y)})).sort((a,b)=>a.dist-b.dist);
  const pressure=nearby[0]?.dist??30,space=pressure>17,carrierRating=effectiveRating(carrier.p),dribble=(carrier.p?.dribble||carrier.p?.dribbling||carrierRating),pass=(carrier.p?.pass||carrier.p?.passing||carrierRating),shoot=effectiveRating(carrier.p);
+ // 1試合あたり平均1〜2回を目安に2分退場。1試合最大4回。
+ // 接触の強い場面ほど発生しやすくし、退場人数を含めて上限を管理する。
+ if(live.suspensionCount==null)live.suspensionCount=0;
+ const foulDefender=nearby.find(x=>x.d&&!isSuspendedPlayer(x.d))?.d;
+ const foulChance=pressure<13?.022:.012;
+ if(foulDefender&&live.suspensionCount<4&&matchRandom()<foulChance){
+   const foulMap=live.suspIds[defender]||(live.suspIds[defender]={});
+   foulMap[foulDefender.p.id]=TWO_MINUTE_SUSPENSION_TICKS;
+   live.suspensionCount++;
+   recordMatchStat(foulDefender.p,defender,'susp');
+   updateSuspensionUI();
+   if(visual){
+     sfxPenalty();
+     addLog(`⚠️ ${foulDefender.p.name} に2分間退場！${defenseClub.name} は1人少ない状態に。`,'pen');
+   }
+   // 2分退場に加えて攻撃側へ7mスローを与える。
+   const penaltyShooters=fps.filter(p=>p&&p.pos!=='GK');
+   const penaltyShooter=penaltyShooters.length?penaltyShooters[Math.floor(matchRandom()*penaltyShooters.length)]:carrier.p;
+   const penaltyPower=effectiveRating(penaltyShooter),penaltyKeeper=effectiveRating(keeper);
+   const penaltyChance=Math.max(.48,Math.min(.88,.72+(penaltyPower-penaltyKeeper)*.008));
+   if(visual)addLog(`🎯 7mスロー！ ${penaltyShooter?.name||'攻撃側'} が投げる！`,'pen');
+   if(matchRandom()<penaltyChance){
+     if(attack===0)live.homeScore++;else live.awayScore++;
+     if(penaltyShooter){penaltyShooter.goals=(penaltyShooter.goals||0)+1;penaltyShooter.penGoals=(penaltyShooter.penGoals||0)+1;penaltyShooter.points=(penaltyShooter.points||0)+3;recordMatchStat(penaltyShooter,attack,'goals');recordMatchStat(penaltyShooter,attack,'penGoals');}
+     live.highlights.push(`${live.clockText} ⚽ 7m ${penaltyShooter?.name||''}（${attackClub.name}）`);
+     updateScore(attack);
+     if(visual){triggerGoalFlash(attack,'7m GOAL!!');sfxGoal();addLog(`7mスロー成功！ ${penaltyShooter?.name||''}（${attackClub.name}）`,'goal');}
+   }else{
+     if(keeper){keeper.saves=(keeper.saves||0)+1;keeper.points=(keeper.points||0)+4;recordMatchStat(keeper,defender,'saves');}
+     if(visual){sfxSave();addLog(`7mスローをGK ${keeper?.name||''} がセーブ！`,'save');}
+   }
+   live.possession=defender;live.passCount=0;live.carrierSlot=2;live.carrierId=null;live.attackAction='build';live.nextDecisionTick=(live.engineTick||0)+1;
+   movePlayers();
+   const restartCarrier=live.dots.find(d=>!d.isGK&&d.side===defender&&!isSuspendedPlayer(d)&&d.slot===2)||live.dots.find(d=>!d.isGK&&d.side===defender&&!isSuspendedPlayer(d));
+   renderBall(restartCarrier?.x??(defender===0?32:68),restartCarrier?.y??50,false);
+   return;
+ }
  const targetGoalX=attack===0?96:4,goalDistance=Math.abs(targetGoalX-carrier.x),freeWing=role!=='LW'&&role!=='RW'?(byRole('LW')&&byRole('RW')):null;
  const choosePass=()=>{
   const options=attackDots.filter(d=>d!==carrier).map(d=>{
@@ -2186,7 +2249,9 @@ function matchEvent(visual=true){
  const defenseBlock=nearestDef?Math.max(0,(effectiveRating(nearestDef.p)-shotPower)*.002):0;
  const laneBonus=shotType==='pivot'?.075:shotType==='wing'?.035:shotType==='gap'?.065:shotType==='longshot'?.005:0;
  const rangePenalty=shotType==='longshot'?.09:shotType==='wing'?.025:0;
- const chance=Math.max(.30,Math.min(.91,.73+(shotPower-gkPower)*.010+laneBonus-rangePenalty-defenseBlock));
+ // 退場者がいる守備側は人数不足に応じて失点しやすくする。
+ const shortHandBonus=defDots.length<6?Math.min(.18,(6-defDots.length)*.09):0;
+ const chance=Math.max(.30,Math.min(.94,.73+(shotPower-gkPower)*.010+laneBonus-rangePenalty-defenseBlock+shortHandBonus));
  const sx=attack===0?95:5,sy=Math.max(8,Math.min(92,carrier.y));renderBall(sx,sy,true);
  if(visual){sfxShoot();drawPassLine(carrier.x,carrier.y,sx,sy);const labels={pivot:'ポストシュート',wing:'サイドシュート',gap:'DFの間を突破してシュート',longshot:'ロングシュート'};addLog(`${labels[shotType]||'シュート'}！ ${shooter?.name||''}`,'attack');}
  if(matchRandom()<chance){
@@ -2203,7 +2268,7 @@ function matchEvent(visual=true){
 function setMatchTeams(homeId,awayId,type){
   let home=clubById(homeId),away=clubById(awayId);
   const isDerby=type==='league'&&((homeId===0&&awayId===S.rivalClubId)||(awayId===0&&homeId===S.rivalClubId));
-  live={type,homeClub:home,awayClub:away,homeId,awayId,isDerby,homeScore:0,awayScore:0,phase:'countdown',half:1,halfStart:Date.now(),clockText:'00:00',possession:Math.random()<.5?0:1,coinTossDone:false,carrierSlot:2,carrierId:null,nextDecisionTick:0,passCount:0,attackMode:'pass',attackAction:'build',timeoutUsed:false,boostUntil:0,boostTicks:0,goalPauseUntil:0,isOT:false,suspend:[0,0],suspIds:[{},{}],matchStats:{},highlights:[],engineTick:0,halfTickCount:0,otTickCount:0,rngState:matchSeed(homeId,awayId,type)};
+  live={type,homeClub:home,awayClub:away,homeId,awayId,isDerby,homeScore:0,awayScore:0,phase:'countdown',half:1,halfStart:Date.now(),clockText:'00:00',possession:Math.random()<.5?0:1,coinTossDone:false,carrierSlot:2,carrierId:null,nextDecisionTick:0,passCount:0,attackMode:'pass',attackAction:'build',timeoutUsed:false,boostUntil:0,boostTicks:0,goalPauseUntil:0,isOT:false,suspend:[0,0],suspIds:[{},{}],suspensionCount:0,matchStats:{},highlights:[],engineTick:0,halfTickCount:0,otTickCount:0,rngState:matchSeed(homeId,awayId,type)};
   if(isDerby){$('derbyCutinText').textContent=`${home.name} VS ${away.name}`;$('derbyCutin').classList.remove('hidden');}
 }
 function prepareMatchScreen(home,away){
@@ -2471,7 +2536,7 @@ function playNextNational(){
   if(!a||!b){m.done=true;m.winner=a?m.a:m.b;advanceNationalStage();renderNational();return;}
   a._nationalRoster=(a.id==='JPN'&&S.national.squad&&S.national.squad.length)?S.national.squad:buildNationalRoster(a.id,a.rating);
   b._nationalRoster=(b.id==='JPN'&&S.national.squad&&S.national.squad.length)?S.national.squad:buildNationalRoster(b.id,b.rating);
-  live={type:'national',homeClub:{id:100,name:a.name,flag:a.flag,color:a.color,players:a._nationalRoster},awayClub:{id:101,name:b.name,flag:b.flag,color:b.color,players:b._nationalRoster},homeId:a.id,awayId:b.id,isDerby:false,homeScore:0,awayScore:0,phase:'countdown',half:1,halfStart:Date.now(),clockText:'00:00',possession:Math.random()<.5?0:1,coinTossDone:false,carrierSlot:2,carrierId:null,nextDecisionTick:0,passCount:0,attackMode:'pass',timeoutUsed:false,boostUntil:0,boostTicks:0,goalPauseUntil:0,isOT:false,suspend:[0,0],suspIds:[{},{}],matchStats:{},highlights:[],nationalMatch:m,attackAction:'build',engineTick:0,halfTickCount:0,otTickCount:0,rngState:matchSeed(m.a,m.b,'national')};
+  live={type:'national',homeClub:{id:100,name:a.name,flag:a.flag,color:a.color,players:a._nationalRoster},awayClub:{id:101,name:b.name,flag:b.flag,color:b.color,players:b._nationalRoster},homeId:a.id,awayId:b.id,isDerby:false,homeScore:0,awayScore:0,phase:'countdown',half:1,halfStart:Date.now(),clockText:'00:00',possession:Math.random()<.5?0:1,coinTossDone:false,carrierSlot:2,carrierId:null,nextDecisionTick:0,passCount:0,attackMode:'pass',timeoutUsed:false,boostUntil:0,boostTicks:0,goalPauseUntil:0,isOT:false,suspend:[0,0],suspIds:[{},{}],suspensionCount:0,matchStats:{},highlights:[],nationalMatch:m,attackAction:'build',engineTick:0,halfTickCount:0,otTickCount:0,rngState:matchSeed(m.a,m.b,'national')};
   prepareMatchScreen(live.homeClub,live.awayClub);$('playButton').disabled=true;showPage('match');startCoinToss(()=>runStartCountdown(()=>{timer=setInterval(matchTick,TICK_MS/matchSpeed);}));
 }
 function advanceNationalStage(){
