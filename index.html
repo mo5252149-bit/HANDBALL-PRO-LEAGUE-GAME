@@ -279,7 +279,7 @@ tr.zone-relegate td:first-child{border-left:4px solid var(--red)}
   .sb-matchup{gap:6px}
 }
 
-.coin-toss-overlay{position:fixed;inset:0;z-index:9999;background:rgba(2,8,20,.88);display:none;align-items:center;justify-content:center;padding:20px}.coin-toss-overlay.show{display:flex}.coin-toss-card{width:min(420px,94vw);background:#10213a;border:1px solid #52749c;border-radius:20px;padding:26px 20px;text-align:center;box-shadow:0 20px 70px #0009}.coin-toss-title{font-size:clamp(20px,5vw,28px);font-weight:900;color:#fff}.coin-toss-coin{width:104px;height:104px;margin:22px auto;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff2a8,#d99a25 58%,#8b5710);border:5px solid #ffe08a;color:#543400;font-size:30px;font-weight:1000;box-shadow:0 8px 24px #0008;animation:coinFlip .42s linear infinite}.coin-toss-coin.done{animation:none;transform:rotateY(0)}.coin-toss-result{font-size:18px;font-weight:900;color:#fef08a;min-height:48px;line-height:1.5}@keyframes coinFlip{0%{transform:rotateY(0) rotateZ(0)}50%{transform:rotateY(900deg) rotateZ(8deg)}100%{transform:rotateY(1800deg) rotateZ(0)}}
+.coin-toss-overlay{position:fixed;inset:0;z-index:2147483000;background:rgba(2,8,20,.88);display:none;align-items:center;justify-content:center;padding:20px}.coin-toss-overlay.show{display:flex}.coin-toss-card{width:min(420px,94vw);background:#10213a;border:1px solid #52749c;border-radius:20px;padding:26px 20px;text-align:center;box-shadow:0 20px 70px #0009}.coin-toss-title{font-size:clamp(20px,5vw,28px);font-weight:900;color:#fff}.coin-toss-coin{width:104px;height:104px;margin:22px auto;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff2a8,#d99a25 58%,#8b5710);border:5px solid #ffe08a;color:#543400;font-size:30px;font-weight:1000;box-shadow:0 8px 24px #0008;animation:coinFlip .28s linear infinite}.coin-toss-coin.done{animation:none;transform:rotateY(0)}.coin-toss-result{font-size:18px;font-weight:900;color:#fef08a;min-height:48px;line-height:1.5}@keyframes coinFlip{0%{transform:rotateY(0) rotateZ(0)}50%{transform:rotateY(900deg) rotateZ(8deg)}100%{transform:rotateY(1800deg) rotateZ(0)}}
 
 </style>
 </head>
@@ -1917,8 +1917,8 @@ function startCoinToss(onComplete){
  if(overlay&&coinEl&&result){
   coinEl.classList.remove('done');coinEl.textContent='🪙';result.textContent='コインを投げています…';overlay.classList.add('show');
   setTimeout(()=>{coinEl.classList.add('done');coinEl.textContent=coin;const team=winner===0?live.homeClub:live.awayClub,other=winner===0?live.awayClub:live.homeClub;result.innerHTML=`${coin}！<br><b>${team.name}</b> が先攻！<br>${other.name} は守備からスタート`;
-   setTimeout(()=>{overlay.classList.remove('show');movePlayers();renderBall(50,50,false);if(onComplete)onComplete();},1500);
-  },1900);
+   setTimeout(()=>{overlay.classList.remove('show');movePlayers();renderBall(50,50,false);if(onComplete)onComplete();},2200);
+  },2600);
  }else{if(onComplete)onComplete();}
 }
 function runStartCountdown(onComplete){
@@ -2033,7 +2033,7 @@ function movePlayers(){
  const ballX=Number.isFinite(live.ballX)?live.ballX:(attack===0?68:32),ballY=Number.isFinite(live.ballY)?live.ballY:50,tick=live.engineTick||0;
  // Possession changes trigger a quick defensive recovery: the six players sprint back to their 6-0 line.
  if(live.lastFormationPossession===undefined)live.lastFormationPossession=attack;
- else if(live.lastFormationPossession!==attack){live.lastFormationPossession=attack;live.defenseRecoveryUntil=tick+10;}
+ else if(live.lastFormationPossession!==attack){live.lastFormationPossession=attack;live.defenseRecoveryUntil=tick+22;}
  const recovering=tick<(live.defenseRecoveryUntil||0);
  const attackers=live.dots.filter(d=>!d.isGK&&d.side===attack),defenders=live.dots.filter(d=>!d.isGK&&d.side===defense);
  const carrier=attackers.find(d=>d.slot===live.carrierSlot)||attackers.find(d=>d.p?.id===live.carrierId);
@@ -2046,7 +2046,7 @@ function movePlayers(){
   d.x+=(Math.max(5,Math.min(98,tx))-d.x)*.14;d.y+=(Math.max(3,Math.min(97,ty))-d.y)*.14;
  });
  const lineX=defense===0?24:76,lineY=[7,23,40,60,77,93],arc=[2,0,-1,-1,0,2];
- defenders.sort((a,b)=>(a.slot??0)-(b.slot??0)).forEach((d,i)=>{const tx=lineX+(ballX-(defense===0?30:70))*.025,ty=lineY[i]+arc[i];const recoverySpeed=recovering?.58:.22;d.x+=(Math.max(15,Math.min(85,tx))-d.x)*recoverySpeed;d.y+=(ty-d.y)*recoverySpeed;});
+ defenders.sort((a,b)=>(a.slot??0)-(b.slot??0)).forEach((d,i)=>{const tx=lineX+(ballX-(defense===0?30:70))*.025,ty=lineY[i]+arc[i];const recoverySpeed=recovering?.92:.22;d.x+=(Math.max(15,Math.min(85,tx))-d.x)*recoverySpeed;d.y+=(ty-d.y)*recoverySpeed;});
  for(let i=0;i<attackers.length;i++)for(let j=i+1;j<attackers.length;j++){const a=attackers[i],b=attackers[j],dx=b.x-a.x,dy=b.y-a.y,dist=Math.hypot(dx,dy);if(dist<7.5&&dist>.01){const push=(7.5-dist)*.08;a.x-=dx/dist*push;a.y-=dy/dist*push;b.x+=dx/dist*push;b.y+=dy/dist*push;}}
  live.dots.forEach(d=>{if(d.isGK){const gx=d.side===0?5:95,gy=Math.max(40,Math.min(60,50+(ballY-50)*.12));d.x+=(gx-d.x)*.2;d.y+=(gy-d.y)*.2;}else{d.x=Math.max(3,Math.min(97,d.x));d.y=Math.max(3,Math.min(97,d.y));}d.el.style.left=d.x+'%';d.el.style.top=d.y+'%';});
 }
@@ -2163,7 +2163,7 @@ function matchEvent(visual=true){
 function setMatchTeams(homeId,awayId,type){
   let home=clubById(homeId),away=clubById(awayId);
   const isDerby=type==='league'&&((homeId===0&&awayId===S.rivalClubId)||(awayId===0&&homeId===S.rivalClubId));
-  live={type,homeClub:home,awayClub:away,homeId,awayId,isDerby,homeScore:0,awayScore:0,phase:'countdown',half:1,halfStart:Date.now(),clockText:'00:00',possession:Math.random()<.5?0:1,coinTossDone:true,carrierSlot:2,carrierId:null,nextDecisionTick:0,passCount:0,attackMode:'pass',attackAction:'build',timeoutUsed:false,boostUntil:0,boostTicks:0,goalPauseUntil:0,isOT:false,suspend:[0,0],suspIds:[{},{}],matchStats:{},highlights:[],engineTick:0,halfTickCount:0,otTickCount:0,rngState:matchSeed(homeId,awayId,type)};
+  live={type,homeClub:home,awayClub:away,homeId,awayId,isDerby,homeScore:0,awayScore:0,phase:'countdown',half:1,halfStart:Date.now(),clockText:'00:00',possession:Math.random()<.5?0:1,coinTossDone:false,carrierSlot:2,carrierId:null,nextDecisionTick:0,passCount:0,attackMode:'pass',attackAction:'build',timeoutUsed:false,boostUntil:0,boostTicks:0,goalPauseUntil:0,isOT:false,suspend:[0,0],suspIds:[{},{}],matchStats:{},highlights:[],engineTick:0,halfTickCount:0,otTickCount:0,rngState:matchSeed(homeId,awayId,type)};
   if(isDerby){$('derbyCutinText').textContent=`${home.name} VS ${away.name}`;$('derbyCutin').classList.remove('hidden');}
 }
 function prepareMatchScreen(home,away){
@@ -2430,7 +2430,7 @@ function playNextNational(){
   if(!a||!b){m.done=true;m.winner=a?m.a:m.b;advanceNationalStage();renderNational();return;}
   a._nationalRoster=(a.id==='JPN'&&S.national.squad&&S.national.squad.length)?S.national.squad:buildNationalRoster(a.id,a.rating);
   b._nationalRoster=(b.id==='JPN'&&S.national.squad&&S.national.squad.length)?S.national.squad:buildNationalRoster(b.id,b.rating);
-  live={type:'national',homeClub:{id:100,name:a.name,flag:a.flag,color:a.color,players:a._nationalRoster},awayClub:{id:101,name:b.name,flag:b.flag,color:b.color,players:b._nationalRoster},homeId:a.id,awayId:b.id,isDerby:false,homeScore:0,awayScore:0,phase:'countdown',half:1,halfStart:Date.now(),clockText:'00:00',possession:Math.random()<.5?0:1,coinTossDone:true,carrierSlot:2,carrierId:null,nextDecisionTick:0,passCount:0,attackMode:'pass',timeoutUsed:false,boostUntil:0,boostTicks:0,goalPauseUntil:0,isOT:false,suspend:[0,0],suspIds:[{},{}],matchStats:{},highlights:[],nationalMatch:m,attackAction:'build',engineTick:0,halfTickCount:0,otTickCount:0,rngState:matchSeed(m.a,m.b,'national')};
+  live={type:'national',homeClub:{id:100,name:a.name,flag:a.flag,color:a.color,players:a._nationalRoster},awayClub:{id:101,name:b.name,flag:b.flag,color:b.color,players:b._nationalRoster},homeId:a.id,awayId:b.id,isDerby:false,homeScore:0,awayScore:0,phase:'countdown',half:1,halfStart:Date.now(),clockText:'00:00',possession:Math.random()<.5?0:1,coinTossDone:false,carrierSlot:2,carrierId:null,nextDecisionTick:0,passCount:0,attackMode:'pass',timeoutUsed:false,boostUntil:0,boostTicks:0,goalPauseUntil:0,isOT:false,suspend:[0,0],suspIds:[{},{}],matchStats:{},highlights:[],nationalMatch:m,attackAction:'build',engineTick:0,halfTickCount:0,otTickCount:0,rngState:matchSeed(m.a,m.b,'national')};
   prepareMatchScreen(live.homeClub,live.awayClub);$('playButton').disabled=true;showPage('match');startCoinToss(()=>runStartCountdown(()=>{timer=setInterval(matchTick,TICK_MS/matchSpeed);}));
 }
 function advanceNationalStage(){
