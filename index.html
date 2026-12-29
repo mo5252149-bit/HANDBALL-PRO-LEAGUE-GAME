@@ -214,11 +214,11 @@ tr.zone-relegate td:first-child{border-left:4px solid var(--red)}
 .countdown-banner.show{animation:cdPop .85s ease forwards}
 @keyframes cdPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.25)}75%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.15)}}
 
-.player-token{position:absolute;z-index:3;transform:translate(-50%,-50%);width:54px;text-align:center;transition:left .24s ease-out,top .24s ease-out,opacity .2s;pointer-events:none}
+.player-token{position:absolute;z-index:3;transform:translate(-50%,-50%);width:44px;text-align:center;transition:left .24s ease-out,top .24s ease-out,opacity .2s;pointer-events:none}
 .player-token.suspended{opacity:.38;filter:grayscale(80%)}
-.jersey{width:29px;height:29px;margin:auto;border:2px solid white;border-radius:8px 8px 5px 5px;display:flex;align-items:center;justify-content:center;color:white;font-family:var(--font-num);font-size:12px;font-weight:700;text-shadow:1px 1px 2px #000;box-shadow:0 1px 4px #333;position:relative;font-variant-numeric:tabular-nums;transition:transform .15s,box-shadow .15s}
+.jersey{width:23px;height:23px;margin:auto;border:1.7px solid white;border-radius:6px 6px 4px 4px;display:flex;align-items:center;justify-content:center;color:white;font-family:var(--font-num);font-size:10px;font-weight:700;text-shadow:1px 1px 2px #000;box-shadow:0 1px 4px #333;position:relative;font-variant-numeric:tabular-nums;transition:transform .15s,box-shadow .15s}
 .jersey .cap-badge{position:absolute;top:-6px;right:-6px;background:var(--gold);color:#111;font-size:8px;font-weight:900;width:13px;height:13px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid #111}
-.player-name{font-size:9px;color:white;text-shadow:1px 1px 2px black;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:56px;margin:1px auto 0;font-weight:800}
+.player-name{font-size:8px;color:white;text-shadow:1px 1px 2px black;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46px;margin:1px auto 0;font-weight:800}
 .ball{position:absolute;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0 9%,#fff8a6 18%,#ffea00 56%,#d97706 100%);border:2px solid #451a03;z-index:6;transition:left .30s cubic-bezier(.22,.61,.36,1),top .30s cubic-bezier(.22,.61,.36,1);transform:translate(-50%,-50%);box-shadow:0 0 10px rgba(255,234,0,.72),0 2px 5px rgba(0,0,0,.42);will-change:left,top}
 .ball:after{content:'';position:absolute;inset:2px 5px;border-left:1px solid rgba(120,65,0,.62);border-right:1px solid rgba(120,65,0,.62);border-radius:50%;transform:rotate(35deg);animation:ballSpin .42s linear infinite;pointer-events:none}
 .ball.shoot{transition:left .24s cubic-bezier(.16,1,.3,1),top .24s cubic-bezier(.16,1,.3,1);box-shadow:0 0 18px rgba(255,120,0,.9),0 0 8px #fff}
@@ -1950,7 +1950,8 @@ function callTimeout(){
 
 function setupCourt(){
  $('dots').innerHTML='';live.dots=[];live.attackMode='pass';live.passCount=0;
- const baseCoords=[[84,10],[68,28],[65,50],[68,72],[84,90],[55,50]];
+ // Handball shape: two wide wings, three back-court lanes and one pivot near the 6m line.
+ const baseCoords=[[88,7],[74,29],[68,50],[74,71],[88,93],[81,50]];
  function addPlayer(p,side,index,isGK){
   if(!p)return;let token=document.createElement('div');token.className='player-token';let jersey=document.createElement('div');jersey.className='jersey';
   jersey.style.background=(side===0?live.homeClub.color:live.awayClub.color)||(side===0?'#2765bd':'#b52c3d');jersey.textContent=p.matchNumber||p.number||index+1;
@@ -2005,7 +2006,7 @@ function movePlayers(){
  if(!live||!Array.isArray(live.dots))return;
  const attack=live.possession,defense=1-attack,ballX=Number.isFinite(live.ballX)?live.ballX:(attack===0?68:32),ballY=Number.isFinite(live.ballY)?live.ballY:50;
  const tick=live.engineTick||0,dir=attack===0?1:-1;
- const roleY={LW:7,LB:27,CB:50,RB:73,RW:93,PV:50};
+ const roleY={LW:7,LB:28,CB:50,RB:72,RW:93,PV:50};
  const attackers=live.dots.filter(d=>!d.isGK&&d.side===attack),defenders=live.dots.filter(d=>!d.isGK&&d.side===defense);
  const carrier=attackers.find(d=>d.slot===live.carrierSlot)||attackers.find(d=>d.p?.id===live.carrierId);
  const targetGoalX=attack===0?96:4;
@@ -2017,15 +2018,15 @@ function movePlayers(){
   const role=d.role||FIELD_SLOTS[d.slot]||'CB';let tx,ty;
   if(role==='LW'||role==='RW'){
    // Wings hold the true corners and only cut inward when they attack the space.
-   ty=role==='LW'?7:93;tx=attack===0?89:11;
+   ty=role==='LW'?7:93;tx=attack===0?90:10;
    if(d===carrier&&['wing','cutin','dribble'].includes(live.attackAction)){tx+=dir*3;ty+=(role==='LW'?1:-1)*Math.min(8,Math.abs(ballY-50)*.10);}
   }else if(role==='PV'){
-   tx=attack===0?78:22;ty=50+Math.sin(tick*.10+d.slot)*7;
+   tx=attack===0?82:18;ty=50+Math.sin(tick*.10+d.slot)*6;
    if(d===carrier){tx=attack===0?83:17;ty=Math.max(27,Math.min(73,ballY));}
   }else{
-   const lane=role==='LB'?31:role==='CB'?50:69;
+   const lane=role==='LB'?29:role==='CB'?50:71;
    ty=lane+Math.sin(tick*.075+d.slot*1.7)*2.8;
-   tx=attack===0?(role==='CB'?67:69):(role==='CB'?33:31);
+   tx=attack===0?(role==='CB'?68:73):(role==='CB'?32:27);
    if(d===carrier){
     const action=live.attackAction||'build';
     if(action==='gap'||action==='cutin'||action==='dribble'){tx+=dir*7;ty+=(50-ty)*.10;}
@@ -2053,7 +2054,7 @@ function movePlayers(){
  // Separation: keep attackers spread and avoid defenders occupying the same pixel-space.
  for(let i=0;i<attackers.length;i++)for(let j=i+1;j<attackers.length;j++){
   const a=attackers[i],b=attackers[j],dx=b.x-a.x,dy=b.y-a.y,dist=Math.hypot(dx,dy);
-  if(dist<9){const push=(9-dist)*.12,den=Math.max(.1,dist);a.x-=dx/den*push;a.y-=dy/den*push;b.x+=dx/den*push;b.y+=dy/den*push;}
+  if(dist<11){const push=(11-dist)*.16,den=Math.max(.1,dist);a.x-=dx/den*push;a.y-=dy/den*push;b.x+=dx/den*push;b.y+=dy/den*push;}
  }
  live.dots.forEach(d=>{if(d.isGK)return;d.x=Math.max(4,Math.min(96,d.x));d.y=Math.max(4,Math.min(96,d.y));d.el.style.left=d.x+'%';d.el.style.top=d.y+'%';});
 }
