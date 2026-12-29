@@ -2208,8 +2208,8 @@ function matchEvent(visual=true){
  const passes=live.passCount||0;
  // 2パス以降はフィニッシュを狙うが、ポスト一辺倒にせずロングシュートも選ぶ。
  const finishAction=()=>{
-  if(role==='PV')return rand<.30?'pivot':'gap';
-  if(role==='LB'||role==='CB'||role==='RB')return rand<.48?'longshot':'gap';
+  if(role==='PV')return rand<.12?'pivot':'gap';
+  if(role==='LB'||role==='CB'||role==='RB')return rand<.70?'longshot':'gap';
   return (role==='LW'||role==='RW')?'wing':(pressure>11?'gap':'longshot');
  };
  let action='dribble';
@@ -2218,8 +2218,8 @@ function matchEvent(visual=true){
  }else if(canShoot&&passes>=1&&rand<.78){
   action=finishAction();
  }else if(wingTarget&&rand<.82)action='wing';
- else if(role==='PV'&&canShoot&&rand<.30)action='pivot';
- else if(canShoot&&rand<(goalDistance<30?.58:.42))action=pressure>11?'gap':'longshot';
+ else if(role==='PV'&&canShoot&&rand<.12)action='pivot';
+ else if(canShoot&&rand<(goalDistance<30?.58:.42))action=(role==='LB'||role==='CB'||role==='RB')?finishAction():(pressure>11?'gap':'longshot');
  else if((pressure<12||!space)&&passTarget&&passes<3&&rand<.48)action='pass';
  else if(space&&rand<.72)action='dribble';
  else if(passTarget&&passes<3)action='pass';
