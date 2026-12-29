@@ -214,9 +214,9 @@ tr.zone-relegate td:first-child{border-left:4px solid var(--red)}
 .countdown-banner.show{animation:cdPop .85s ease forwards}
 @keyframes cdPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.25)}75%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.15)}}
 
-.player-token{position:absolute;z-index:3;transform:translate(-50%,-50%);width:25px;text-align:center;transition:left .30s ease-out,top .30s ease-out,opacity .2s;pointer-events:none}
+.player-token{position:absolute;z-index:3;transform:translate(-50%,-50%);width:20px;text-align:center;transition:left .30s ease-out,top .30s ease-out,opacity .2s;pointer-events:none}
 .player-token.suspended{opacity:.38;filter:grayscale(80%)}
-.jersey{width:13px;height:13px;margin:auto;border:1.7px solid white;border-radius:6px 6px 4px 4px;display:flex;align-items:center;justify-content:center;color:white;font-family:var(--font-num);font-size:9px;font-weight:700;text-shadow:1px 1px 2px #000;box-shadow:0 1px 4px #333;position:relative;font-variant-numeric:tabular-nums;transition:transform .15s,box-shadow .15s}
+.jersey{width:12px;height:12px;margin:auto;border:1.7px solid white;border-radius:6px 6px 4px 4px;display:flex;align-items:center;justify-content:center;color:white;font-family:var(--font-num);font-size:8px;font-weight:700;text-shadow:1px 1px 2px #000;box-shadow:0 1px 4px #333;position:relative;font-variant-numeric:tabular-nums;transition:transform .15s,box-shadow .15s}
 .jersey .cap-badge{position:absolute;top:-6px;right:-6px;background:var(--gold);color:#111;font-size:8px;font-weight:900;width:13px;height:13px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid #111}
 .player-name{font-size:5.5px;color:white;text-shadow:1px 1px 2px black;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46px;margin:1px auto 0;font-weight:800}
 .ball{position:absolute;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0 9%,#fff8a6 18%,#ffea00 56%,#d97706 100%);border:2px solid #451a03;z-index:6;transition:left .42s cubic-bezier(.18,.72,.25,1),top .42s cubic-bezier(.18,.72,.25,1);transform:translate(-50%,-50%);box-shadow:0 0 10px rgba(255,234,0,.72),0 2px 5px rgba(0,0,0,.42);will-change:left,top}
@@ -273,7 +273,7 @@ tr.zone-relegate td:first-child{border-left:4px solid var(--red)}
 .sub-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:9px;background:#0b1729;border:1px solid var(--line)}
 
 @media(max-width:600px){
-  .brand{font-size:17px}.court{height:245px}.player-token{width:25px}.jersey{width:19px;height:19px;font-size:10px}.player-name{max-width:34px;font-size:5.5px}table{font-size:11px}td,th{padding:6px 4px}
+  .brand{font-size:17px}.court{height:245px}.player-token{width:20px}.jersey{width:14px;height:14px;font-size:8px}.player-name{max-width:28px;font-size:5px}table{font-size:11px}td,th{padding:6px 4px}
   .goal-banner{font-size:30px}.countdown-banner{font-size:48px}.score{font-size:26px;min-width:98px;padding:5px 10px}.clock{font-size:22px}
   .sb-matchup{gap:6px}
 }
@@ -2067,25 +2067,21 @@ function movePlayers(){
   else if(['LB','CB','RB'].includes(role))ty+=Math.max(-5,Math.min(5,(ballY-ty)*.08));
   d.x+=(Math.max(5,Math.min(98,tx))-d.x)*.14;d.y+=(Math.max(3,Math.min(97,ty))-d.y)*.14;
  });
- const lineX=defense===0?24:76,lineY=[7,23,40,60,77,93],arc=[2,0,-1,-1,0,2];
- // 6:0ラインを保ちつつ、相手ウィングが外へ開いたら両端DFもサイドライン際まで寄せる。
- // ボールがサイドにある場合は、ウィングDFと隣のバックDFが角のスペースを埋める。
- const wingSide=ballY<27?'top':ballY>73?'bottom':null;
+ const lineX=defense===0?24:76,lineY=[4,22,40,60,78,96],depthArc=[-5,-2,3,3,-2,-5];
+ // 6:0を一直線ではなく、中央が少し前・両端がゴール側に下がる湾曲ラインにする。
+ const wingTop=attackers.find(a=>(a.role||FIELD_SLOTS[a.slot])==='LW');
+ const wingBottom=attackers.find(a=>(a.role||FIELD_SLOTS[a.slot])==='RW');
+ const wingSide=(ballY<30||wingTop&&wingTop.y<12)?'top':(ballY>70||wingBottom&&wingBottom.y>88)?'bottom':null;
  defenders.sort((a,b)=>(a.slot??0)-(b.slot??0)).forEach((d,i)=>{
-  let ty=lineY[i]+arc[i];
-  if(wingSide==='top'){
-   if(i===0)ty=3.5; else if(i===1)ty=19;
-   else if(i===2)ty=37;
-  }else if(wingSide==='bottom'){
-   if(i===4)ty=81; else if(i===5)ty=96.5;
-   else if(i===3)ty=63;
-  }
-  // 攻撃側のLW/RWがコーナーへ広がる動きにも端のDFが追従する。
-  const wingAttack=attackers.find(a=>a.slot===(wingSide==='top'?0:4));
-  if(wingSide&&wingAttack&&i===(wingSide==='top'?0:5))ty=wingSide==='top'?3.5:96.5;
-  const tx=lineX+(ballX-(defense===0?30:70))*.025;
-  const recoverySpeed=recovering?.98:.30;
-  d.x+=(Math.max(15,Math.min(85,tx))-d.x)*recoverySpeed;
+  let ty=lineY[i],depth=depthArc[i];
+  // サイドのウィングが角へ開いたら、端DFはサイドライン際まで戻ってマーク。
+  if(wingSide==='top'&&i<=1){ty=i===0?2.5:18;depth=i===0?-7:-3;}
+  if(wingSide==='bottom'&&i>=4){ty=i===5?97.5:82;depth=i===5?-7:-3;}
+  const txBase=lineX+depth*(defense===0?1:-1);
+  const ballShift=Math.max(-2,Math.min(2,(ballX-(defense===0?30:70))*.035));
+  const tx=Math.max(13,Math.min(87,txBase+ballShift*(defense===0?1:-1)));
+  const recoverySpeed=recovering?.99:.34;
+  d.x+=(tx-d.x)*recoverySpeed;
   d.y+=(ty-d.y)*recoverySpeed;
  });
  for(let i=0;i<attackers.length;i++)for(let j=i+1;j<attackers.length;j++){const a=attackers[i],b=attackers[j],dx=b.x-a.x,dy=b.y-a.y,dist=Math.hypot(dx,dy);if(dist<7.5&&dist>.01){const push=(7.5-dist)*.08;a.x-=dx/dist*push;a.y-=dy/dist*push;b.x+=dx/dist*push;b.y+=dy/dist*push;}}
@@ -2129,7 +2125,7 @@ function matchEvent(visual=true){
  // Make tactical decisions at a human-like interval instead of forcing a pass/shot every 300 ms.
  live.nextDecisionTick=live.nextDecisionTick??0;
  if((live.engineTick||0)<live.nextDecisionTick)return;
- live.nextDecisionTick=(live.engineTick||0)+4; // 判断間隔を空けて一斉に走る動きを抑える
+ live.nextDecisionTick=(live.engineTick||0)+3; // 攻撃判断を少し速めてシュート機会を増やす
  const rand=matchRandom(),role=carrier.role||carrier.p?.pos||'CB',nearby=defDots.map(d=>({d,dist:Math.hypot((d.x-carrier.x)*.8,d.y-carrier.y)})).sort((a,b)=>a.dist-b.dist);
  const pressure=nearby[0]?.dist??30,space=pressure>17,carrierRating=effectiveRating(carrier.p),dribble=(carrier.p?.dribble||carrier.p?.dribbling||carrierRating),pass=(carrier.p?.pass||carrier.p?.passing||carrierRating),shoot=effectiveRating(carrier.p);
  const targetGoalX=attack===0?96:4,goalDistance=Math.abs(targetGoalX-carrier.x),freeWing=role!=='LW'&&role!=='RW'?(byRole('LW')&&byRole('RW')):null;
@@ -2148,11 +2144,11 @@ function matchEvent(visual=true){
  const passes=live.passCount||0;
  // 攻撃が停滞しないよう、2パス以降はシュートを積極選択。4パスで必ずフィニッシュする。
  let action='dribble';
- if(canShoot&&passes>=4){
+ if(canShoot&&passes>=3){
   action=role==='PV'?'pivot':(role==='LW'||role==='RW')?'wing':pressure>11?'gap':'longshot';
- }else if(canShoot&&passes>=2&&rand<.72){
+ }else if(canShoot&&passes>=1&&rand<.78){
   action=role==='PV'?'pivot':(role==='LW'||role==='RW')?'wing':pressure>11?'gap':'longshot';
- }else if(wingTarget&&rand<.72)action='wing';
+ }else if(wingTarget&&rand<.82)action='wing';
  else if(role==='PV'&&canShoot&&rand<.70)action='pivot';
  else if(canShoot&&rand<(goalDistance<30?.58:.42))action=pressure>11?'gap':'longshot';
  else if((pressure<12||!space)&&passTarget&&passes<3&&rand<.48)action='pass';
@@ -2190,7 +2186,7 @@ function matchEvent(visual=true){
  const defenseBlock=nearestDef?Math.max(0,(effectiveRating(nearestDef.p)-shotPower)*.002):0;
  const laneBonus=shotType==='pivot'?.075:shotType==='wing'?.035:shotType==='gap'?.065:shotType==='longshot'?.005:0;
  const rangePenalty=shotType==='longshot'?.09:shotType==='wing'?.025:0;
- const chance=Math.max(.24,Math.min(.88,.66+(shotPower-gkPower)*.010+laneBonus-rangePenalty-defenseBlock));
+ const chance=Math.max(.30,Math.min(.91,.73+(shotPower-gkPower)*.010+laneBonus-rangePenalty-defenseBlock));
  const sx=attack===0?95:5,sy=Math.max(8,Math.min(92,carrier.y));renderBall(sx,sy,true);
  if(visual){sfxShoot();drawPassLine(carrier.x,carrier.y,sx,sy);const labels={pivot:'ポストシュート',wing:'サイドシュート',gap:'DFの間を突破してシュート',longshot:'ロングシュート'};addLog(`${labels[shotType]||'シュート'}！ ${shooter?.name||''}`,'attack');}
  if(matchRandom()<chance){
