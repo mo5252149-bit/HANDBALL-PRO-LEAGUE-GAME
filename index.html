@@ -1871,7 +1871,7 @@ function renderMatchInfo(){
     $('matchInfo').innerHTML='国内リーグ全日程終了！代表戦が解放されました。 <button class="gold" style="margin-left:8px" onclick="showPage(\'national\')">🌍 世界大会スタート画面へ</button>';
     $('playButton').disabled=true;$('skipButton').disabled=true;$('timeoutButton').disabled=true;S.nationalUnlocked=true;$('nationalButton').disabled=false;return;
   }
-  $('playButton').disabled=skipping||isPlaying;$('skipButton').disabled=skipping||(!isPlaying&&!f);$('timeoutButton').disabled=!(live&&(live.phase==='playing'||live.phase==='overtime')&&!live.timeoutUsed);
+  $('playButton').disabled=skipping||isPlaying;$('skipButton').disabled=skipping||(!isPlaying&&!f);$('skipButton').style.pointerEvents='auto';$('skipButton').style.touchAction='manipulation';$('timeoutButton').disabled=!(live&&(live.phase==='playing'||live.phase==='overtime')&&!live.timeoutUsed);
   const isRival=(f.home===0&&f.away===S.rivalClubId)||(f.away===0&&f.home===S.rivalClubId);
   $('matchInfo').innerHTML=`[${divLabel(own().division)} 第${f.round}節] <b>${clubById(f.home).name}</b> vs <b>${clubById(f.away).name}</b>${isRival?' <span class="pill red">🔥 宿敵ダービー</span>':''} <span class="pill cyan">パス: 最低2回 / 上限6回</span>`;
 }
@@ -2065,6 +2065,18 @@ function renderMatchTeamsHeader(home,away){
   $('matchAwayTag').innerHTML=`<span class="team-tag ${aOurs?'ours':(isDerby?'rival':'')}">${away.flag?away.flag+' ':''}${away.name}</span>`;
 }
 
+function curvedDefenseXAtY(defenseSide,y){
+ // movePlayers() の6:0湾曲ラインと同じ基準位置。y方向に線形補間する。
+ const ys=[4,22,40,60,78,96];
+ const xs=defenseSide===1?[81,78,73,73,78,81]:[19,22,27,27,22,19];
+ const yy=Math.max(ys[0],Math.min(ys[ys.length-1],Number(y)||50));
+ for(let i=0;i<ys.length-1;i++)if(yy<=ys[i+1]){const t=(yy-ys[i])/(ys[i+1]-ys[i]);return xs[i]+(xs[i+1]-xs[i])*t;}
+ return xs[xs.length-1];
+}
+function curvedAttackStopX(attackSide,y){
+ const line=curvedDefenseXAtY(1-attackSide,y);
+ return attackSide===0?line-2.2:line+2.2;
+}
 function movePlayers(dt=16.67){
  if(!live||!Array.isArray(live.dots))return;
  // Visual movement is advanced by requestAnimationFrame, independently of the 450ms tactics clock.
@@ -2090,24 +2102,37 @@ function movePlayers(dt=16.67){
  const mirror=x=>attack===0?x:100-x,ax={LW:97.5,LB:75,CB:68,RB:75,RW:97.5,PV:78},ay={LW:2.5,LB:13,CB:40,RB:87,RW:97.5,PV:50};
  attackers.forEach(d=>{
   const role=d.role||FIELD_SLOTS[d.slot]||'CB';let tx=mirror(ax[role]??68),ty=ay[role]??50;
-  if(role==='PV'){const bias=ballY<42?-1:ballY>58?1:0;ty=50+bias*3+Math.sin(tick*.045+d.slot)*1;tx=mirror(78+Math.sin(tick*.035)*.6);if(d===carrier){tx=mirror(78);ty=Math.max(44,Math.min(56,ballY));}}
-  else if(d===carrier){
+  if(d===carrier){
+   // 保持者はポジション別の定位置へ引き戻さず、常に湾曲6:0ライン手前まで前進する。
+   // 旧処理ではPVを先に判定していたため、PVがボールを持つと前進処理に入れず停止していた。
    const act=live.attackAction||'build';
-   if(act==='gap'||act==='dribble'){
-    const dir=attack===0?1:-1;
-    const speed=act==='gap'?22:15; // コート幅%/秒。ボール保持者が止まらず前進する
-    const nextX=d.x+dir*speed*dt/1000;
-    d.x=attack===0?Math.min(94, nextX):Math.max(6,nextX);
-    if(act==='gap'&&live.gapDrive&&live.gapDrive.carrierSlot===d.slot){
-     const gd=live.gapDrive;ty=gd.gapY;
-     const laneY=Math.max(7,Math.min(93,gd.gapY));
-     d.y+=(laneY-d.y)*smoothAlpha(170);
-    }else{ty+=Math.max(-4,Math.min(4,(ballY-ty)*.12));}
-    tx=d.x; // 役割の定位置へ引き戻さない
-   }else if(act==='longshot')tx=mirror((ax[role]??68)-1);
+   const dir=attack===0?1:-1;
+   const stopX=curvedAttackStopX(attack,d.y);
+   const remaining=attack===0?stopX-d.x:d.x-stopX;
+   const speed=act==='gap'?25:act==='dribble'?20:act==='pivot'?12:8;
+   if(remaining>0.25){d.x+=dir*Math.min(speed*dt/1000,remaining);}
+   else{d.x=stopX;live.atCurvedLine=true;}
+   if(act==='gap'&&live.gapDrive&&live.gapDrive.carrierSlot===d.slot){
+    const laneY=Math.max(7,Math.min(93,live.gapDrive.gapY));
+    d.y+=(laneY-d.y)*smoothAlpha(170);
+   }else if(role==='PV'){
+    ty=Math.max(44,Math.min(56,ballY));d.y+=(ty-d.y)*smoothAlpha(180);
+   }else{
+    ty+=Math.max(-4,Math.min(4,(ballY-ty)*.12));
+   }
+   tx=d.x;
+  }else if(role==='PV'){
+   const bias=ballY<42?-1:ballY>58?1:0;
+   ty=50+bias*3+Math.sin(tick*.045+d.slot)*1;
+   tx=mirror(78+Math.sin(tick*.035)*.6);
+  }else if(['LB','CB','RB'].includes(role)){
+   ty+=Math.max(-5,Math.min(5,(ballY-ty)*.08));
   }
-  else if(['LB','CB','RB'].includes(role))ty+=Math.max(-5,Math.min(5,(ballY-ty)*.08));
-  const sprintRole=['LW','RW','PV'].includes(role);const inGapRun=!!(d===carrier&&live.gapDrive&&live.gapDrive.carrierSlot===d.slot);const moveRate=inGapRun?smoothAlpha(120):(d===carrier?smoothAlpha(150):(sprintRole?smoothAlpha(210):smoothAlpha(330)));d.x+=(Math.max(2.5,Math.min(97.5,tx))-d.x)*moveRate;d.y+=(Math.max(2.5,Math.min(97.5,ty))-d.y)*moveRate;
+  const sprintRole=['LW','RW','PV'].includes(role);
+  const inGapRun=!!(d===carrier&&live.gapDrive&&live.gapDrive.carrierSlot===d.slot);
+  const moveRate=inGapRun?smoothAlpha(120):(d===carrier?smoothAlpha(150):(sprintRole?smoothAlpha(210):smoothAlpha(330)));
+  if(d!==carrier)d.x+=(Math.max(2.5,Math.min(97.5,tx))-d.x)*moveRate;
+  d.y+=(Math.max(2.5,Math.min(97.5,ty))-d.y)*moveRate;
  });
  const lineX=defense===0?24:76,lineY=[4,22,40,60,78,96],depthArc=[-5,-2,3,3,-2,-5];
  // 6:0を一直線ではなく、中央が少し前・両端がゴール側に下がる湾曲ラインにする。
@@ -2204,7 +2229,7 @@ function matchEvent(visual=true){
      if(keeper){keeper.saves=(keeper.saves||0)+1;keeper.points=(keeper.points||0)+4;recordMatchStat(keeper,defender,'saves');}
      if(visual){sfxSave();addLog(`7mスローをGK ${keeper?.name||''} がセーブ！`,'save');}
    }
-   live.possession=defender;live.passCount=0;live.halfPassCount=0;live.inAttackingHalf=false;live.carrierSlot=2;live.carrierId=null;live.attackAction='build';live.nextDecisionTick=(live.engineTick||0)+1;
+   live.possession=defender;live.atCurvedLine=false;live.passCount=0;live.halfPassCount=0;live.inAttackingHalf=false;live.carrierSlot=2;live.carrierId=null;live.attackAction='build';live.nextDecisionTick=(live.engineTick||0)+1;
    movePlayers();
    const restartCarrier=live.dots.find(d=>!d.isGK&&d.side===defender&&!isSuspendedPlayer(d)&&d.slot===2)||live.dots.find(d=>!d.isGK&&d.side===defender&&!isSuspendedPlayer(d));
    renderBall(restartCarrier?.x??(defender===0?32:68),restartCarrier?.y??50,false);
@@ -2247,7 +2272,12 @@ function matchEvent(visual=true){
  };
  let action='dribble';
  const forceRelease=holdExpired||dribbleExpired||passes>=10;
- if(passes<3){
+ const arcStopX=curvedAttackStopX(attack,carrier.y);
+ const atCurvedLine=attack===0?carrier.x>=arcStopX-.35:carrier.x<=arcStopX+.35;
+ // LB/RBの前進モーションは湾曲ラインに触れた瞬間に即シュート。その他の役割は最低3本の攻撃パス後にシュート。
+ const forcedArcShot=atCurvedLine&&((role==='LB'||role==='RB')||(live.halfPassCount||0)>=3);
+ if(forcedArcShot){action=(role==='LW'||role==='RW')?'wing':role==='PV'?'pivot':'longshot';}
+ else if(passes<3){
   // 最低3本はパスをつなぐ。1秒保持・2秒ドリブルを超えたら必ずパス。
   if(passTarget)action='pass';
   else action='dribble';
@@ -2286,7 +2316,7 @@ function matchEvent(visual=true){
   const nx=Math.max(attack===0?54:6,Math.min(attack===0?94:46,carrier.x+(attack===0?advance:-advance)));
   const ny=Math.max(5,Math.min(95,carrier.y+(Math.abs(carrier.y-50)<12?sideShift:0)));
   if(action==='gap'&&success&&live.gapDrive){renderBall(carrier.x,carrier.y,false);}else{renderBall(nx,ny,false);}if(visual){sfxPass();addLog(success?(action==='gap'?`${carrier.p?.name||role} がDF2人の間へ走り込み、切り裂いて突破！`:`${carrier.p?.name||role} がドリブル突破！`):`${carrier.p?.name||role} がDFに止められかける！`,'attack');}
-  if(!success&&matchRandom()<.34){live.possession=defender;live.lastPassFromId=null;live.lastPassToId=null;live.passCount=0;live.halfPassCount=0;live.inAttackingHalf=false;live.gapDrive=null;live.ballHeldSince=Date.now();live.dribbleStartedAt=0;live.dribbleExpired=false;live.attackAction='build';live.carrierSlot=2;live.carrierId=null;live.nextDecisionTick=(live.engineTick||0)+1;if(visual)addLog(`${defenderClub.name} がボールを奪取！`,'steal');const newCarrier=live.dots.find(d=>!d.isGK&&d.side===defender&&d.slot===2);renderBall(newCarrier?.x??(defender===0?32:68),newCarrier?.y??50,false);}
+  if(!success&&matchRandom()<.34){live.possession=defender;live.atCurvedLine=false;live.lastPassFromId=null;live.lastPassToId=null;live.passCount=0;live.halfPassCount=0;live.inAttackingHalf=false;live.gapDrive=null;live.ballHeldSince=Date.now();live.dribbleStartedAt=0;live.dribbleExpired=false;live.attackAction='build';live.carrierSlot=2;live.carrierId=null;live.nextDecisionTick=(live.engineTick||0)+1;if(visual)addLog(`${defenderClub.name} がボールを奪取！`,'steal');const newCarrier=live.dots.find(d=>!d.isGK&&d.side===defender&&d.slot===2);renderBall(newCarrier?.x??(defender===0?32:68),newCarrier?.y??50,false);}
   else{if(!(action==='gap'&&success&&live.gapDrive)){carrier.x=nx;carrier.y=ny;}live.ballX=carrier.x;live.ballY=carrier.y;live.attackAction=success?'gap':'build';}
   movePlayers();return;
  }
@@ -2316,7 +2346,7 @@ function matchEvent(visual=true){
   if(keeper){keeper.saves=(keeper.saves||0)+1;keeper.points=(keeper.points||0)+4;recordMatchStat(keeper,defender,'saves');}
   if(visual){sfxSave();addLog(`GK ${keeper?.name||''} がセーブ！`,'save');}
  }
- live.possession=defender;live.lastPassFromId=null;live.lastPassToId=null;live.passCount=0;live.halfPassCount=0;live.inAttackingHalf=false;live.gapDrive=null;live.ballHeldSince=Date.now();live.dribbleStartedAt=0;live.dribbleExpired=false;live.carrierSlot=2;live.carrierId=null;live.attackMode='pass';live.attackAction='build';live.nextDecisionTick=(live.engineTick||0)+1;movePlayers();const restartCarrier=live.dots.find(d=>!d.isGK&&d.side===defender&&d.slot===2);renderBall(restartCarrier?.x??(defender===0?32:68),restartCarrier?.y??50,false);
+ live.possession=defender;live.atCurvedLine=false;live.lastPassFromId=null;live.lastPassToId=null;live.passCount=0;live.halfPassCount=0;live.inAttackingHalf=false;live.gapDrive=null;live.ballHeldSince=Date.now();live.dribbleStartedAt=0;live.dribbleExpired=false;live.carrierSlot=2;live.carrierId=null;live.attackMode='pass';live.attackAction='build';live.nextDecisionTick=(live.engineTick||0)+1;movePlayers();const restartCarrier=live.dots.find(d=>!d.isGK&&d.side===defender&&d.slot===2);renderBall(restartCarrier?.x??(defender===0?32:68),restartCarrier?.y??50,false);
 }
 function setMatchTeams(homeId,awayId,type){
   let home=clubById(homeId),away=clubById(awayId);
@@ -2387,6 +2417,8 @@ function skipMatch(ev){
  }
  if(!live||live.phase==='finished'){renderMatchInfo();return;}
  const match=live;
+ const activePhases=['countdown','playing','halftime','overtime','timeout'];
+ if(!activePhases.includes(match.phase)){renderMatchInfo();return;}
  skipping=true;
  const skipBtn=$('skipButton');if(skipBtn)skipBtn.disabled=true;
  $('playButton').disabled=true;$('timeoutButton').disabled=true;
