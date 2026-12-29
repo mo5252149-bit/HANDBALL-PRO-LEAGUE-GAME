@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HANDBALL PRO LEAGUE v301 完全版</title>
+<title>HANDBALL PRO LEAGUE v302 完全版</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
@@ -106,6 +106,34 @@ tr.zone-relegate td:first-child{border-left:4px solid var(--red)}
 .gacha-card.ssr{border:2px solid #facc15;background:linear-gradient(145deg,#4a2c05,#1c1206);box-shadow:0 0 22px rgba(250,204,21,.45)}
 .gacha-card.sr{border:2px solid #c084fc;background:linear-gradient(145deg,#2e1454,#140b24);box-shadow:0 0 14px rgba(192,132,252,.3)}
 .gacha-card.r{border:1px solid #334155}
+.gacha-card.uf-ultimate{border:2px solid #38bdf8;background:linear-gradient(145deg,#082f49,#071629);box-shadow:0 0 24px rgba(56,189,248,.55)}
+.gacha-card.uf-super{border:2px solid #c084fc;background:linear-gradient(145deg,#35145b,#140b24);box-shadow:0 0 18px rgba(192,132,252,.42)}
+.gacha-card.uf-rare{border:2px solid #facc15;background:linear-gradient(145deg,#4a2c05,#1c1206);box-shadow:0 0 15px rgba(250,204,21,.35)}
+.gacha-card.uf-common{border:1px solid #64748b;background:linear-gradient(145deg,#172235,#0b1422)}
+.uf-cutin{position:fixed;inset:0;z-index:98;display:flex;align-items:center;justify-content:center;padding:18px;animation:ufFade .28s ease;overflow:hidden}
+.uf-cutin.ultimate{background:radial-gradient(circle,rgba(14,116,190,.94),rgba(2,8,22,.98))}
+.uf-cutin.super{background:radial-gradient(circle,rgba(126,34,206,.9),rgba(15,5,32,.98))}
+.uf-cutin.rare{background:radial-gradient(circle,rgba(202,138,4,.88),rgba(30,18,3,.98))}
+.uf-cutin.common{background:radial-gradient(circle,rgba(100,116,139,.45),rgba(8,15,27,.97))}
+.uf-cutin:before,.uf-cutin:after{content:'';position:absolute;inset:-20%;pointer-events:none}
+.uf-cutin.ultimate:before{background:repeating-linear-gradient(112deg,transparent 0 11%,rgba(125,211,252,.0) 11.2%,rgba(125,211,252,.75) 11.5%,transparent 12.1% 24%);animation:ufLightning .42s linear infinite}
+.uf-cutin.super:before{background:repeating-linear-gradient(135deg,transparent 0 18%,rgba(216,180,254,.55) 18.4%,transparent 19.2% 35%);animation:ufLightning .8s linear infinite}
+.uf-cutin.rare:before{background:radial-gradient(circle,rgba(253,224,71,.35) 1px,transparent 3px);background-size:25px 25px;animation:ufSpark 2s linear infinite}
+.uf-cutin.common:before{background:radial-gradient(circle,rgba(226,232,240,.24) 1px,transparent 2px);background-size:34px 34px;animation:ufSpark 3s linear infinite}
+.uf-cutin-box{position:relative;z-index:1;text-align:center;padding:30px 28px;border-radius:22px;background:rgba(5,13,27,.94);max-width:540px;width:100%;border:2px solid #64748b;box-shadow:0 0 28px rgba(148,163,184,.22);animation:ufPop .45s cubic-bezier(.2,.8,.2,1)}
+.uf-cutin.ultimate .uf-cutin-box{border:3px solid #38bdf8;box-shadow:0 0 75px rgba(56,189,248,.9)}
+.uf-cutin.super .uf-cutin-box{border:3px solid #c084fc;box-shadow:0 0 55px rgba(192,132,252,.78)}
+.uf-cutin.rare .uf-cutin-box{border:3px solid #facc15;box-shadow:0 0 45px rgba(250,204,21,.68)}
+.uf-cutin.common .uf-cutin-box{border:1px solid #94a3b8;box-shadow:0 0 18px rgba(148,163,184,.28)}
+.uf-cutin-title{font-family:var(--font-num);font-size:clamp(28px,7vw,48px);font-weight:900;letter-spacing:.12em;margin:8px 0;text-shadow:0 0 18px currentColor}
+.uf-cutin.ultimate .uf-cutin-title{color:#7dd3fc}.uf-cutin.super .uf-cutin-title{color:#d8b4fe}.uf-cutin.rare .uf-cutin-title{color:#fde68a}.uf-cutin.common .uf-cutin-title{color:#cbd5e1;font-size:clamp(20px,5vw,30px)}
+.uf-cutin.ultimate.gidsel:after{background:repeating-linear-gradient(75deg,transparent 0 20%,rgba(125,211,252,.35) 20.5%,transparent 21.5% 38%);animation:ufLightning .32s linear infinite}
+.uf-cutin.ultimate.dika:after{background:radial-gradient(circle,transparent 0 18%,rgba(125,211,252,.55) 19%,transparent 21% 32%,rgba(125,211,252,.28) 33%,transparent 35%);animation:ufSpark .8s ease-out infinite}
+.uf-cutin.ultimate.nielsen:after{background:repeating-radial-gradient(ellipse at center,transparent 0 22px,rgba(125,211,252,.38) 24px 26px,transparent 28px 48px);animation:ufSpark 1.3s ease-in-out infinite}
+@keyframes ufFade{from{opacity:0}to{opacity:1}}
+@keyframes ufPop{0%{transform:scale(.72) rotate(-2deg);opacity:.2}70%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}
+@keyframes ufLightning{0%{transform:translateX(-8%) skewX(-8deg);opacity:.25}50%{opacity:.95}100%{transform:translateX(8%) skewX(8deg);opacity:.3}}
+@keyframes ufSpark{0%{transform:translateY(0);opacity:.2}50%{opacity:.8}100%{transform:translateY(-35px);opacity:.2}}
 .slotgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:10px 0}
 .slotcard{background:linear-gradient(145deg,#10233d,#0b1729);border:1px solid #2e4c75;border-left:4px solid var(--green);border-radius:11px;padding:11px}
 .slotcard.gk{border-left-color:var(--red)}
@@ -215,9 +243,11 @@ tr.zone-relegate td:first-child{border-left:4px solid var(--red)}
 .gacha-cutin{position:fixed;inset:0;z-index:96;display:flex;align-items:center;justify-content:center;padding:18px;animation:fateFade .22s ease}
 .gacha-cutin.ssr{background:radial-gradient(circle,rgba(250,204,21,.9),rgba(30,14,2,.97))}
 .gacha-cutin.sr{background:radial-gradient(circle,rgba(168,85,247,.88),rgba(18,8,38,.97))}
+.gacha-cutin.r{background:radial-gradient(circle,rgba(100,116,139,.52),rgba(8,15,27,.97))}
 .gacha-cutin-box{text-align:center;padding:28px 34px;border-radius:22px;background:rgba(9,18,34,.95);max-width:540px;width:100%}
 .gacha-cutin.ssr .gacha-cutin-box{border:3px solid #facc15;box-shadow:0 0 65px rgba(250,204,21,.85)}
 .gacha-cutin.sr .gacha-cutin-box{border:3px solid #c084fc;box-shadow:0 0 45px rgba(192,132,252,.7)}
+.gacha-cutin.r .gacha-cutin-box{border:1px solid #94a3b8;box-shadow:0 0 20px rgba(148,163,184,.28)}
 
 .fate-cutin{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;padding:18px;animation:fateFade .25s ease}
 @keyframes fateFade{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
@@ -262,6 +292,15 @@ tr.zone-relegate td:first-child{border-left:4px solid var(--red)}
     <div id="gachaCutinTier" class="small" style="letter-spacing:.25em;font-weight:900;color:var(--gold)">ULTRA SSR</div>
     <div id="gachaCutinName" style="font-size:clamp(24px,5vw,36px);font-weight:900;margin:10px 0">PLAYER</div>
     <div id="gachaCutinSub" class="small" style="color:#e2e8f0"></div>
+    <div class="small muted" style="margin-top:14px">タップで閉じる</div>
+  </div>
+</div>
+<div id="ultimateCutin" class="uf-cutin hidden" onclick="this.classList.add('hidden')">
+  <div class="uf-cutin-box">
+    <div id="ultimateCutinTier" class="small" style="letter-spacing:.25em;font-weight:900">ULTIMATE FEST</div>
+    <div id="ultimateCutinTitle" class="uf-cutin-title">ULTIMATE</div>
+    <div id="ultimateCutinName" style="font-size:clamp(22px,5vw,36px);font-weight:900;margin:10px 0">PLAYER</div>
+    <div id="ultimateCutinSub" class="small" style="color:#e2e8f0"></div>
     <div class="small muted" style="margin-top:14px">タップで閉じる</div>
   </div>
 </div>
@@ -582,6 +621,35 @@ tr.zone-relegate td:first-child{border-left:4px solid var(--red)}
   </div>
   <div id="gachaResults" class="cardgrid"></div>
 </div>
+<div class="panel" style="border:1px solid #2563eb;background:linear-gradient(145deg,#101f3a,#0b1729)">
+  <div class="row between" style="margin-bottom:10px">
+    <h2 style="border-left-color:#38bdf8;margin:0;color:#dbeafe">🌌 ULTIMATE FEST</h2>
+    <span class="pill cyan">150 BOX · LIMITED</span>
+  </div>
+  <div class="notice" style="border-left-color:#38bdf8;background:linear-gradient(90deg,rgba(14,116,190,.2),rgba(14,39,66,.9))">
+    <b>単発 1億円</b> / <b>10連 9億円（大当たり以上1人確定）</b>。<br>
+    150枠から毎回抽選。引いても枠は減らず、同じ選手も何度でも出現します。天井はありません。
+  </div>
+  <div class="cardgrid" style="margin:12px 0">
+    <div class="clubcard" style="border-color:#38bdf8"><div class="row between"><b style="color:#7dd3fc">🔵 激当たり</b><span class="pill cyan">3人 · 2%</span></div><div class="rating" style="color:#7dd3fc">OVR 120</div><div class="small muted">ULTIMATE 専用演出</div></div>
+    <div class="clubcard" style="border-color:#c084fc"><div class="row between"><b style="color:#d8b4fe">🟣 超当たり</b><span class="pill purple">5人 · 3.33%</span></div><div class="rating" style="color:#d8b4fe">OVR 110</div><div class="small muted">紫の稲妻演出</div></div>
+    <div class="clubcard" style="border-color:#facc15"><div class="row between"><b style="color:#fde68a">🟡 大当たり</b><span class="pill gold">20人 · 13.33%</span></div><div class="rating" style="color:#fde68a">OVR 103〜105</div><div class="small muted">金色の光・粒子演出</div></div>
+    <div class="clubcard"><div class="row between"><b>⚪ 通常</b><span class="pill">122人 · 81.33%</span></div><div class="rating">通常能力</div><div class="small muted">短い白い点滅演出</div></div>
+  </div>
+  <div class="row" style="margin:12px 0">
+    <button class="gacha-btn" style="padding:13px 20px;font-size:15px" onclick="pullUltimateGacha(1)">🌌 ULTIMATE FEST 単発（1億円）</button>
+    <button class="primary" style="padding:13px 22px;font-size:15px;border-color:#38bdf8;background:linear-gradient(135deg,#0369a1,#1d4ed8)" onclick="pullUltimateGacha(10)">⚡ ULTIMATE FEST 10連（9億円）</button>
+  </div>
+  <div id="ultimateResults" class="cardgrid"></div>
+  <div class="panel" style="margin-top:12px;background:#0b1729">
+    <h3 style="color:#7dd3fc">🔵 激当たり・超当たり・大当たり ラインナップ</h3>
+    <div id="ultimateLineup" class="small"></div>
+  </div>
+  <div class="panel" style="margin-top:12px;background:#0b1729">
+    <h3 style="color:#7dd3fc">📜 ULTIMATE FEST 排出履歴（直近30件）</h3>
+    <div id="ultimateHistoryBox"></div>
+  </div>
+</div>
 <div class="twocol">
   <div class="panel">
     <h2 style="border-left-color:var(--gold)">👑 超当たり枠（3人 · OVR 110）</h2>
@@ -699,7 +767,7 @@ tr.zone-relegate td:first-child{border-left:4px solid var(--red)}
 <div id="nationalContent" style="margin-top:10px"></div>
 </div></section>
 </div>
-<div class="footer">HANDBALL PRO LEAGUE v300 完全版 · 4 DIVISIONS · 48 TEAMS · ALL JAPAN CUP · STAR GACHA</div>
+<div class="footer">HANDBALL PRO LEAGUE v302 完全版 · 4 DIVISIONS · 48 TEAMS · ALL JAPAN CUP · STAR GACHA · ULTIMATE FEST</div>
 </div>
 
 <div id="playerModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeModal('playerModal')">
@@ -950,6 +1018,42 @@ const GACHA_SR=[
   {name:'可児 大輝',pos:'CB',nationality:'JP',flag:'🇯🇵',trait:'leader',rating:103,age:29}
 ];
 
+const ULTIMATE_BLUE=[
+  {name:'マティアス・ギゼル',pos:'RB',nationality:'DK',flag:'🇩🇰',trait:'finisher',rating:120,age:27},
+  {name:'ディカ・メム',pos:'RB',nationality:'FR',flag:'🇫🇷',trait:'finisher',rating:120,age:29},
+  {name:'エミル・ニールセン',pos:'GK',nationality:'DK',flag:'🇩🇰',trait:'wall',rating:120,age:29}
+];
+const ULTIMATE_PURPLE=[
+  {name:'ルドビク・ファベガス',pos:'PV',nationality:'FR',flag:'🇫🇷',trait:'wall',rating:110,age:30},
+  {name:'フェリックス・クラール',pos:'LB',nationality:'SE',flag:'🇸🇪',trait:'finisher',rating:110,age:29},
+  {name:'ギスリ・クリスチャンソン',pos:'CB',nationality:'IS',flag:'🇮🇸',trait:'leader',rating:110,age:27},
+  {name:'エミル・ヤコブセン',pos:'LW',nationality:'DK',flag:'🇩🇰',trait:'speed',rating:110,age:28},
+  {name:'マリオ・シュタルシッチ',pos:'RW',nationality:'HR',flag:'🇭🇷',trait:'finisher',rating:110,age:33}
+];
+const ULTIMATE_GOLD=[
+  {name:'ニクラス・ランディン',pos:'GK',nationality:'DK',flag:'🇩🇰',trait:'wall',rating:105,age:38},
+  {name:'アンドレアス・パリツカ',pos:'GK',nationality:'SE',flag:'🇸🇪',trait:'wall',rating:105,age:40},
+  {name:'ゴンサロ・ペレス・デ・バルガス',pos:'GK',nationality:'ES',flag:'🇪🇸',trait:'wall',rating:105,age:36},
+  {name:'ティム・フライヘーファー',pos:'LW',nationality:'DE',flag:'🇩🇪',trait:'speed',rating:105,age:24},
+  {name:'ハンパス・ヴァンネ',pos:'LW',nationality:'SE',flag:'🇸🇪',trait:'speed',rating:105,age:33},
+  {name:'ユーゴ・デスカ',pos:'LW',nationality:'FR',flag:'🇫🇷',trait:'speed',rating:105,age:33},
+  {name:'シモン・ピトリック',pos:'LB',nationality:'DK',flag:'🇩🇰',trait:'finisher',rating:105,age:25},
+  {name:'ラッセ・アンダーソン',pos:'LB',nationality:'DK',flag:'🇩🇰',trait:'finisher',rating:105,age:32},
+  {name:'エロヒム・プランディ',pos:'LB',nationality:'FR',flag:'🇫🇷',trait:'finisher',rating:105,age:28},
+  {name:'リュク・ステインス',pos:'CB',nationality:'NL',flag:'🇳🇱',trait:'leader',rating:105,age:31},
+  {name:'ユリ・クノール',pos:'CB',nationality:'DE',flag:'🇩🇪',trait:'leader',rating:103,age:26},
+  {name:'ネディム・レミリ',pos:'CB',nationality:'FR',flag:'🇫🇷',trait:'finisher',rating:103,age:31},
+  {name:'メルヴィン・リチャードソン',pos:'RB',nationality:'FR',flag:'🇫🇷',trait:'finisher',rating:103,age:29},
+  {name:'アレックス・ドゥシェバエフ',pos:'RB',nationality:'ES',flag:'🇪🇸',trait:'finisher',rating:103,age:34},
+  {name:'アレイクス・ゴメス',pos:'RW',nationality:'ES',flag:'🇪🇸',trait:'speed',rating:103,age:29},
+  {name:'ハンス・リンドベリ',pos:'RW',nationality:'DK',flag:'🇩🇰',trait:'speed',rating:103,age:45},
+  {name:'フェラン・ソレ',pos:'RW',nationality:'ES',flag:'🇪🇸',trait:'speed',rating:103,age:33},
+  {name:'マグヌス・サウプストルプ',pos:'PV',nationality:'DK',flag:'🇩🇰',trait:'wall',rating:103,age:30},
+  {name:'カミル・シプシャク',pos:'PV',nationality:'PL',flag:'🇵🇱',trait:'wall',rating:103,age:34},
+  {name:'ベンス・バンヒディ',pos:'PV',nationality:'HU',flag:'🇭🇺',trait:'wall',rating:103,age:30}
+];
+const ULTIMATE_SPECIAL_NAMES=new Set([...ULTIMATE_BLUE,...ULTIMATE_PURPLE,...ULTIMATE_GOLD].map(p=>p.name));
+
 const STAR_PLAYERS=[
   {name:'川田 陽輝',pos:'CB',trait:'leader',rating:100,age:24,nationality:'JP'},{name:'ヨハン・バラスケス',pos:'CB',trait:'finisher',rating:100,age:26,nationality:'FR'},{name:'中村 匠',pos:'GK',trait:'wall',rating:100,age:25,nationality:'JP'},
   {name:'部井久 アダム勇樹',pos:'LB',trait:'finisher',rating:93,age:25,nationality:'JP'},{name:'吉野 樹',pos:'LB',trait:'finisher',rating:91,age:30,nationality:'JP'},{name:'杉岡 尚樹',pos:'LW',trait:'speed',rating:89,age:30,nationality:'JP'},
@@ -1108,6 +1212,7 @@ function ensureSafeState(){
   if(!Array.isArray(S.news))S.news=[];if(!Array.isArray(S.history))S.history=[];if(!Array.isArray(S.sponsors))S.sponsors=[];
   if(!Array.isArray(S.hallOfFame))S.hallOfFame=[];if(!Array.isArray(S.standingsHistory))S.standingsHistory=[];
   if(!Array.isArray(S.cupHistory))S.cupHistory=[];if(!Array.isArray(S.gachaHistory))S.gachaHistory=[];
+  if(!Array.isArray(S.ultimateHistory))S.ultimateHistory=[];
   if(typeof S.lastFate==='undefined')S.lastFate=null;
   S.clubs.forEach((c,i)=>{
     if(![1,2,3,4].includes(c.division)) c.division = i<12?1:i<24?2:i<36?3:4;
@@ -1172,6 +1277,100 @@ function renderGacha(){
   $('gachaSRList').innerHTML=GACHA_SR.map(p=>`<div style="padding:4px 0;border-bottom:1px solid #233754"><b>${p.flag} ${p.name}</b> <span class="pill purple">${p.pos}</span> <span class="goodtxt">OVR ${p.rating}</span></div>`).join('');
   const hist=S.gachaHistory||[];
   $('gachaHistoryBox').innerHTML=hist.length?`<div class="scroll"><table><thead><tr><th>レア</th><th>選手</th><th>国/位置</th><th>能力</th><th>結果</th></tr></thead><tbody>${hist.map(h=>`<tr><td><span class="pill ${h.tier==='SSR'?'gold':h.tier==='SR'?'purple':''}">${h.tier}</span></td><td><b>${h.name}</b></td><td>${h.flag} ${h.pos}</td><td class="goldtxt">${h.rating}</td><td class="small">${h.note}</td></tr>`).join('')}</tbody></table></div>`:'<div class="muted small">まだガチャ履歴はありません。</div>';
+  renderUltimateGacha();
+}
+function ensureUltimateBox(){
+  if(!Array.isArray(S.ultimateNormalPool)||S.ultimateNormalPool.length!==122||S.ultimateNormalPool.some(id=>!S.players.some(p=>p.id===id))){
+    const candidates=S.players.filter(p=>p&&p.club!==0&&p.club!==own().id&&!ULTIMATE_SPECIAL_NAMES.has(p.name)&&Number(p.rating)>=62&&Number(p.rating)<=90);
+    const fallback=S.players.filter(p=>p&&p.club!==0&&p.club!==own().id&&!ULTIMATE_SPECIAL_NAMES.has(p.name));
+    const source=candidates.length>=122?candidates:fallback;
+    const shuffled=[...source];
+    for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}
+    S.ultimateNormalPool=shuffled.slice(0,122).map(p=>p.id);
+  }
+  return S.ultimateNormalPool;
+}
+function renderUltimateGacha(){
+  if(!$('ultimateLineup'))return;
+  const groups=[
+    {name:'🔵 激当たり · OVR120',list:ULTIMATE_BLUE,cls:'cyan'},
+    {name:'🟣 超当たり · OVR110',list:ULTIMATE_PURPLE,cls:'purple'},
+    {name:'🟡 大当たり · OVR103〜105',list:ULTIMATE_GOLD,cls:'gold'}
+  ];
+  $('ultimateLineup').innerHTML=groups.map(g=>`<div style="margin:8px 0 12px"><b>${g.name}</b><div class="cardgrid" style="margin-top:6px">${g.list.map(p=>`<div class="clubcard" style="padding:8px;border-color:${g.cls==='cyan'?'#38bdf8':g.cls==='purple'?'#c084fc':'#facc15'}"><b>${p.flag} ${p.name}</b><div class="small muted">${p.pos} · OVR ${p.rating}</div></div>`).join('')}</div></div>`).join('')+'<div class="small muted">⚪ 通常枠：ゲーム内選手から固定選出された122人</div>';
+  const hist=S.ultimateHistory||[];
+  $('ultimateHistoryBox').innerHTML=hist.length?`<div class="scroll"><table><thead><tr><th>レア</th><th>選手</th><th>国/位置</th><th>能力</th><th>結果</th></tr></thead><tbody>${hist.map(h=>`<tr><td><span class="pill ${h.tier==='ULTIMATE'?'cyan':h.tier==='SUPER'?'purple':h.tier==='RARE'?'gold':''}">${h.label}</span></td><td><b>${h.name}</b></td><td>${h.flag} ${h.pos}</td><td class="goldtxt">${h.rating}</td><td class="small">${h.note}</td></tr>`).join('')}</tbody></table></div>`:'<div class="muted small">まだULTIMATE FESTの履歴はありません。</div>';
+}
+function rollUltimateBox(){
+  const slot=Math.floor(Math.random()*150);
+  if(slot<3)return {tier:'ULTIMATE',tpl:ULTIMATE_BLUE[slot],slot};
+  if(slot<8)return {tier:'SUPER',tpl:ULTIMATE_PURPLE[slot-3],slot};
+  if(slot<28)return {tier:'RARE',tpl:ULTIMATE_GOLD[slot-8],slot};
+  const pool=ensureUltimateBox();
+  const player=playerById(pool[slot-28]);
+  const base=player||pick(S.players.filter(p=>p&&p.club!==0));
+  return {tier:'COMMON',tpl:{name:base?.name||'通常選手',pos:base?.pos||'CB',nationality:base?.nationality||'JP',flag:base?.nationality==='JP'?'🇯🇵':'🌍',trait:base?.trait||'normal',rating:base?.rating||70,age:base?.age||25},slot};
+}
+function ultimateTierLabel(tier){return tier==='ULTIMATE'?'🔵 激当たり':tier==='SUPER'?'🟣 超当たり':tier==='RARE'?'🟡 大当たり':'⚪ 通常';}
+function showUltimateCutin(item){
+  const el=$('ultimateCutin'),tier=item.tier;
+  const specialClass=item.name==='マティアス・ギゼル'?'gidsel':item.name==='ディカ・メム'?'dika':item.name==='エミル・ニールセン'?'nielsen':'';
+  el.className=`uf-cutin ${tier.toLowerCase()} ${specialClass}`;
+  $('ultimateCutinTier').textContent='ULTIMATE FEST · '+ultimateTierLabel(tier);
+  $('ultimateCutinTitle').textContent=tier==='ULTIMATE'?'ULTIMATE':tier==='SUPER'?'SUPER STAR':tier==='RARE'?'GREAT PLAYER':'COMMON';
+  $('ultimateCutinName').textContent=`${item.flag} ${item.name}`;
+  $('ultimateCutinSub').textContent=`${item.pos} / OVR ${item.rating} · ${item.note}`;
+  el.classList.remove('hidden');
+  if(tier==='ULTIMATE'){playTone(180,0.35,'sawtooth',.11,0,65);playTone(440,0.2,'triangle',.1,.16);playTone(880,0.38,'triangle',.13,.35);playTone(1320,0.5,'sine',.12,.58);}
+  else if(tier==='SUPER'){playTone(330,0.18,'sawtooth',.08,0,660);playTone(660,0.28,'triangle',.1,.18,990);playTone(990,0.3,'triangle',.1,.4);}
+  else if(tier==='RARE'){playTone(440,0.12,'triangle',.08,0);playTone(660,0.18,'triangle',.09,.12);playTone(880,0.24,'triangle',.1,.26);}
+  else{playTone(260,0.07,'sine',.035,0);}
+}
+function grantUltimatePlayer(tpl,tier){
+  const ownClub=own();let existing=S.players.find(p=>p.name===tpl.name);let note='新規加入';
+  const refunds={ULTIMATE:8000,SUPER:4000,RARE:1500,COMMON:1500};
+  if(existing&&existing.club===0){
+    existing.rating=Math.max(existing.rating||0,tpl.rating);
+    existing.baseRating=Math.max(existing.baseRating||0,tpl.rating);existing.injury=0;
+    const refund=refunds[tier]||1500;S.money+=refund;note=`被り強化・能力更新 ＆ 還元+${yen(refund)}`;
+  }else{
+    if(existing&&existing.club!==null){const oldClub=clubById(existing.club);if(oldClub)oldClub.players=oldClub.players.filter(id=>id!==existing.id);}
+    if(!existing){existing={id:S.nextPlayerId++,name:tpl.name,pos:tpl.pos,trait:tpl.trait,contract:4,rating:tpl.rating,baseRating:tpl.rating,upgrades:0,condition:0,injury:0,age:tpl.age||25,salary:tpl.rating*14,club:0,number:ownClub.players.length+1,points:0,goals:0,assists:0,saves:0,nationality:tpl.nationality};S.players.push(existing);}
+    else{existing.club=0;existing.pos=tpl.pos;existing.trait=tpl.trait;existing.nationality=tpl.nationality;existing.rating=Math.max(existing.rating||0,tpl.rating);existing.baseRating=Math.max(existing.baseRating||0,tpl.rating);existing.contract=Math.max(existing.contract||0,4);existing.condition=0;existing.injury=0;existing.number=ownClub.players.length+1;}
+    if(!ownClub.players.includes(existing.id))ownClub.players.push(existing.id);
+    if(!Array.isArray(S.matchSquad))S.matchSquad=[];
+    if(!S.matchSquad.includes(existing.id)){
+      if(S.matchSquad.length<15)S.matchSquad.push(existing.id);
+      else{const starterIds=new Set(LINEUP_SLOTS.map(slot=>S.lineup&&S.lineup[slot]).filter(Boolean));const benchCandidates=S.matchSquad.map(id=>playerById(id)).filter(p=>p&&!starterIds.has(p.id)).sort((a,b)=>(a.rating||0)-(b.rating||0));const replaceTarget=benchCandidates[0];if(replaceTarget&&(replaceTarget.rating||0)<(existing.rating||0)){S.matchSquad=S.matchSquad.filter(id=>id!==replaceTarget.id);S.matchSquad.push(existing.id);note='新規加入（15人枠へ自動入替）';}else note='新規加入（控え・TEAMから入れ替え可）';}
+    }
+  }
+  return {tier,label:ultimateTierLabel(tier),name:tpl.name,pos:tpl.pos,flag:tpl.flag,rating:existing.rating,note};
+}
+function pullUltimateGacha(count){
+  if(!ensureSafeState())return;
+  const cost=count===10?90000:10000;
+  if((S.money||0)<cost){alert(`資金が足りません！（必要：${yen(cost)}）`);return;}
+  if(!confirm(`ULTIMATE FEST ${count===10?'10連（9億円）':'単発（1億円）'}を引きますか？`))return;
+  ensureAudio();ensureUltimateBox();S.money-=cost;
+  const rolls=Array.from({length:count},()=>rollUltimateBox());
+  if(count===10&&!rolls.some(r=>r.tier!=='COMMON'))rolls[9]=rollUltimateBoxSpecial();
+  const results=[];let best=null;const rank={COMMON:0,RARE:1,SUPER:2,ULTIMATE:3};
+  for(const roll of rolls){
+    const item=grantUltimatePlayer(roll.tpl,roll.tier);results.push(item);S.ultimateHistory.unshift(item);
+    if(!best||rank[item.tier]>rank[best.tier])best=item;
+    if(item.tier==='ULTIMATE')addNews('award','ULTIMATE FEST 激当たり',`🌌 ULTIMATE FESTで <b>${item.flag} ${item.name}</b>（${item.pos} / OVR${item.rating}）を獲得！`);
+  }
+  if(S.ultimateHistory.length>30)S.ultimateHistory.length=30;
+  $('ultimateResults').innerHTML=results.map(r=>`<div class="clubcard gacha-card uf-${r.tier.toLowerCase()}"><div class="row between"><span class="pill ${r.tier==='ULTIMATE'?'cyan':r.tier==='SUPER'?'purple':r.tier==='RARE'?'gold':''}">${r.label}</span><span class="rating">${r.rating}</span></div><div style="font-size:16px;font-weight:900;margin:8px 0 4px">${r.flag} ${r.name}</div><div class="small muted">${posPill(r.pos)} · ${r.note}</div></div>`).join('');
+  if(best)showUltimateCutin(best);
+  ensureLineup();refresh();renderGacha();
+  if(!$('team').classList.contains('hidden'))renderTeam();renderLiveSubPanel();
+}
+function rollUltimateBoxSpecial(){
+  const slot=Math.floor(Math.random()*28);
+  if(slot<3)return {tier:'ULTIMATE',tpl:ULTIMATE_BLUE[slot],slot};
+  if(slot<8)return {tier:'SUPER',tpl:ULTIMATE_PURPLE[slot-3],slot};
+  return {tier:'RARE',tpl:ULTIMATE_GOLD[slot-8],slot};
 }
 function rollGachaTier(forceSR=false){
   const r=Math.random()*100;
@@ -1248,6 +1447,7 @@ function pullGacha(count){
     results.push(item);S.gachaHistory.unshift(item);
     if(tier==='SSR'){bestTier='SSR';bestItem=item;addNews('award','超大当たりSSR',`🎰 ガチャで <b>${tpl.flag} ${tpl.name}</b>（${tpl.pos} / OVR${existing.rating}）を排出！`);}
     else if(tier==='SR'&&bestTier!=='SSR'){bestTier='SR';bestItem=item;}
+    else if(tier==='R'&&!bestItem){bestItem=item;}
   }
   if(S.gachaHistory.length>30)S.gachaHistory.length=30;
   $('gachaResults').innerHTML=results.map(r=>`<div class="clubcard gacha-card ${r.tier.toLowerCase()}"><div class="row between"><span class="pill ${r.tier==='SSR'?'gold':r.tier==='SR'?'purple':''}">${r.tier==='SSR'?'👑 超大当たり SSR':r.tier==='SR'?'🔥 大当たり SR':'通常 R'}</span><span class="rating">${r.rating}</span></div><div style="font-size:16px;font-weight:900;margin:8px 0 4px">${r.flag} ${r.name}</div><div class="small muted">${posPill(r.pos)} · ${r.note}</div></div>`).join('');
@@ -1255,6 +1455,8 @@ function pullGacha(count){
     sfxGoal();$('gachaCutin').className='gacha-cutin ssr';$('gachaCutinTier').textContent='ULTRA SSR · 超大当たり';$('gachaCutinName').textContent=`${bestItem.flag} ${bestItem.name}`;$('gachaCutinSub').textContent=`${bestItem.pos} / OVR ${bestItem.rating} · ${bestItem.note}`;$('gachaCutin').classList.remove('hidden');
   }else if(bestTier==='SR'&&bestItem){
     sfxPromote();$('gachaCutin').className='gacha-cutin sr';$('gachaCutinTier').textContent='SUPER SR · 大当たり';$('gachaCutinName').textContent=`${bestItem.flag} ${bestItem.name}`;$('gachaCutinSub').textContent=`${bestItem.pos} / OVR ${bestItem.rating} · ${bestItem.note}`;$('gachaCutin').classList.remove('hidden');
+  }else if(bestItem){
+    playTone(260,0.07,'sine',.035,0);$('gachaCutin').className='gacha-cutin r';$('gachaCutinTier').textContent='COMMON R · 通常';$('gachaCutinName').textContent=`${bestItem.flag} ${bestItem.name}`;$('gachaCutinSub').textContent=`${bestItem.pos} / OVR ${bestItem.rating} · ${bestItem.note}`;$('gachaCutin').classList.remove('hidden');
   }
   ensureLineup();refresh();renderGacha();
   if(!$('team').classList.contains('hidden'))renderTeam();
@@ -1985,8 +2187,8 @@ function skipMatch(){
  try{
   if(cdTimer){clearInterval(cdTimer);cdTimer=null;}
   clearMatchTimers();
-  // matchTick runs once per full TICK_MS interval; use floor so skip processes the same number of events as a normal timed half.
-  const ticksPerHalf=Math.floor(HALF_REAL_MS/TICK_MS),ticksOT=Math.floor(OT_REAL_MS/TICK_MS);
+  // matchTick checks the clock after each event, so the final interval can cross the limit; ceil matches normal play.
+  const ticksPerHalf=Math.ceil(HALF_REAL_MS/TICK_MS),ticksOT=Math.ceil(OT_REAL_MS/TICK_MS);
   const runTicks=count=>{for(let i=0;i<count;i++){live.phase='playing';matchEvent(false);live.engineTick=(live.engineTick||0)+1;live.halfTickCount=(live.halfTickCount||0)+1;}};
   const runOvertime=count=>{live.phase='overtime';for(let i=0;i<count;i++){matchEvent(false);live.engineTick=(live.engineTick||0)+1;live.otTickCount=(live.otTickCount||0)+1;}};
   let phase=live.phase;
