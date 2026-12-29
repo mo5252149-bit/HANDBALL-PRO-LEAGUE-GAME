@@ -214,14 +214,14 @@ tr.zone-relegate td:first-child{border-left:4px solid var(--red)}
 .countdown-banner.show{animation:cdPop .85s ease forwards}
 @keyframes cdPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.25)}75%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.15)}}
 
-.player-token{position:absolute;z-index:3;transform:translate(-50%,-50%);width:20px;text-align:center;transition:left .30s ease-out,top .30s ease-out,opacity .2s;pointer-events:none}
+.player-token{position:absolute;z-index:3;transform:translate(-50%,-50%);width:20px;text-align:center;transition:left .24s linear,top .24s linear,opacity .2s;pointer-events:none}
 .player-token.suspended{opacity:.28;filter:grayscale(100%) brightness(1.55);}
 .jersey{width:12px;height:12px;margin:auto;border:1.7px solid white;border-radius:6px 6px 4px 4px;display:flex;align-items:center;justify-content:center;color:white;font-family:var(--font-num);font-size:8px;font-weight:700;text-shadow:1px 1px 2px #000;box-shadow:0 1px 4px #333;position:relative;font-variant-numeric:tabular-nums;transition:transform .15s,box-shadow .15s}
 .jersey .cap-badge{position:absolute;top:-6px;right:-6px;background:var(--gold);color:#111;font-size:8px;font-weight:900;width:13px;height:13px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid #111}
 .player-name{font-size:5.5px;color:white;text-shadow:1px 1px 2px black;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46px;margin:1px auto 0;font-weight:800}
-.ball{position:absolute;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0 9%,#fff8a6 18%,#ffea00 56%,#d97706 100%);border:2px solid #451a03;z-index:6;transition:left .45s cubic-bezier(.22,.72,.28,1),top .45s cubic-bezier(.22,.72,.28,1);transform:translate(-50%,-50%);box-shadow:0 0 10px rgba(255,234,0,.72),0 2px 5px rgba(0,0,0,.42);will-change:left,top}
+.ball{position:absolute;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0 9%,#fff8a6 18%,#ffea00 56%,#d97706 100%);border:2px solid #451a03;z-index:6;transition:left .20s linear,top .20s linear;transform:translate(-50%,-50%);box-shadow:0 0 10px rgba(255,234,0,.72),0 2px 5px rgba(0,0,0,.42);will-change:left,top}
 .ball:after{content:'';position:absolute;inset:2px 5px;border-left:1px solid rgba(120,65,0,.62);border-right:1px solid rgba(120,65,0,.62);border-radius:50%;transform:rotate(35deg);animation:ballSpin .42s linear infinite;pointer-events:none}
-.ball.shoot{transition:left .32s cubic-bezier(.18,.75,.25,1),top .32s cubic-bezier(.18,.75,.25,1);box-shadow:0 0 18px rgba(255,120,0,.9),0 0 8px #fff}
+.ball.shoot{transition:left .22s linear,top .22s linear;box-shadow:0 0 18px rgba(255,120,0,.9),0 0 8px #fff}
 .ball-trail{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,255,190,.78) 0%,rgba(255,225,40,.48) 38%,rgba(255,210,0,0) 74%);filter:blur(5px);pointer-events:none;z-index:4;transform:translate(-50%,-50%);animation:trailFade .34s ease-out forwards}
 .ball-trail.shoot{background:radial-gradient(circle,rgba(255,255,220,.9) 0%,rgba(255,150,30,.6) 42%,rgba(255,80,0,0) 78%);filter:blur(7px)}
 @keyframes ballSpin{to{transform:rotate(395deg)}}
@@ -2107,7 +2107,7 @@ function movePlayers(){
   const txBase=lineX+depth*(defense===0?1:-1);
   const ballShift=Math.max(-2,Math.min(2,(ballX-(defense===0?30:70))*.035));
   const tx=Math.max(13,Math.min(87,txBase+ballShift*(defense===0?1:-1)));
-  const recoverySpeed=recovering?.99:.34;
+  const recoverySpeed=recovering?.99:.42;
   d.x+=(tx-d.x)*recoverySpeed;
   d.y+=(ty-d.y)*recoverySpeed;
  });
@@ -2121,7 +2121,7 @@ function animatePassBall(from,to){
  if(!ballEl||!from||!to){renderBall(to?.x??50,to?.y??50,false);return;}
  if(live.ballAnimation){try{live.ballAnimation.cancel();}catch(e){}live.ballAnimation=null;}
  const sx=from.x,sy=from.y,ex=to.x,ey=to.y;
- live.ballFlightUntil=Date.now()+640;
+ live.ballFlightUntil=Date.now()+440;
  live.ballX=ex;live.ballY=ey;
  ballEl.classList.remove('shoot');
  ballEl.style.left=sx+'%';ballEl.style.top=sy+'%';
@@ -2131,7 +2131,7 @@ function animatePassBall(from,to){
    {left:sx+'%',top:sy+'%',transform:'translate(-50%,-50%) scale(1)'},
    {left:midX+'%',top:midY+'%',transform:'translate(-50%,-50%) scale(1.12)'},
    {left:ex+'%',top:ey+'%',transform:'translate(-50%,-50%) scale(1)'}
-  ],{duration:620,easing:'cubic-bezier(.22,.7,.25,1)',fill:'forwards'});
+  ],{duration:420,easing:'linear',fill:'forwards'});
   live.ballAnimation.onfinish=()=>{ballEl.style.left=ex+'%';ballEl.style.top=ey+'%';ballEl.style.transform='translate(-50%,-50%)';const finished=live.ballAnimation;live.ballAnimation=null;live.ballFlightUntil=0;try{finished?.cancel();}catch(e){}};
  }catch(e){renderBall(ex,ey,false);}
 }
@@ -2203,8 +2203,10 @@ function matchEvent(visual=true){
   return options[0]?.d||null;
  };
  const passTarget=choosePass();
- const canShoot=goalDistance<50||((role==='LB'||role==='CB'||role==='RB')&&goalDistance<62);
- const wingTarget=(role==='LW'||role==='RW')&&goalDistance<39;
+ // ハーフラインを越えた攻撃側だけが通常シュート可能（7mスローは別処理）。
+ const crossedHalf=attack===0?carrier.x>50:carrier.x<50;
+ const canShoot=crossedHalf&&(goalDistance<50||((role==='LB'||role==='CB'||role==='RB')&&goalDistance<62));
+ const wingTarget=crossedHalf&&(role==='LW'||role==='RW')&&goalDistance<39;
  const passes=live.passCount||0;
  // 2パス以降はフィニッシュを狙うが、ポスト一辺倒にせずロングシュートも選ぶ。
  const finishAction=()=>{
@@ -2248,6 +2250,8 @@ function matchEvent(visual=true){
   else{carrier.x=nx;carrier.y=ny;live.ballX=nx;live.ballY=ny;live.attackAction=success?'gap':'build';}
   movePlayers();return;
  }
+ // 最終ガード：ハーフラインを越える前の通常シュートを禁止。
+ if(!(attack===0?carrier.x>50:carrier.x<50)){live.attackAction='build';live.attackMode='pass';live.nextDecisionTick=(live.engineTick||0)+1;movePlayers();return;}
  // Shot selection by role: backs can shoot long, wings finish from the corner, PV finishes close.
  let shooter=carrier.p,shotType=action;
  if(role==='LW'||role==='RW')shotType='wing';
