@@ -224,11 +224,11 @@ tr.zone-relegate td:first-child{border-left:4px solid var(--red)}
 .countdown-banner.show{animation:cdPop .85s ease forwards}
 @keyframes cdPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.25)}75%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.15)}}
 
-.player-token{position:absolute;z-index:3;transform:translate(-50%,-50%);width:20px;text-align:center;transition:left .02s linear,top .02s linear,opacity .2s;will-change:left,top;pointer-events:none}
+.player-token{position:absolute;z-index:3;transform:translate(-50%,-50%);width:28px;text-align:center;transition:left .02s linear,top .02s linear,opacity .2s;will-change:left,top;pointer-events:none}
 .player-token.suspended{opacity:.28;filter:grayscale(100%) brightness(1.55);}
-.jersey{width:12px;height:12px;margin:auto;border:1.7px solid white;border-radius:6px 6px 4px 4px;display:flex;align-items:center;justify-content:center;color:white;font-family:var(--font-num);font-size:8px;font-weight:700;text-shadow:1px 1px 2px #000;box-shadow:0 1px 4px #333;position:relative;font-variant-numeric:tabular-nums;transition:transform .15s,box-shadow .15s}
+.jersey{width:17px;height:17px;margin:auto;border:1.7px solid white;border-radius:6px 6px 4px 4px;display:flex;align-items:center;justify-content:center;color:white;font-family:var(--font-num);font-size:10px;font-weight:700;text-shadow:1px 1px 2px #000;box-shadow:0 1px 4px #333;position:relative;font-variant-numeric:tabular-nums;transition:transform .15s,box-shadow .15s}
 .jersey .cap-badge{position:absolute;top:-6px;right:-6px;background:var(--gold);color:#111;font-size:8px;font-weight:900;width:13px;height:13px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid #111}
-.player-name{font-size:5.5px;color:white;text-shadow:1px 1px 2px black;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46px;margin:1px auto 0;font-weight:800}
+.player-name{font-size:7px;color:white;text-shadow:1px 1px 2px black;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:58px;margin:2px auto 0;font-weight:800}
 .ball{position:absolute;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0 9%,#fff8a6 18%,#ffea00 56%,#d97706 100%);border:2px solid #451a03;z-index:6;transition:left .02s linear,top .02s linear;transform:translate(-50%,-50%);box-shadow:0 0 10px rgba(255,234,0,.72),0 2px 5px rgba(0,0,0,.42);will-change:left,top}
 .ball:after{content:'';position:absolute;inset:2px 5px;border-left:1px solid rgba(120,65,0,.62);border-right:1px solid rgba(120,65,0,.62);border-radius:50%;transform:rotate(35deg);animation:ballSpin .42s linear infinite;pointer-events:none}
 .ball.shoot{transition:left .16s linear,top .16s linear;box-shadow:0 0 18px rgba(255,120,0,.9),0 0 8px #fff}
@@ -283,7 +283,7 @@ tr.zone-relegate td:first-child{border-left:4px solid var(--red)}
 .sub-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:9px;background:#0b1729;border:1px solid var(--line)}
 
 @media(max-width:600px){
-  .brand{font-size:17px}.court{height:245px}.player-token{width:20px}.jersey{width:14px;height:14px;font-size:8px}.player-name{max-width:28px;font-size:5px}table{font-size:11px}td,th{padding:6px 4px}
+  .brand{font-size:17px}.court{height:245px}.player-token{width:28px}.jersey{width:17px;height:17px;font-size:10px}.player-name{max-width:40px;font-size:6px}table{font-size:11px}td,th{padding:6px 4px}
   .goal-banner{font-size:30px}.countdown-banner{font-size:48px}.score{font-size:26px;min-width:98px;padding:5px 10px}.clock{font-size:22px}
   .sb-matchup{gap:6px}
 }
@@ -2259,7 +2259,13 @@ function matchEvent(visual=true){
  const backRole=['LB','CB','RB'].includes(role);
  const inBackShotRange=backRole&&goalDistance>=18&&goalDistance<=36;
  // ハーフライン越え後も最低3本はつなぎ、攻撃の組み立てを長めにする。
- if(!crossedHalf||passes<3){
+ // 1回の攻撃は最低4本、最大8本のパスを目安に組み立てる。
+ if(passes<4){
+  action=passTarget?'pass':'dribble';
+ }else if(passes>=8){
+  // 8本に達したら必ずフィニッシュへ。役割に応じてシュート種類を選ぶ。
+  action=role==='PV'?'pivot':(role==='LW'||role==='RW'?'wing':(backRole?'longshot':'gap'));
+ }else if(!crossedHalf||passes<4){
   action=passTarget?'pass':'dribble';
  }else if(inBackShotRange&&passes>=4&&rand<(role==='CB'?.30:.38)){
   // CBだけに偏らず、左右バックも9m付近から積極的に狙う。
@@ -2359,25 +2365,29 @@ function clubPower(club, isHome = false) {
 }
 function simulateScore(homeClub, awayClub, ratio = 1) {
   const h = clubPower(homeClub, true), a = clubPower(awayClub, false);
-  // 試合スキップ時も、プレイヤー側の成長に合わせてAIクラブを強化する。
+  // プレイヤークラブの育成に応じてAIを補正し、強さの差は勝敗・点差に反映する。
   if(homeClub?.id===0){const b=3+Math.max(0,h.ovr-a.ovr)*.28;a.atk+=b;a.gk+=b;a.ovr+=b;}
   if(awayClub?.id===0){const b=3+Math.max(0,a.ovr-h.ovr)*.28;h.atk+=b;h.gk+=b;h.ovr+=b;}
-  const diff = a.ovr - h.ovr;
-  const awayWinProb = Math.max(0.08, Math.min(0.92, 0.5 + diff * 0.028));
-  const awayIsStronger = Math.random() < awayWinProb;
-  let hs = Math.round(rnd(23, 30) + (h.atk - a.gk) * 0.22 + (h.ovr - a.ovr) * 0.14 + rnd(-3, 3));
-  let as = Math.round(rnd(23, 30) + (a.atk - h.gk) * 0.22 + (a.ovr - h.ovr) * 0.14 + rnd(-3, 3));
-  const margin = Math.max(1, Math.min(9, Math.round(Math.abs(diff) * 0.22) + rnd(0, 2)));
-  if (awayIsStronger && as <= hs) as = hs + margin;
-  else if (!awayIsStronger && hs <= as) hs = as + margin;
-  hs = Math.max(15, Math.min(46, hs)); as = Math.max(15, Math.min(46, as));
-  return [Math.round(hs * ratio), Math.round(as * ratio)];
+  const diff=Math.max(-7,Math.min(7,(h.ovr-a.ovr)*.22+(h.atk-a.atk)*.08));
+  const total=Math.round(rnd(53,57));
+  const homeShare=Math.max(0.38,Math.min(0.62,0.5+diff*.012));
+  let hs=Math.round(total*homeShare+rnd(-1.2,1.2));
+  hs=Math.max(23,Math.min(32,hs));
+  let as=total-hs;
+  as=Math.max(23,Math.min(32,as));
+  // 合計点を保ちながら極端な一方的スコアを避ける。
+  if(Math.abs(hs-as)>7){if(hs>as)hs=as+7;else as=hs+7;}
+  if((homeClub?.id===0||awayClub?.id===0) && hs===as && (homeClub?.id===0||awayClub?.id===0)){
+    if(diff>=0)hs++;else as++;
+  }
+  if(ratio!==1){hs=Math.round(hs*ratio);as=Math.round(as*ratio);}
+  return [hs,as];
 }
 function distributeSkipStats(club,goals,side){const fps=fieldPlayers(club);for(let i=0;i<goals;i++){const p=pickWeightedPlayer(fps);if(p){p.goals=(p.goals||0)+1;p.points=(p.points||0)+3;recordMatchStat(p,side,'goals');}}const gk=getKeeper(club),sv=rnd(5,16);if(gk){gk.saves=(gk.saves||0)+sv;for(let j=0;j<sv;j++)recordMatchStat(gk,side,'saves');}}
 function skipMatch(){
  if(skipping)return;
  if(live&&live.phase==='finished')live=null;
- // Build the same fixture/competition context used by the normal play buttons.
+ // Build the same fixture/competition context whether the user starts the match or skips immediately.
  if(!live){
   if(S.national&&S.national.active){playNextNational();}
   else if(S.allJapan&&S.allJapan.active){playNextAllJapanMatch();}
@@ -2390,39 +2400,20 @@ function skipMatch(){
  }
  if(!live||live.phase==='finished')return;
  skipping=true;$('skipButton').disabled=true;$('playButton').disabled=true;$('timeoutButton').disabled=true;
- cancelCoinToss();
  try{
   if(cdTimer){clearInterval(cdTimer);cdTimer=null;}
-  clearMatchTimers();
-  // matchTick checks the clock after each event, so the final interval can cross the limit; ceil matches normal play.
-  const ticksPerHalf=Math.ceil(HALF_REAL_MS/TICK_MS),ticksOT=Math.ceil(OT_REAL_MS/TICK_MS);
-  const runTicks=count=>{for(let i=0;i<count;i++){live.phase='playing';live.gameClockSeconds=(live.half===2?1500:0)+(i/count)*1500;matchEvent(false);live.engineTick=(live.engineTick||0)+1;live.halfTickCount=(live.halfTickCount||0)+1;}};
-  const runOvertime=count=>{live.phase='overtime';for(let i=0;i<count;i++){live.gameClockSeconds=3000+(i/count)*600;matchEvent(false);live.engineTick=(live.engineTick||0)+1;live.otTickCount=(live.otTickCount||0)+1;}};
-  let phase=live.phase;
-  if(phase==='countdown'){
-   live.phase='playing';live.half=1;live.halfTickCount=0;live.otTickCount=0;
-   runTicks(ticksPerHalf);live.half=2;live.halfTickCount=0;runTicks(ticksPerHalf);
-  }else if(phase==='playing'){
-   const remain=Math.max(0,ticksPerHalf-(live.halfTickCount||0));runTicks(remain);
-   if(live.half===1){live.half=2;live.halfTickCount=0;runTicks(ticksPerHalf);}
-  }else if(phase==='halftime'){
-   live.half=2;live.halfTickCount=0;runTicks(ticksPerHalf);
-  }else if(phase==='overtime'){
-   runOvertime(Math.max(0,ticksOT-(live.otTickCount||0)));
-  }else if(phase==='timeout'){
-   live.boostTicks=20;live.phase='playing';runTicks(Math.max(0,ticksPerHalf-(live.halfTickCount||0)));
-   if(live.half===1){live.half=2;live.halfTickCount=0;runTicks(ticksPerHalf);}
-  }
-  if((live.type==='cup'||live.type==='national')&&live.homeScore===live.awayScore&&!live.isOT){
-   live.isOT=true;live.otTickCount=0;runOvertime(ticksOT);
-   if(live.homeScore===live.awayScore){if(matchRandom()<.5)live.homeScore++;else live.awayScore++;}
-  }
-  if(live.type==='cup'||live.type==='national'){
-   if(live.homeScore===live.awayScore){if(matchRandom()<.5)live.homeScore++;else live.awayScore++;}
-  }
-  live.phase='finished';live.clockText=live.isOT?'60:00':'50:00';
+  clearMatchTimers();cancelCoinToss();
+  // 途中スキップも開始前スキップも同じ共通スコア式で最終結果を決める。
+  const previousHome=live.homeScore||0,previousAway=live.awayScore||0;
+  const [hs,as]=simulateScore(live.homeClub,live.awayClub,1);
+  // 途中までの得点記録を残し、不足分だけスキップ分の個人成績へ加算する。
+  distributeSkipStats(live.homeClub,Math.max(0,hs-previousHome),0);
+  distributeSkipStats(live.awayClub,Math.max(0,as-previousAway),1);
+  live.homeScore=hs;live.awayScore=as;
+  live.phase='finished';live.clockText='50:00';live.gameClockSeconds=3000;
+  if((live.type==='cup'||live.type==='national')&&live.homeScore===live.awayScore){if(matchRandom()<.5)live.homeScore++;else live.awayScore++;}
   $('matchResult').classList.remove('hidden');$('halfPanel').classList.add('hidden');$('halfLabel').className='phase-badge phase-half';$('halfLabel').textContent='スキップ完了';$('clock').textContent=live.clockText;
-  updateScore();movePlayers();addLog('試合をスキップしました。','end');finishLiveMatch();
+  updateScore();movePlayers();addLog('試合をスキップしました（共通スコア計算）。','end');finishLiveMatch();
  }finally{skipping=false;if($('skipButton'))$('skipButton').disabled=false;renderMatchInfo();}
 }
 function matchTick(){
