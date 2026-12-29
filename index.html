@@ -219,11 +219,13 @@ tr.zone-relegate td:first-child{border-left:4px solid var(--red)}
 .jersey{width:29px;height:29px;margin:auto;border:2px solid white;border-radius:8px 8px 5px 5px;display:flex;align-items:center;justify-content:center;color:white;font-family:var(--font-num);font-size:12px;font-weight:700;text-shadow:1px 1px 2px #000;box-shadow:0 1px 4px #333;position:relative;font-variant-numeric:tabular-nums;transition:transform .15s,box-shadow .15s}
 .jersey .cap-badge{position:absolute;top:-6px;right:-6px;background:var(--gold);color:#111;font-size:8px;font-weight:900;width:13px;height:13px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid #111}
 .player-name{font-size:9px;color:white;text-shadow:1px 1px 2px black;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:56px;margin:1px auto 0;font-weight:800}
-.ball{position:absolute;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#ffea00 55%,#d97706);border:2px solid #451a03;z-index:6;transition:left .18s linear,top .18s linear;transform:translate(-50%,-50%);box-shadow:0 0 12px rgba(255,234,0,.95),0 2px 5px rgba(0,0,0,.5)}
-.ball.shoot{transition:left .11s ease-out,top .11s ease-out;box-shadow:0 0 20px rgba(255,120,0,1),0 0 8px #fff}
-.ball-trail{position:absolute;border-radius:50%;background:rgba(255,234,0,.75);pointer-events:none;z-index:4;transform:translate(-50%,-50%);animation:trailFade .42s ease-out forwards}
-.ball-trail.shoot{background:rgba(255,140,0,.85)}
-@keyframes trailFade{0%{opacity:.85;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(.2)}}
+.ball{position:absolute;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0 9%,#fff8a6 18%,#ffea00 56%,#d97706 100%);border:2px solid #451a03;z-index:6;transition:left .30s cubic-bezier(.22,.61,.36,1),top .30s cubic-bezier(.22,.61,.36,1);transform:translate(-50%,-50%);box-shadow:0 0 10px rgba(255,234,0,.72),0 2px 5px rgba(0,0,0,.42);will-change:left,top}
+.ball:after{content:'';position:absolute;inset:2px 5px;border-left:1px solid rgba(120,65,0,.62);border-right:1px solid rgba(120,65,0,.62);border-radius:50%;transform:rotate(35deg);animation:ballSpin .42s linear infinite;pointer-events:none}
+.ball.shoot{transition:left .24s cubic-bezier(.16,1,.3,1),top .24s cubic-bezier(.16,1,.3,1);box-shadow:0 0 18px rgba(255,120,0,.9),0 0 8px #fff}
+.ball-trail{position:absolute;border-radius:50%;background:rgba(255,234,0,.58);filter:blur(1.2px);pointer-events:none;z-index:4;transform:translate(-50%,-50%);animation:trailFade .48s ease-out forwards}
+.ball-trail.shoot{background:rgba(255,140,0,.78);filter:blur(1.5px)}
+@keyframes ballSpin{to{transform:rotate(395deg)}}
+@keyframes trailFade{0%{opacity:.68;transform:translate(-50%,-50%) scale(1.1)}100%{opacity:0;transform:translate(-50%,-50%) scale(.15)}}
 #log{height:155px;overflow:auto;background:#07111e;padding:9px;border-radius:8px;font-size:12px;line-height:1.7;border:1px solid var(--line);font-variant-numeric:tabular-nums}
 .logline{border-bottom:1px solid #1d2d43;padding:4px 8px;border-radius:6px;margin-bottom:3px;border-left:3px solid transparent}
 .log-goal{background:linear-gradient(90deg,rgba(250,204,21,.32),rgba(245,158,11,.10));border-left:4px solid #facc15;color:#fef08a;font-weight:900;font-size:14px;text-shadow:0 0 8px rgba(250,204,21,.5);animation:goalPop .35s ease}
@@ -2071,7 +2073,7 @@ function matchEvent(visual=true){
  // Make tactical decisions at a human-like interval instead of forcing a pass/shot every 300 ms.
  live.nextDecisionTick=live.nextDecisionTick??0;
  if((live.engineTick||0)<live.nextDecisionTick)return;
- live.nextDecisionTick=(live.engineTick||0)+5;
+ live.nextDecisionTick=(live.engineTick||0)+1; // 攻撃判断を毎ティック行い、1試合あたりの攻撃回数を増やす
  const rand=matchRandom(),role=carrier.role||carrier.p?.pos||'CB',nearby=defDots.map(d=>({d,dist:Math.hypot((d.x-carrier.x)*.8,d.y-carrier.y)})).sort((a,b)=>a.dist-b.dist);
  const pressure=nearby[0]?.dist??30,space=pressure>17,carrierRating=effectiveRating(carrier.p),dribble=(carrier.p?.dribble||carrier.p?.dribbling||carrierRating),pass=(carrier.p?.pass||carrier.p?.passing||carrierRating),shoot=effectiveRating(carrier.p);
  const targetGoalX=attack===0?96:4,goalDistance=Math.abs(targetGoalX-carrier.x),freeWing=role!=='LW'&&role!=='RW'?(byRole('LW')&&byRole('RW')):null;
