@@ -216,13 +216,16 @@ tr.zone-relegate td:first-child{border-left:4px solid var(--red)}
 
 .player-token{position:absolute;z-index:3;transform:translate(-50%,-50%);width:20px;text-align:center;transition:left .24s linear,top .24s linear,opacity .2s;pointer-events:none}
 .player-token.suspended{opacity:.28;filter:grayscale(100%) brightness(1.55);}
+.player-token.gap-drive{z-index:6;filter:drop-shadow(0 0 7px rgba(255,190,55,.95));}
+.player-token.gap-drive .jersey{animation:gapBurst .34s ease-in-out infinite alternate;}
+@keyframes gapBurst{from{transform:scale(1)}to{transform:scale(1.28)}}
 .jersey{width:12px;height:12px;margin:auto;border:1.7px solid white;border-radius:6px 6px 4px 4px;display:flex;align-items:center;justify-content:center;color:white;font-family:var(--font-num);font-size:8px;font-weight:700;text-shadow:1px 1px 2px #000;box-shadow:0 1px 4px #333;position:relative;font-variant-numeric:tabular-nums;transition:transform .15s,box-shadow .15s}
 .jersey .cap-badge{position:absolute;top:-6px;right:-6px;background:var(--gold);color:#111;font-size:8px;font-weight:900;width:13px;height:13px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid #111}
 .player-name{font-size:5.5px;color:white;text-shadow:1px 1px 2px black;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46px;margin:1px auto 0;font-weight:800}
 .ball{position:absolute;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0 9%,#fff8a6 18%,#ffea00 56%,#d97706 100%);border:2px solid #451a03;z-index:6;transition:left .20s linear,top .20s linear;transform:translate(-50%,-50%);box-shadow:0 0 10px rgba(255,234,0,.72),0 2px 5px rgba(0,0,0,.42);will-change:left,top}
 .ball:after{content:'';position:absolute;inset:2px 5px;border-left:1px solid rgba(120,65,0,.62);border-right:1px solid rgba(120,65,0,.62);border-radius:50%;transform:rotate(35deg);animation:ballSpin .42s linear infinite;pointer-events:none}
 .ball.shoot{transition:left .22s linear,top .22s linear;box-shadow:0 0 18px rgba(255,120,0,.9),0 0 8px #fff}
-.ball-trail{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,255,190,.78) 0%,rgba(255,225,40,.48) 38%,rgba(255,210,0,0) 74%);filter:blur(5px);pointer-events:none;z-index:4;transform:translate(-50%,-50%);animation:trailFade .34s ease-out forwards}
+.ball-trail{position:absolute;border-radius:50%;background:radial-gradient(ellipse,rgba(255,255,225,.72) 0%,rgba(255,226,80,.38) 42%,rgba(255,210,0,0) 78%);filter:blur(9px);pointer-events:none;z-index:4;transform:translate(-50%,-50%);animation:trailFade .42s ease-out forwards}
 .ball-trail.shoot{background:radial-gradient(circle,rgba(255,255,220,.9) 0%,rgba(255,150,30,.6) 42%,rgba(255,80,0,0) 78%);filter:blur(7px)}
 @keyframes ballSpin{to{transform:rotate(395deg)}}
 @keyframes trailFade{0%{opacity:.82;transform:translate(-50%,-50%) scale(1.35)}100%{opacity:0;transform:translate(-50%,-50%) scale(.55)}}
@@ -2033,7 +2036,7 @@ function setupCourt(){
 
 function renderBall(x,y,isShoot=false){
  const court=$('court'),ballEl=$('ball'),prevX=live.ballX??50,prevY=live.ballY??50;
- if(court&&Math.hypot(x-prevX,y-prevY)>1.2){const steps=isShoot?5:3;for(let i=1;i<=steps;i++){const t=i/(steps+1),tx=prevX+(x-prevX)*t,ty=prevY+(y-prevY)*t,tr=document.createElement('div');tr.className='ball-trail'+(isShoot?' shoot':'');const sz=isShoot?25:20;tr.style.width=sz+'px';tr.style.height=sz+'px';tr.style.left=tx+'%';tr.style.top=ty+'%';court.appendChild(tr);setTimeout(()=>tr.remove(),360);}}
+ if(court&&Math.hypot(x-prevX,y-prevY)>.35){const dist=Math.hypot(x-prevX,y-prevY),steps=Math.min(12,Math.max(5,Math.ceil(dist*1.15)));for(let i=1;i<=steps;i++){const t=i/(steps+1),tx=prevX+(x-prevX)*t,ty=prevY+(y-prevY)*t,tr=document.createElement('div');tr.className='ball-trail'+(isShoot?' shoot':'');const sz=isShoot?31:29;tr.style.width=sz+'px';tr.style.height=sz+'px';tr.style.opacity=String(.68*(1-t*.35));tr.style.left=tx+'%';tr.style.top=ty+'%';court.appendChild(tr);setTimeout(()=>tr.remove(),440);}}
  live.ballX=x;live.ballY=y;if(ballEl){ballEl.classList.toggle('shoot',isShoot);ballEl.style.left=x+'%';ballEl.style.top=y+'%';}
 }
 function updateScore(flashSide=null){const h=live.homeScore,a=live.awayScore;const hCls=(h>a?'lead':h<a?'trail':'tied')+(flashSide===0?' score-flash':'');const aCls=(a>h?'lead':a<h?'trail':'tied')+(flashSide===1?' score-flash':'');$('scoreLine').innerHTML=`<span class="score-num ${hCls}">${h}</span><span>-</span><span class="score-num ${aCls}">${a}</span>`;}
@@ -2090,9 +2093,9 @@ function movePlayers(){
  attackers.forEach(d=>{
   const role=d.role||FIELD_SLOTS[d.slot]||'CB';let tx=mirror(ax[role]??68),ty=ay[role]??50;
   if(role==='PV'){const bias=ballY<42?-1:ballY>58?1:0;ty=50+bias*3+Math.sin(tick*.045+d.slot)*1;tx=mirror(78+Math.sin(tick*.035)*.6);if(d===carrier){tx=mirror(78);ty=Math.max(44,Math.min(56,ballY));}}
-  else if(d===carrier){const act=live.attackAction||'build';if(act==='gap'||act==='dribble'){tx=mirror((ax[role]??68)+(act==='gap'?10:4));ty+=Math.max(-4,Math.min(4,(ballY-ty)*.12));}else if(act==='longshot')tx=mirror((ax[role]??68)-1);}
+  else if(d===carrier){const act=live.attackAction||'build';if(act==='gap'||act==='dribble'){tx=mirror((ax[role]??68)+(act==='gap'?27:4));ty+=Math.max(-4,Math.min(4,(ballY-ty)*.12));}else if(act==='longshot')tx=mirror((ax[role]??68)-1);}
   else if(['LB','CB','RB'].includes(role))ty+=Math.max(-5,Math.min(5,(ballY-ty)*.08));
-  const sprintRole=['LW','RW','PV'].includes(role);const moveRate=sprintRole?.38:.13;d.x+=(Math.max(2.5,Math.min(97.5,tx))-d.x)*moveRate;d.y+=(Math.max(2.5,Math.min(97.5,ty))-d.y)*moveRate;
+  const sprintRole=['LW','RW','PV'].includes(role);const moveRate=live.attackAction==='gap'&&d===carrier?.62:(sprintRole?.38:.13);d.x+=(Math.max(2.5,Math.min(97.5,tx))-d.x)*moveRate;d.y+=(Math.max(2.5,Math.min(97.5,ty))-d.y)*moveRate;
  });
  const lineX=defense===0?24:76,lineY=[4,22,40,60,78,96],depthArc=[-5,-2,3,3,-2,-5];
  // 6:0を一直線ではなく、中央が少し前・両端がゴール側に下がる湾曲ラインにする。
@@ -2205,8 +2208,8 @@ function matchEvent(visual=true){
  const passTarget=choosePass();
  // ハーフラインを越えた攻撃側だけが通常シュート可能（7mスローは別処理）。
  const crossedHalf=attack===0?carrier.x>50:carrier.x<50;
- const canShoot=crossedHalf&&(goalDistance<50||((role==='LB'||role==='CB'||role==='RB')&&goalDistance<62));
- const wingTarget=crossedHalf&&(role==='LW'||role==='RW')&&goalDistance<39;
+ const canShoot=crossedHalf&&(live.passCount||0)>=3&&(goalDistance<50||((role==='LB'||role==='CB'||role==='RB')&&goalDistance<62));
+ const wingTarget=crossedHalf&&(live.passCount||0)>=3&&(role==='LW'||role==='RW')&&goalDistance<39;
  const passes=live.passCount||0;
  const now=Date.now();
  if(!live.ballHeldSince)live.ballHeldSince=now;
@@ -2220,15 +2223,20 @@ function matchEvent(visual=true){
   return (role==='LW'||role==='RW')?'wing':(pressure>11?'gap':'longshot');
  };
  let action='dribble';
- const forceRelease=(holdExpired&&!live.dribbleStartedAt)||dribbleExpired||passes>=10;
+ const forceRelease=holdExpired||dribbleExpired||passes>=10;
  if(passes<3){
   // 最低3本はパスをつなぐ。1秒保持・2秒ドリブルを超えたら必ずパス。
   if(passTarget)action='pass';
   else action='dribble';
+ }else if(['LB','CB','RB'].includes(role)&&passes>=3&&passes<10&&rand<.62){
+  // バックプレーヤーはシュートだけでなく、DFの隙間へ自分で切り込む。
+  action='gap';
  }else if(canShoot&&(passes>=10||forceRelease||rand<.46)){
   action=role==='PV'?'pivot':finishAction();
  }else if(wingTarget&&rand<.55){
   action='wing';
+ }else if(passes>=10){
+  action=['LB','CB','RB'].includes(role)?'gap':'dribble';
  }else if(forceRelease&&passTarget){
   action='pass';
  }else if(canShoot&&rand<.22){
@@ -2241,19 +2249,20 @@ function matchEvent(visual=true){
  const prac=PRACTICE[S.practice||'attack'],boosted=(live.boostTicks||0)>0;if(live.boostTicks>0)live.boostTicks--;
  if(action==='pass'&&passTarget){
   const from=carrier,to=passTarget,fromName=from.p?.name||role,toName=to.p?.name||to.role;
-  live.attackMode='pass';live.attackAction=(to.role==='PV'?'pivot':'build');live.carrierSlot=to.slot;live.carrierId=to.p?.id;live.passCount=(live.passCount||0)+1;live.ballHeldSince=Date.now();live.dribbleStartedAt=0;live.dribbleExpired=false;
+  live.attackMode='pass';live.attackAction=(to.role==='PV'?'pivot':'build');live.carrierSlot=to.slot;live.carrierId=to.p?.id;live.passCount=Math.min(10,(live.passCount||0)+1);live.ballHeldSince=Date.now();live.dribbleStartedAt=0;live.dribbleExpired=false;
   live.nextDecisionTick=(live.engineTick||0)+(to.role==='PV'?0:1);
   animatePassBall(from,to);if(visual){sfxPass();drawPassLine(from.x,from.y,to.x,to.y);addLog(`パス：${fromName} → ${toName}`,'attack');}
   movePlayers();return;
  }
  if(action==='dribble'||action==='gap'){
-  live.attackMode='dribble';live.attackAction=action;if(!live.dribbleStartedAt)live.dribbleStartedAt=Date.now();
+  live.attackMode='dribble';live.attackAction=action;
+  if(action==='gap'){carrier.el.classList.add('gap-drive');clearTimeout(carrier._gapTimer);carrier._gapTimer=setTimeout(()=>carrier.el.classList.remove('gap-drive'),950);}if(!live.dribbleStartedAt)live.dribbleStartedAt=Date.now();
   const defenderNear=nearby[0]?.d,dribblePower=effectiveRating(carrier.p)+(attackClub.id===0?prac.atk:0)+(boosted?5:0),defPower=effectiveRating(defenderNear?.p);
   const success=matchRandom()<Math.max(.22,Math.min(.82,.52+(dribblePower-defPower)*.012+(space?.12:-.12)));
-  const advance=success?(action==='gap'?11:7):2,sideShift=(carrier.y<50?2:-2);
+  const advance=success?(action==='gap'?20:7):2,sideShift=(carrier.y<50?2:-2);
   const nx=Math.max(attack===0?54:6,Math.min(attack===0?94:46,carrier.x+(attack===0?advance:-advance)));
   const ny=Math.max(5,Math.min(95,carrier.y+(Math.abs(carrier.y-50)<12?sideShift:0)));
-  renderBall(nx,ny,false);if(visual){sfxPass();addLog(success?`${carrier.p?.name||role} がドリブル突破！`:`${carrier.p?.name||role} がDFに止められかける！`,'attack');}
+  renderBall(nx,ny,false);if(visual){sfxPass();addLog(success?(action==='gap'?`${carrier.p?.name||role} がDFの間を割って突破！`:`${carrier.p?.name||role} がドリブル突破！`):`${carrier.p?.name||role} がDFに止められかける！`,'attack');}
   if(!success&&matchRandom()<.34){live.possession=defender;live.passCount=0;live.ballHeldSince=Date.now();live.dribbleStartedAt=0;live.dribbleExpired=false;live.attackAction='build';live.carrierSlot=2;live.carrierId=null;live.nextDecisionTick=(live.engineTick||0)+1;if(visual)addLog(`${defenderClub.name} がボールを奪取！`,'steal');const newCarrier=live.dots.find(d=>!d.isGK&&d.side===defender&&d.slot===2);renderBall(newCarrier?.x??(defender===0?32:68),newCarrier?.y??50,false);}
   else{carrier.x=nx;carrier.y=ny;live.ballX=nx;live.ballY=ny;live.attackAction=success?'gap':'build';}
   movePlayers();return;
