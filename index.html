@@ -214,12 +214,12 @@ tr.zone-relegate td:first-child{border-left:4px solid var(--red)}
 .countdown-banner.show{animation:cdPop .85s ease forwards}
 @keyframes cdPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.25)}75%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.15)}}
 
-.player-token{position:absolute;z-index:3;transform:translate(-50%,-50%);width:44px;text-align:center;transition:left .24s ease-out,top .24s ease-out,opacity .2s;pointer-events:none}
+.player-token{position:absolute;z-index:3;transform:translate(-50%,-50%);width:36px;text-align:center;transition:left .30s ease-out,top .30s ease-out,opacity .2s;pointer-events:none}
 .player-token.suspended{opacity:.38;filter:grayscale(80%)}
-.jersey{width:23px;height:23px;margin:auto;border:1.7px solid white;border-radius:6px 6px 4px 4px;display:flex;align-items:center;justify-content:center;color:white;font-family:var(--font-num);font-size:10px;font-weight:700;text-shadow:1px 1px 2px #000;box-shadow:0 1px 4px #333;position:relative;font-variant-numeric:tabular-nums;transition:transform .15s,box-shadow .15s}
+.jersey{width:19px;height:19px;margin:auto;border:1.7px solid white;border-radius:6px 6px 4px 4px;display:flex;align-items:center;justify-content:center;color:white;font-family:var(--font-num);font-size:10px;font-weight:700;text-shadow:1px 1px 2px #000;box-shadow:0 1px 4px #333;position:relative;font-variant-numeric:tabular-nums;transition:transform .15s,box-shadow .15s}
 .jersey .cap-badge{position:absolute;top:-6px;right:-6px;background:var(--gold);color:#111;font-size:8px;font-weight:900;width:13px;height:13px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid #111}
-.player-name{font-size:8px;color:white;text-shadow:1px 1px 2px black;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46px;margin:1px auto 0;font-weight:800}
-.ball{position:absolute;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0 9%,#fff8a6 18%,#ffea00 56%,#d97706 100%);border:2px solid #451a03;z-index:6;transition:left .30s cubic-bezier(.22,.61,.36,1),top .30s cubic-bezier(.22,.61,.36,1);transform:translate(-50%,-50%);box-shadow:0 0 10px rgba(255,234,0,.72),0 2px 5px rgba(0,0,0,.42);will-change:left,top}
+.player-name{font-size:7px;color:white;text-shadow:1px 1px 2px black;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46px;margin:1px auto 0;font-weight:800}
+.ball{position:absolute;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0 9%,#fff8a6 18%,#ffea00 56%,#d97706 100%);border:2px solid #451a03;z-index:6;transition:left .42s cubic-bezier(.18,.72,.25,1),top .42s cubic-bezier(.18,.72,.25,1);transform:translate(-50%,-50%);box-shadow:0 0 10px rgba(255,234,0,.72),0 2px 5px rgba(0,0,0,.42);will-change:left,top}
 .ball:after{content:'';position:absolute;inset:2px 5px;border-left:1px solid rgba(120,65,0,.62);border-right:1px solid rgba(120,65,0,.62);border-radius:50%;transform:rotate(35deg);animation:ballSpin .42s linear infinite;pointer-events:none}
 .ball.shoot{transition:left .24s cubic-bezier(.16,1,.3,1),top .24s cubic-bezier(.16,1,.3,1);box-shadow:0 0 18px rgba(255,120,0,.9),0 0 8px #fff}
 .ball-trail{position:absolute;border-radius:50%;background:rgba(255,234,0,.58);filter:blur(1.2px);pointer-events:none;z-index:4;transform:translate(-50%,-50%);animation:trailFade .48s ease-out forwards}
@@ -273,7 +273,7 @@ tr.zone-relegate td:first-child{border-left:4px solid var(--red)}
 .sub-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:9px;background:#0b1729;border:1px solid var(--line)}
 
 @media(max-width:600px){
-  .brand{font-size:17px}.court{height:245px}.player-token{width:44px}.player-name{max-width:44px;font-size:8px}
+  .brand{font-size:17px}.court{height:245px}.player-token{width:36px}.jersey{width:19px;height:19px}.player-name{max-width:38px;font-size:7px}
   .jersey{width:26px;height:26px;font-size:11px}table{font-size:11px}td,th{padding:6px 4px}
   .goal-banner{font-size:30px}.countdown-banner{font-size:48px}.score{font-size:26px;min-width:98px;padding:5px 10px}.clock{font-size:22px}
   .sb-matchup{gap:6px}
@@ -1951,13 +1951,13 @@ function callTimeout(){
 function setupCourt(){
  $('dots').innerHTML='';live.dots=[];live.attackMode='pass';live.passCount=0;
  // Handball shape: two wide wings, three back-court lanes and one pivot near the 6m line.
- const baseCoords=[[88,7],[74,29],[68,50],[74,71],[88,93],[81,50]];
+ const baseCoords=[[90,7],[70,25],[68,42],[70,58],[90,93],[83,50]];
  function addPlayer(p,side,index,isGK){
   if(!p)return;let token=document.createElement('div');token.className='player-token';let jersey=document.createElement('div');jersey.className='jersey';
   jersey.style.background=(side===0?live.homeClub.color:live.awayClub.color)||(side===0?'#2765bd':'#b52c3d');jersey.textContent=p.matchNumber||p.number||index+1;
   if(p.club===0&&S.captainId===p.id){const cb=document.createElement('span');cb.className='cap-badge';cb.textContent='C';jersey.appendChild(cb);}
   let name=document.createElement('div');name.className='player-name';name.textContent=p.name;token.appendChild(jersey);token.appendChild(name);$('dots').appendChild(token);
-  const role=isGK?'GK':(p.pos||FIELD_SLOTS[index]||'CB');
+  const role=isGK?'GK':(FIELD_SLOTS[index]||p.pos||'CB');
   const coord=baseCoords[index]||baseCoords[2];let homeX=isGK?(side===0?5:95):(side===0?coord[0]:100-coord[0]),homeY=isGK?50:coord[1];
   token.style.left=homeX+'%';token.style.top=homeY+'%';live.dots.push({el:token,p,side,x:homeX,y:homeY,homeX,homeY,slot:index,role,isGK});
  }
@@ -2006,58 +2006,80 @@ function movePlayers(){
  if(!live||!Array.isArray(live.dots))return;
  const attack=live.possession,defense=1-attack,ballX=Number.isFinite(live.ballX)?live.ballX:(attack===0?68:32),ballY=Number.isFinite(live.ballY)?live.ballY:50;
  const tick=live.engineTick||0,dir=attack===0?1:-1;
- const roleY={LW:7,LB:28,CB:50,RB:72,RW:93,PV:50};
  const attackers=live.dots.filter(d=>!d.isGK&&d.side===attack),defenders=live.dots.filter(d=>!d.isGK&&d.side===defense);
  const carrier=attackers.find(d=>d.slot===live.carrierSlot)||attackers.find(d=>d.p?.id===live.carrierId);
- const targetGoalX=attack===0?96:4;
- // Goalkeepers track the ball laterally while holding a realistic goal-line position.
+ const mirrorX=x=>attack===0?x:100-x;
+ // Keep the six attackers in six distinct lanes. Only the ball carrier and pivot
+ // make small purposeful movements; the other four preserve their width and spacing.
+ const attackY={LW:7,LB:25,CB:42,RB:58,RW:93,PV:50};
+ const attackX={LW:89,LB:70,CB:67,RB:70,RW:89,PV:83};
  live.dots.forEach(d=>{
-  if(d.isGK){const gx=d.side===0?5:95,gy=Math.max(35,Math.min(65,50+(ballY-50)*.42));d.x+=(gx-d.x)*.34;d.y+=(gy-d.y)*.30;d.el.style.left=d.x+'%';d.el.style.top=d.y+'%';}
+  if(d.isGK){const gx=d.side===0?5:95,gy=Math.max(38,Math.min(62,50+(ballY-50)*.24));d.x+=(gx-d.x)*.30;d.y+=(gy-d.y)*.24;d.el.style.left=d.x+'%';d.el.style.top=d.y+'%';}
  });
  attackers.forEach(d=>{
-  const role=d.role||FIELD_SLOTS[d.slot]||'CB';let tx,ty;
-  if(role==='LW'||role==='RW'){
-   // Wings hold the true corners and only cut inward when they attack the space.
-   ty=role==='LW'?7:93;tx=attack===0?90:10;
-   if(d===carrier&&['wing','cutin','dribble'].includes(live.attackAction)){tx+=dir*3;ty+=(role==='LW'?1:-1)*Math.min(8,Math.abs(ballY-50)*.10);}
-  }else if(role==='PV'){
-   tx=attack===0?82:18;ty=50+Math.sin(tick*.10+d.slot)*6;
-   if(d===carrier){tx=attack===0?83:17;ty=Math.max(27,Math.min(73,ballY));}
+  const role=d.role||FIELD_SLOTS[d.slot]||'CB';
+  let tx=mirrorX(attackX[role]??67),ty=attackY[role]??50;
+  if(role==='PV'){
+   // Pivot works on the goal side of the defensive line, sliding behind defenders
+   // to offer a passing target rather than standing still in the middle.
+   const pivotSide=Math.max(-1,Math.min(1,(ballY-50)/22));
+   ty=50+pivotSide*11+Math.sin(tick*.11+d.slot)*2.2;
+   tx=mirrorX(82+Math.sin(tick*.065)*2.0);
+   if(d===carrier){ty=Math.max(35,Math.min(65,ballY));tx=mirrorX(84);}
+  }else if(d===carrier){
+   const action=live.attackAction||'build';
+   if(action==='gap'||action==='cutin'||action==='dribble'){
+    tx=mirrorX(Math.min(94,(attackX[role]??67)+5));
+    ty+=(50-ty)*.12;
+   }else if(action==='longshot')tx=mirrorX((attackX[role]??67)-2);
+   // Carrier movement is intentionally bounded so the 6-player shape stays readable.
+   const baseY=attackY[role]??50;ty=Math.max(baseY-7,Math.min(baseY+7,ty));
   }else{
-   const lane=role==='LB'?29:role==='CB'?50:71;
-   ty=lane+Math.sin(tick*.075+d.slot*1.7)*2.8;
-   tx=attack===0?(role==='CB'?68:73):(role==='CB'?32:27);
-   if(d===carrier){
-    const action=live.attackAction||'build';
-    if(action==='gap'||action==='cutin'||action==='dribble'){tx+=dir*7;ty+=(50-ty)*.10;}
-    else if(action==='longshot')tx-=dir*3;
-   }else{
-    // Non-carriers adjust their depth to create passing lanes, never stack on the ball carrier.
-    const ballSide=(ballY-50);
-    if(role==='LB')ty+=ballSide>0?-4:2;
-    if(role==='RB')ty+=ballSide<0?4:-2;
-    tx+=Math.sin(tick*.06+d.slot)*1.8;
+   // Backcourt players shift only a little toward the ball to create passing lanes.
+   if(role==='LB'||role==='CB'||role==='RB'){
+    const shift=Math.max(-4,Math.min(4,(ballY-ty)*.10));ty+=shift;
    }
   }
-  tx=attack===0?Math.max(53,Math.min(93,tx)):Math.max(7,Math.min(47,tx));
-  ty=Math.max(5,Math.min(95,ty));
-  d.x+=(tx-d.x)*.22;d.y+=(ty-d.y)*.22;
+  const minX=attack===0?55:5,maxX=attack===0?95:45;
+  tx=Math.max(minX,Math.min(maxX,tx));ty=Math.max(5,Math.min(95,ty));
+  d.x+=(tx-d.x)*.20;d.y+=(ty-d.y)*.20;
  });
- // Defenders form a connected 6:0 line. The nearest defender steps out; neighbours cover the gap.
- defenders.forEach((d,i)=>{
-  const lineX=defense===0?23:77,baseY=[8,25,41,59,75,92][i]??(8+i*16.8);
-  const dist=Math.hypot((d.x-ballX)*.8,d.y-ballY),nearest=dist===Math.min(...defenders.map(o=>Math.hypot((o.x-ballX)*.8,o.y-ballY)));
-  const step=nearest?5:Math.abs(d.y-ballY)<22?2:0;
-  const tx=lineX+(attack===0?step:-step),ty=baseY+Math.max(-5,Math.min(5,(ballY-baseY)*.16));
-  d.x+=(tx-d.x)*.24;d.y+=(ty-d.y)*.22;
+ // Strict 6:0 defense: all six defenders return to one flat, evenly spaced line.
+ // No stepping out, no staggered depth, and no forward/three-dimensional pressing.
+ const lineX=defense===0?23:77;
+ const lineY=[8,25,42,58,75,92];
+ defenders.sort((a,b)=>(a.slot??0)-(b.slot??0)).forEach((d,i)=>{
+  const tx=lineX,ty=lineY[i]??(8+i*16.8);
+  d.x+=(tx-d.x)*.30;
+  d.y+=(ty-d.y)*.30;
  });
- // Separation: keep attackers spread and avoid defenders occupying the same pixel-space.
+ // A little separation prevents marker overlap without destroying the formation.
  for(let i=0;i<attackers.length;i++)for(let j=i+1;j<attackers.length;j++){
   const a=attackers[i],b=attackers[j],dx=b.x-a.x,dy=b.y-a.y,dist=Math.hypot(dx,dy);
-  if(dist<11){const push=(11-dist)*.16,den=Math.max(.1,dist);a.x-=dx/den*push;a.y-=dy/den*push;b.x+=dx/den*push;b.y+=dy/den*push;}
+  if(dist<8){const push=(8-dist)*.10,den=Math.max(.1,dist);a.x-=dx/den*push;a.y-=dy/den*push;b.x+=dx/den*push;b.y+=dy/den*push;}
  }
  live.dots.forEach(d=>{if(d.isGK)return;d.x=Math.max(4,Math.min(96,d.x));d.y=Math.max(4,Math.min(96,d.y));d.el.style.left=d.x+'%';d.el.style.top=d.y+'%';});
 }
+
+function animatePassBall(from,to){
+ const ballEl=$('ball');
+ if(!ballEl||!from||!to){renderBall(to?.x??50,to?.y??50,false);return;}
+ if(live.ballAnimation){try{live.ballAnimation.cancel();}catch(e){}live.ballAnimation=null;}
+ const sx=from.x,sy=from.y,ex=to.x,ey=to.y;
+ live.ballX=ex;live.ballY=ey;
+ ballEl.classList.remove('shoot');
+ ballEl.style.left=sx+'%';ballEl.style.top=sy+'%';
+ const midX=(sx+ex)/2,midY=(sy+ey)/2+(ey<sy?-3:3);
+ try{
+  live.ballAnimation=ballEl.animate([
+   {left:sx+'%',top:sy+'%',transform:'translate(-50%,-50%) scale(1)'},
+   {left:midX+'%',top:midY+'%',transform:'translate(-50%,-50%) scale(1.12)'},
+   {left:ex+'%',top:ey+'%',transform:'translate(-50%,-50%) scale(1)'}
+  ],{duration:440,easing:'cubic-bezier(.18,.72,.25,1)',fill:'forwards'});
+  live.ballAnimation.onfinish=()=>{ballEl.style.left=ex+'%';ballEl.style.top=ey+'%';ballEl.style.transform='translate(-50%,-50%)';live.ballAnimation=null;};
+ }catch(e){renderBall(ex,ey,false);}
+}
+
 function matchEvent(visual=true){
  if(!live||(live.phase!=='playing'&&live.phase!=='overtime'))return;
  tickSuspIds();updateSuspensionUI();
@@ -2109,7 +2131,8 @@ function matchEvent(visual=true){
  if(action==='pass'&&passTarget){
   const from=carrier,to=passTarget,fromName=from.p?.name||role,toName=to.p?.name||to.role;
   live.attackMode='pass';live.attackAction=(to.role==='PV'?'pivot':'build');live.carrierSlot=to.slot;live.carrierId=to.p?.id;live.passCount=(live.passCount||0)+1;
-  renderBall(to.x,to.y,false);if(visual){sfxPass();drawPassLine(from.x,from.y,to.x,to.y);addLog(`パス：${fromName} → ${toName}`,'attack');}
+  live.nextDecisionTick=(live.engineTick||0)+2;
+  animatePassBall(from,to);if(visual){sfxPass();drawPassLine(from.x,from.y,to.x,to.y);addLog(`パス：${fromName} → ${toName}`,'attack');}
   movePlayers();return;
  }
  if(action==='dribble'||action==='gap'){
