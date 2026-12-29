@@ -278,6 +278,9 @@ tr.zone-relegate td:first-child{border-left:4px solid var(--red)}
   .goal-banner{font-size:30px}.countdown-banner{font-size:48px}.score{font-size:26px;min-width:98px;padding:5px 10px}.clock{font-size:22px}
   .sb-matchup{gap:6px}
 }
+
+.coin-toss-overlay{position:fixed;inset:0;z-index:9999;background:rgba(2,8,20,.88);display:none;align-items:center;justify-content:center;padding:20px}.coin-toss-overlay.show{display:flex}.coin-toss-card{width:min(420px,94vw);background:#10213a;border:1px solid #52749c;border-radius:20px;padding:26px 20px;text-align:center;box-shadow:0 20px 70px #0009}.coin-toss-title{font-size:clamp(20px,5vw,28px);font-weight:900;color:#fff}.coin-toss-coin{width:104px;height:104px;margin:22px auto;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff2a8,#d99a25 58%,#8b5710);border:5px solid #ffe08a;color:#543400;font-size:30px;font-weight:1000;box-shadow:0 8px 24px #0008;animation:coinFlip .42s linear infinite}.coin-toss-coin.done{animation:none;transform:rotateY(0)}.coin-toss-result{font-size:18px;font-weight:900;color:#fef08a;min-height:48px;line-height:1.5}@keyframes coinFlip{0%{transform:rotateY(0) rotateZ(0)}50%{transform:rotateY(900deg) rotateZ(8deg)}100%{transform:rotateY(1800deg) rotateZ(0)}}
+
 </style>
 </head>
 <body>
@@ -740,6 +743,7 @@ tr.zone-relegate td:first-child{border-left:4px solid var(--red)}
   <div id="dots"></div>
   <div class="ball" id="ball"></div>
 </div>
+<div class="coin-toss-overlay" id="coinTossOverlay"><div class="coin-toss-card"><div class="coin-toss-title">🪙 コイントス</div><div class="coin-toss-coin" id="coinTossCoin">表</div><div class="coin-toss-result" id="coinTossResult">コインを投げています…</div></div></div>
 <div class="panel" id="liveSubPanel" style="margin-top:10px;background:#0b1729">
   <div class="row between">
     <b>🔄 無制限交代（コート7 / ベンチ最大8）</b>
@@ -1812,7 +1816,7 @@ function playNextAllJapanMatch(){
   if(!home||!away){alert('対戦クラブデータが見つかりません。');return;}
   setMatchTeams(m.home,m.away,'cup');live.cupMatch=m;prepareMatchScreen(home,away);$('playButton').disabled=true;
   $('matchInfo').innerHTML=`🏆 全日本選手権（${cup.roundLabel}）：<b>${home.name}</b> vs <b>${away.name}</b>`;
-  showPage('match');runStartCountdown(()=>{timer=setInterval(matchTick,TICK_MS/matchSpeed);});
+  showPage('match');startCoinToss(()=>runStartCountdown(()=>{timer=setInterval(matchTick,TICK_MS/matchSpeed);}));
 }
 function renderCupHistory(){
   const box=$('cupHistoryBox');if(!box)return;
@@ -1905,6 +1909,18 @@ function clockText(elapsedMs,half=1){const ratio=Math.min(1,Math.max(0,elapsedMs
 function htClockText(elapsedMs){const ratio=Math.min(1,Math.max(0,elapsedMs/(HT_REAL_MS/matchSpeed))),remainSec=Math.max(0,Math.ceil((1-ratio)*HT_GAME_SEC));return `${String(Math.floor(remainSec/60)).padStart(2,'0')}:${String(remainSec%60).padStart(2,'0')}`;}
 function otClockText(elapsedMs){const ratio=Math.min(1,Math.max(0,elapsedMs/(OT_REAL_MS/matchSpeed))),gameSec=50*60+Math.floor(ratio*OT_GAME_SEC);return `${String(Math.floor(gameSec/60)).padStart(2,'0')}:${String(gameSec%60).padStart(2,'0')}`;}
 
+function startCoinToss(onComplete){
+ if(!live)return;
+ const winner=Math.random()<.5?0:1,coin=Math.random()<.5?'表':'裏';
+ live.possession=winner;live.coinTossDone=true;live.kickoffSetup=true;live.carrierSlot=2;live.carrierId=null;
+ const overlay=$('coinTossOverlay'),coinEl=$('coinTossCoin'),result=$('coinTossResult');
+ if(overlay&&coinEl&&result){
+  coinEl.classList.remove('done');coinEl.textContent='🪙';result.textContent='コインを投げています…';overlay.classList.add('show');
+  setTimeout(()=>{coinEl.classList.add('done');coinEl.textContent=coin;const team=winner===0?live.homeClub:live.awayClub,other=winner===0?live.awayClub:live.homeClub;result.innerHTML=`${coin}！<br><b>${team.name}</b> が先攻！<br>${other.name} は守備からスタート`;
+   setTimeout(()=>{overlay.classList.remove('show');movePlayers();renderBall(50,50,false);if(onComplete)onComplete();},1500);
+  },1900);
+ }else{if(onComplete)onComplete();}
+}
 function runStartCountdown(onComplete){
   if(cdTimer){clearInterval(cdTimer);cdTimer=null;}
   const el=$('countdownBanner'),clockEl=$('clock'),phaseEl=$('halfLabel');let n=5;
@@ -1920,7 +1936,7 @@ function runStartCountdown(onComplete){
     if(n>0){setClockSec(n);showStep(String(n));safeTone(520,0.09);}
     else{
       clearInterval(cdTimer);cdTimer=null;setClockSec(0);showStep('PLAY!',true);try{sfxWhistle('short');}catch(e){}
-      live.phase='playing';live.halfStart=Date.now();
+      live.phase='playing';live.halfStart=Date.now();live.kickoffSetup=false;renderBall(50,50,false);
       if(phaseEl){phaseEl.className='phase-badge phase-half';phaseEl.textContent='前半（25分制・実25秒）';}
       if($('timeoutButton'))$('timeoutButton').disabled=false;if($('skipButton'))$('skipButton').disabled=false;
       addLog('ホイッスル！前半スローオフ！（00:00）','half');if(onComplete)onComplete();
@@ -2004,6 +2020,15 @@ function renderMatchTeamsHeader(home,away){
 
 function movePlayers(){
  if(!live||!Array.isArray(live.dots))return;
+ if(live.kickoffSetup){
+  const attack=live.possession,defense=1-attack;
+  const a=live.dots.filter(d=>!d.isGK&&d.side===attack),z=live.dots.filter(d=>!d.isGK&&d.side===defense);
+  const ys=[7,23,40,60,77,93],line=[27,22,19,19,22,27];
+  a.forEach(d=>{let x=attack===0?68:32,y=ys[d.slot]??50;if(d.slot===2){x=50;y=50;}else if(d.slot===5){x=attack===0?61:39;y=50;}d.x=x;d.y=y;d.el.style.left=x+'%';d.el.style.top=y+'%';});
+  z.forEach((d,i)=>{const x=defense===0?line[i]:100-line[i],y=ys[i]??50;d.x=x;d.y=y;d.el.style.left=x+'%';d.el.style.top=y+'%';});
+  live.dots.filter(d=>d.isGK).forEach(d=>{d.x=d.side===0?5:95;d.y=50;d.el.style.left=d.x+'%';d.el.style.top='50%';});
+  renderBall(50,50,false);return;
+ }
  const attack=live.possession,defense=1-attack;
  const ballX=Number.isFinite(live.ballX)?live.ballX:(attack===0?68:32),ballY=Number.isFinite(live.ballY)?live.ballY:50,tick=live.engineTick||0;
  const attackers=live.dots.filter(d=>!d.isGK&&d.side===attack),defenders=live.dots.filter(d=>!d.isGK&&d.side===defense);
@@ -2150,7 +2175,7 @@ function playMatch(){
  if(S.national&&S.national.active){playNextNational();return;}
  let pending=S.fixtures.filter(f=>!f.done&&(f.home===0||f.away===0));if(!pending.length)return;
  let f=pending[0];setMatchTeams(f.home,f.away,'league');live.fixture=f;prepareMatchScreen(live.homeClub,live.awayClub);$('playButton').disabled=true;
- runStartCountdown(()=>{timer=setInterval(matchTick,TICK_MS/matchSpeed);});
+ startCoinToss(()=>runStartCountdown(()=>{timer=setInterval(matchTick,TICK_MS/matchSpeed);}));
 }
 
 function clubPower(club, isHome = false) {
@@ -2402,7 +2427,7 @@ function playNextNational(){
   a._nationalRoster=(a.id==='JPN'&&S.national.squad&&S.national.squad.length)?S.national.squad:buildNationalRoster(a.id,a.rating);
   b._nationalRoster=(b.id==='JPN'&&S.national.squad&&S.national.squad.length)?S.national.squad:buildNationalRoster(b.id,b.rating);
   live={type:'national',homeClub:{id:100,name:a.name,flag:a.flag,color:a.color,players:a._nationalRoster},awayClub:{id:101,name:b.name,flag:b.flag,color:b.color,players:b._nationalRoster},homeId:a.id,awayId:b.id,isDerby:false,homeScore:0,awayScore:0,phase:'countdown',half:1,halfStart:Date.now(),clockText:'00:00',possession:Math.random()<.5?0:1,coinTossDone:true,carrierSlot:2,carrierId:null,nextDecisionTick:0,passCount:0,attackMode:'pass',timeoutUsed:false,boostUntil:0,boostTicks:0,goalPauseUntil:0,isOT:false,suspend:[0,0],suspIds:[{},{}],matchStats:{},highlights:[],nationalMatch:m,attackAction:'build',engineTick:0,halfTickCount:0,otTickCount:0,rngState:matchSeed(m.a,m.b,'national')};
-  prepareMatchScreen(live.homeClub,live.awayClub);$('playButton').disabled=true;showPage('match');runStartCountdown(()=>{timer=setInterval(matchTick,TICK_MS/matchSpeed);});
+  prepareMatchScreen(live.homeClub,live.awayClub);$('playButton').disabled=true;showPage('match');startCoinToss(()=>runStartCountdown(()=>{timer=setInterval(matchTick,TICK_MS/matchSpeed);}));
 }
 function advanceNationalStage(){
   let cur=S.national.stage,ms=S.national.matches.filter(m=>m.stage===cur);
