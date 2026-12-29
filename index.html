@@ -2085,16 +2085,22 @@ function matchEvent(visual=true){
   return options[0]?.d||null;
  };
  const passTarget=choosePass();
- const canShoot=goalDistance<43||((role==='LB'||role==='CB'||role==='RB')&&goalDistance<58&&pressure>13);
- const wingTarget=(role==='LW'||role==='RW')&&goalDistance<34;
- // Defensive pressure can trigger a quick pass; open central lanes encourage a dribble attack.
+ const canShoot=goalDistance<50||((role==='LB'||role==='CB'||role==='RB')&&goalDistance<62);
+ const wingTarget=(role==='LW'||role==='RW')&&goalDistance<39;
+ const passes=live.passCount||0;
+ // 攻撃が停滞しないよう、2パス以降はシュートを積極選択。4パスで必ずフィニッシュする。
  let action='dribble';
- if((pressure<12&&passTarget&&rand<.72)||(!space&&passTarget&&rand<.58))action='pass';
- else if(wingTarget&&rand<.60)action='wing';
- else if(role==='PV'&&canShoot&&rand<.62)action='pivot';
- else if(canShoot&&rand<(goalDistance<29?.62:.34))action=pressure>15?'gap':'longshot';
- else if(space&&rand<.66)action='dribble';
- else if(passTarget)action='pass';
+ if(canShoot&&passes>=4){
+  action=role==='PV'?'pivot':(role==='LW'||role==='RW')?'wing':pressure>11?'gap':'longshot';
+ }else if(canShoot&&passes>=2&&rand<.72){
+  action=role==='PV'?'pivot':(role==='LW'||role==='RW')?'wing':pressure>11?'gap':'longshot';
+ }else if(wingTarget&&rand<.72)action='wing';
+ else if(role==='PV'&&canShoot&&rand<.70)action='pivot';
+ else if(canShoot&&rand<(goalDistance<30?.58:.42))action=pressure>11?'gap':'longshot';
+ else if((pressure<12||!space)&&passTarget&&passes<3&&rand<.48)action='pass';
+ else if(space&&rand<.72)action='dribble';
+ else if(passTarget&&passes<3)action='pass';
+ else if(canShoot)action=role==='PV'?'pivot':(role==='LW'||role==='RW')?'wing':pressure>11?'gap':'longshot';
  else action='dribble';
  const prac=PRACTICE[S.practice||'attack'],boosted=(live.boostTicks||0)>0;if(live.boostTicks>0)live.boostTicks--;
  if(action==='pass'&&passTarget){
@@ -2125,7 +2131,7 @@ function matchEvent(visual=true){
  const defenseBlock=nearestDef?Math.max(0,(effectiveRating(nearestDef.p)-shotPower)*.002):0;
  const laneBonus=shotType==='pivot'?.075:shotType==='wing'?.035:shotType==='gap'?.065:shotType==='longshot'?.005:0;
  const rangePenalty=shotType==='longshot'?.09:shotType==='wing'?.025:0;
- const chance=Math.max(.12,Math.min(.82,.57+(shotPower-gkPower)*.012+laneBonus-rangePenalty-defenseBlock));
+ const chance=Math.max(.24,Math.min(.88,.66+(shotPower-gkPower)*.010+laneBonus-rangePenalty-defenseBlock));
  const sx=attack===0?95:5,sy=Math.max(8,Math.min(92,carrier.y));renderBall(sx,sy,true);
  if(visual){sfxShoot();drawPassLine(carrier.x,carrier.y,sx,sy);const labels={pivot:'ポストシュート',wing:'サイドシュート',gap:'DFの間を突破してシュート',longshot:'ロングシュート'};addLog(`${labels[shotType]||'シュート'}！ ${shooter?.name||''}`,'attack');}
  if(matchRandom()<chance){
