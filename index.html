@@ -214,11 +214,11 @@ tr.zone-relegate td:first-child{border-left:4px solid var(--red)}
 .countdown-banner.show{animation:cdPop .85s ease forwards}
 @keyframes cdPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.25)}75%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.15)}}
 
-.player-token{position:absolute;z-index:3;transform:translate(-50%,-50%);width:30px;text-align:center;transition:left .30s ease-out,top .30s ease-out,opacity .2s;pointer-events:none}
+.player-token{position:absolute;z-index:3;transform:translate(-50%,-50%);width:25px;text-align:center;transition:left .30s ease-out,top .30s ease-out,opacity .2s;pointer-events:none}
 .player-token.suspended{opacity:.38;filter:grayscale(80%)}
-.jersey{width:15px;height:15px;margin:auto;border:1.7px solid white;border-radius:6px 6px 4px 4px;display:flex;align-items:center;justify-content:center;color:white;font-family:var(--font-num);font-size:10px;font-weight:700;text-shadow:1px 1px 2px #000;box-shadow:0 1px 4px #333;position:relative;font-variant-numeric:tabular-nums;transition:transform .15s,box-shadow .15s}
+.jersey{width:13px;height:13px;margin:auto;border:1.7px solid white;border-radius:6px 6px 4px 4px;display:flex;align-items:center;justify-content:center;color:white;font-family:var(--font-num);font-size:9px;font-weight:700;text-shadow:1px 1px 2px #000;box-shadow:0 1px 4px #333;position:relative;font-variant-numeric:tabular-nums;transition:transform .15s,box-shadow .15s}
 .jersey .cap-badge{position:absolute;top:-6px;right:-6px;background:var(--gold);color:#111;font-size:8px;font-weight:900;width:13px;height:13px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid #111}
-.player-name{font-size:6px;color:white;text-shadow:1px 1px 2px black;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46px;margin:1px auto 0;font-weight:800}
+.player-name{font-size:5.5px;color:white;text-shadow:1px 1px 2px black;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46px;margin:1px auto 0;font-weight:800}
 .ball{position:absolute;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0 9%,#fff8a6 18%,#ffea00 56%,#d97706 100%);border:2px solid #451a03;z-index:6;transition:left .42s cubic-bezier(.18,.72,.25,1),top .42s cubic-bezier(.18,.72,.25,1);transform:translate(-50%,-50%);box-shadow:0 0 10px rgba(255,234,0,.72),0 2px 5px rgba(0,0,0,.42);will-change:left,top}
 .ball:after{content:'';position:absolute;inset:2px 5px;border-left:1px solid rgba(120,65,0,.62);border-right:1px solid rgba(120,65,0,.62);border-radius:50%;transform:rotate(35deg);animation:ballSpin .42s linear infinite;pointer-events:none}
 .ball.shoot{transition:left .24s cubic-bezier(.16,1,.3,1),top .24s cubic-bezier(.16,1,.3,1);box-shadow:0 0 18px rgba(255,120,0,.9),0 0 8px #fff}
@@ -273,8 +273,7 @@ tr.zone-relegate td:first-child{border-left:4px solid var(--red)}
 .sub-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:9px;background:#0b1729;border:1px solid var(--line)}
 
 @media(max-width:600px){
-  .brand{font-size:17px}.court{height:245px}.player-token{width:36px}.jersey{width:19px;height:19px}.player-name{max-width:38px;font-size:7px}
-  .jersey{width:26px;height:26px;font-size:11px}table{font-size:11px}td,th{padding:6px 4px}
+  .brand{font-size:17px}.court{height:245px}.player-token{width:25px}.jersey{width:19px;height:19px;font-size:10px}.player-name{max-width:34px;font-size:5.5px}table{font-size:11px}td,th{padding:6px 4px}
   .goal-banner{font-size:30px}.countdown-banner{font-size:48px}.score{font-size:26px;min-width:98px;padding:5px 10px}.clock{font-size:22px}
   .sb-matchup{gap:6px}
 }
@@ -743,7 +742,7 @@ tr.zone-relegate td:first-child{border-left:4px solid var(--red)}
   <div id="dots"></div>
   <div class="ball" id="ball"></div>
 </div>
-<div class="coin-toss-overlay" id="coinTossOverlay"><div class="coin-toss-card"><div class="coin-toss-title">🪙 コイントス</div><div class="coin-toss-coin" id="coinTossCoin">表</div><div class="coin-toss-result" id="coinTossResult">コインを投げています…</div></div></div>
+<div class="coin-toss-overlay" id="coinTossOverlay" onclick="skipCoinToss()"><div class="coin-toss-card" onclick="event.stopPropagation();skipCoinToss()"><div class="coin-toss-title">🪙 コイントス</div><div style="color:#cbd5e1;font-size:13px;margin-top:6px">タップでスキップ</div><div class="coin-toss-coin" id="coinTossCoin">表</div><div class="coin-toss-result" id="coinTossResult">コインを投げています…</div></div></div>
 <div class="panel" id="liveSubPanel" style="margin-top:10px;background:#0b1729">
   <div class="row between">
     <b>🔄 無制限交代（コート7 / ベンチ最大8）</b>
@@ -1144,7 +1143,7 @@ const sponsors=[
   {name:'日本生命',fee:200,per:155},{name:'ANA 全日本空輸',fee:210,per:160},{name:'ミズノ',fee:110,per:90}
 ];
 const SAVE_KEY='hpl_save_v300';
-let S=null,marketMode='buy',leagueViewDiv=1,prevStandingsDiv=1,live=null,timer=null,htTimer=null,toTimer=null,cdTimer=null,passLineTimer=null,nationalTab='japan',skipping=false,matchSpeed=1;
+let S=null,marketMode='buy',leagueViewDiv=1,prevStandingsDiv=1,live=null,timer=null,htTimer=null,toTimer=null,cdTimer=null,passLineTimer=null,nationalTab='japan',skipping=false,matchSpeed=1,coinTossTimer=null,coinTossCallback=null,coinTossResolved=false;
 const $=id=>document.getElementById(id),rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a,yen=n=>Math.round(n).toLocaleString('ja-JP')+'万円',pick=a=>a&&a.length?a[rnd(0,a.length-1)]:null;
 function matchRandom(){if(!live)return Math.random();let x=(live.rngState=(live.rngState||2463534242)>>>0);x^=x<<13;x^=x>>>17;x^=x<<5;live.rngState=x>>>0;return (live.rngState>>>0)/4294967296;}
 function matchPickWeighted(list){if(!list||!list.length)return null;const weights=list.map(p=>Math.pow(Math.max(1,(p.rating||75)-50),2.6));let r=matchRandom()*weights.reduce((a,b)=>a+b,0);for(let i=0;i<list.length;i++){r-=weights[i];if(r<=0)return list[i];}return list[list.length-1];}
@@ -1526,7 +1525,7 @@ function openImportModal(){$('importArea').value='';$('importModal').classList.r
 function closeModal(id){$(id).classList.add('hidden')}
 function importSave(){try{const parsed=JSON.parse($('importArea').value);S=parsed;if(!ensureSafeState())throw new Error('invalid');save();closeModal('importModal');$('tutorialScreen').classList.add('hidden');$('setup').classList.add('hidden');$('game').classList.remove('hidden');refresh();showPage('home');}catch(e){S=null;alert('JSONが正しくありません');}}
 function showChampionBanner(title,teamName,subText=''){const existing=$('championBanner');if(existing)existing.remove();const banner=document.createElement('div');banner.id='championBanner';banner.className='panel';banner.style.cssText='border:2px solid var(--gold);background:linear-gradient(135deg,#2b220a,#142238);text-align:center;padding:18px;margin:12px 0';banner.innerHTML=`<div style="font-size:13px;color:var(--gold);font-weight:800;letter-spacing:1px">${title}</div><div style="font-size:28px;font-weight:900;margin:6px 0">🥇 ${teamName}！</div><div class="small muted">${subText}</div>`;$('game').prepend(banner);}
-function resetGame(){if(!confirm('セーブデータと進行状況をすべてリセットしますか？'))return;clearMatchTimers();live=null;S=null;skipping=false;localStorage.removeItem(SAVE_KEY);const banner=$('championBanner');if(banner)banner.remove();$('headerEmblem').innerHTML='';$('matchResult').classList.add('hidden');$('game').classList.add('hidden');$('clubName').value='';openTutorial();}
+function resetGame(){cancelCoinToss();if(!confirm('セーブデータと進行状況をすべてリセットしますか？'))return;clearMatchTimers();live=null;S=null;skipping=false;localStorage.removeItem(SAVE_KEY);const banner=$('championBanner');if(banner)banner.remove();$('headerEmblem').innerHTML='';$('matchResult').classList.add('hidden');$('game').classList.add('hidden');$('clubName').value='';openTutorial();}
 function startGame(){ensureAudio();let n=$('clubName').value.trim();if(!n){alert('クラブ名を入力してください');return}const startDiv=Number($('startDivision').value)||1;S=initialState(n,$('clubColor').value||'#2878d0',getSetupEmblemConfig(),startDiv);$('tutorialScreen').classList.add('hidden');$('setup').classList.add('hidden');$('game').classList.remove('hidden');save();refresh();showPage('home');}
 function own(){return S.clubs[0]}
 function playerById(id){return S&&Array.isArray(S.players)?S.players.find(p=>p.id===id):null}
@@ -1909,17 +1908,40 @@ function clockText(elapsedMs,half=1){const ratio=Math.min(1,Math.max(0,elapsedMs
 function htClockText(elapsedMs){const ratio=Math.min(1,Math.max(0,elapsedMs/(HT_REAL_MS/matchSpeed))),remainSec=Math.max(0,Math.ceil((1-ratio)*HT_GAME_SEC));return `${String(Math.floor(remainSec/60)).padStart(2,'0')}:${String(remainSec%60).padStart(2,'0')}`;}
 function otClockText(elapsedMs){const ratio=Math.min(1,Math.max(0,elapsedMs/(OT_REAL_MS/matchSpeed))),gameSec=50*60+Math.floor(ratio*OT_GAME_SEC);return `${String(Math.floor(gameSec/60)).padStart(2,'0')}:${String(gameSec%60).padStart(2,'0')}`;}
 
+function finishCoinToss(){
+ if(coinTossResolved)return;
+ coinTossResolved=true;
+ if(coinTossTimer){clearTimeout(coinTossTimer);coinTossTimer=null;}
+ const overlay=$('coinTossOverlay');if(overlay)overlay.classList.remove('show');
+ const cb=coinTossCallback;coinTossCallback=null;
+ if(live&&live.kickoffSetup){movePlayers();renderBall(50,50,false);}
+ if(cb&&live&&live.phase==='countdown')cb();
+}
+function skipCoinToss(){
+ if(!coinTossCallback||coinTossResolved)return;
+ finishCoinToss();
+}
+function cancelCoinToss(){
+ if(coinTossTimer){clearTimeout(coinTossTimer);coinTossTimer=null;}
+ coinTossResolved=true;coinTossCallback=null;
+ const overlay=$('coinTossOverlay');if(overlay)overlay.classList.remove('show');
+}
 function startCoinToss(onComplete){
  if(!live)return;
+ cancelCoinToss();coinTossResolved=false;coinTossCallback=onComplete||null;
  const winner=Math.random()<.5?0:1,coin=Math.random()<.5?'表':'裏';
  live.possession=winner;live.coinTossDone=true;live.kickoffSetup=true;live.carrierSlot=2;live.carrierId=null;
  const overlay=$('coinTossOverlay'),coinEl=$('coinTossCoin'),result=$('coinTossResult');
  if(overlay&&coinEl&&result){
   coinEl.classList.remove('done');coinEl.textContent='🪙';result.textContent='コインを投げています…';overlay.classList.add('show');
-  setTimeout(()=>{coinEl.classList.add('done');coinEl.textContent=coin;const team=winner===0?live.homeClub:live.awayClub,other=winner===0?live.awayClub:live.homeClub;result.innerHTML=`${coin}！<br><b>${team.name}</b> が先攻！<br>${other.name} は守備からスタート`;
-   setTimeout(()=>{overlay.classList.remove('show');movePlayers();renderBall(50,50,false);if(onComplete)onComplete();},2200);
+  coinTossTimer=setTimeout(()=>{
+   if(coinTossResolved||!live)return;
+   coinEl.classList.add('done');coinEl.textContent=coin;
+   const team=winner===0?live.homeClub:live.awayClub,other=winner===0?live.awayClub:live.homeClub;
+   result.innerHTML=`${coin}！<br><b>${team.name}</b> が先攻！<br>${other.name} は守備からスタート`;
+   coinTossTimer=setTimeout(finishCoinToss,2200);
   },2600);
- }else{if(onComplete)onComplete();}
+ }else finishCoinToss();
 }
 function runStartCountdown(onComplete){
   if(cdTimer){clearInterval(cdTimer);cdTimer=null;}
@@ -2249,6 +2271,7 @@ function skipMatch(){
  }
  if(!live||live.phase==='finished')return;
  skipping=true;$('skipButton').disabled=true;$('playButton').disabled=true;$('timeoutButton').disabled=true;
+ cancelCoinToss();
  try{
   if(cdTimer){clearInterval(cdTimer);cdTimer=null;}
   clearMatchTimers();
