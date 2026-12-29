@@ -2354,13 +2354,30 @@ const nationalTeams=[
 ];
 function getNationalTeam(id){return nationalTeams.find(t=>t.id===id)}
 function buildNationalRoster(teamId,baseRating){
-  const list=[];
-  const gkPool=S.players.filter(p=>p.pos==='GK').sort((a,b)=>(b.rating||0)-(a.rating||0));
-  const fpPool=S.players.filter(p=>p.pos!=='GK').sort((a,b)=>(b.rating||0)-(a.rating||0));
-  const add=(p,idx,pos)=>{list.push({id:teamId+'_'+idx,name:p?p.name:`${teamId} #${idx+1}`,pos,trait:p?.trait||'normal',rating:Math.round((baseRating||85)+rnd(-4,4)),number:idx+1,points:0,goals:0,saves:0});};
-  add(gkPool[rnd(0,Math.min(20,gkPool.length-1))],0,'GK');
-  FIELD_SLOTS.forEach((pos,i)=>add(fpPool[rnd(0,Math.min(60,fpPool.length-1))],i+1,pos));
-  return list;
+  // 世界大会の海外代表は、国内クラブ所属選手プールから選ばず、国別の代表選手を独立生成する。
+  // これにより日本人選手や別国籍の選手が海外代表へ混入する不具合を防ぐ。
+  const team=getNationalTeam(teamId);
+  if(!team)return [];
+  if(teamId==='JPN')return japanSquad().slice(0,7).map((p,i)=>({...p,number:p.matchNumber||i+1}));
+  const countryNames={DEN:'デンマーク',FRA:'フランス',SWE:'スウェーデン',ESP:'スペイン',GER:'ドイツ',NOR:'ノルウェー',ISL:'アイスランド',CRO:'クロアチア',HUN:'ハンガリー',SLO:'スロベニア',POR:'ポルトガル',NED:'オランダ',EGY:'エジプト',KOR:'韓国',BRA:'ブラジル'};
+  const nationalityCodes={DEN:'DK',FRA:'FR',SWE:'SE',ESP:'ES',GER:'DE',NOR:'NO',ISL:'IS',CRO:'HR',HUN:'HU',SLO:'SI',POR:'PT',NED:'NL',EGY:'EG',KOR:'KR',BRA:'BR'};
+  const countryName=countryNames[teamId]||team.name;
+  const nationality=nationalityCodes[teamId]||teamId;
+  const shirtNumbers=[1,4,6,8,10,12,14];
+  const positions=['GK',...FIELD_SLOTS];
+  return positions.map((pos,i)=>({
+    id:`${teamId}_NATIONAL_${shirtNumbers[i]}`,
+    name:`${countryName}${shirtNumbers[i]}`,
+    pos,
+    trait:pos==='GK'?'wall':(pos==='PV'?'wall':(pos==='CB'?'leader':'finisher')),
+    rating:Math.max(65,Math.min(120,Math.round((baseRating||85)+rnd(-4,4)))),
+    number:shirtNumbers[i],
+    nationality,
+    flag:team.flag,
+    age:rnd(22,34),
+    club:null,
+    points:0,goals:0,assists:0,saves:0
+  }));
 }
 function japanSquad(){
   const jp=S.players.filter(p=>{
