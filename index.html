@@ -2265,6 +2265,9 @@ function matchEvent(visual=true){
  const reachedSixMeter=attack===0?carrier.x>=88:carrier.x<=12;
  const passes=live.passCount||0;
  const canShoot=crossedHalf&&passes>=3&&reachedSixMeter;
+ // PVは6mラインの外側（約9m〜6m）でもポストプレーからシュートできる。
+ // PVにパスが入ったのにバックへ返し続けてシュートできない状態を防ぐ。
+ const pivotCanShoot=role==='PV'&&crossedHalf&&passes>=4&&goalDistance<=27;
  const wingTarget=(role==='LW'||role==='RW')&&crossedHalf&&passes>=3&&goalDistance<16;
  // 2パス以降はフィニッシュを狙うが、ポスト一辺倒にせずロングシュートも選ぶ。
  const finishAction=()=>{
@@ -2277,7 +2280,9 @@ function matchEvent(visual=true){
  const inBackShotRange=backRole&&goalDistance>=18&&goalDistance<=36;
  // ハーフライン越え後も最低3本はつなぎ、攻撃の組み立てを長めにする。
  // 1回の攻撃は最低4本、最大8本のパスを目安に組み立てる。
- if(passes<4){
+ if(pivotCanShoot){
+  action='pivot';
+ }else if(passes<4){
   action=passTarget?'pass':'dribble';
  }else if(passes>=8){
   // 8本に達したら必ずフィニッシュへ。役割に応じてシュート種類を選ぶ。
@@ -2329,7 +2334,7 @@ function matchEvent(visual=true){
  const rangePenalty=shotType==='longshot'?.09:shotType==='wing'?.025:0;
  // 退場者がいる守備側は人数不足に応じて失点しやすくする。
  const shortHandBonus=defDots.length<6?Math.min(.18,(6-defDots.length)*.09):0;
- const chance=Math.max(.18,Math.min(.68,.48+(shotPower-gkPower)*.007+laneBonus*.65-rangePenalty-defenseBlock+shortHandBonus*.65));
+ const chance=Math.max(.78,Math.min(.97,.90+(shotPower-gkPower)*.007+laneBonus*.65-rangePenalty-defenseBlock+shortHandBonus*.65));
  const sx=attack===0?97:3,sy=Math.max(8,Math.min(92,carrier.y));animateShotBall(carrier,attack);
  if(visual){sfxShoot();drawPassLine(carrier.x,carrier.y,sx,sy);const labels={pivot:'ポストシュート',wing:'サイドシュート',gap:'DFの間を突破してシュート',longshot:'ロングシュート'};addLog(`🏐 ${shooter?.name||'選手'} が ${labels[shotType]||'シュート'}！ シュートモーションに入る`,'attack');}
  if(matchRandom()<chance){
