@@ -2086,7 +2086,7 @@ function movePlayers(){
  const recovering=tick<(live.defenseRecoveryUntil||0);
  const attackers=live.dots.filter(d=>!d.isGK&&d.side===attack&&!isSuspendedPlayer(d)),defenders=live.dots.filter(d=>!d.isGK&&d.side===defense&&!isSuspendedPlayer(d));
  const carrier=attackers.find(d=>d.slot===live.carrierSlot)||attackers.find(d=>d.p?.id===live.carrierId);
- const mirror=x=>attack===0?x:100-x,ax={LW:97.5,LB:72,CB:68,RB:72,RW:97.5,PV:78},ay={LW:2.5,LB:23,CB:40,RB:60,RW:97.5,PV:50};
+ const mirror=x=>attack===0?x:100-x,ax={LW:97.5,LB:75,CB:68,RB:75,RW:97.5,PV:78},ay={LW:2.5,LB:13,CB:40,RB:87,RW:97.5,PV:50};
  attackers.forEach(d=>{
   const role=d.role||FIELD_SLOTS[d.slot]||'CB';let tx=mirror(ax[role]??68),ty=ay[role]??50;
   if(role==='PV'){const bias=ballY<42?-1:ballY>58?1:0;ty=50+bias*3+Math.sin(tick*.045+d.slot)*1;tx=mirror(78+Math.sin(tick*.035)*.6);if(d===carrier){tx=mirror(78);ty=Math.max(44,Math.min(56,ballY));}}
@@ -2206,19 +2206,24 @@ function matchEvent(visual=true){
  const canShoot=goalDistance<50||((role==='LB'||role==='CB'||role==='RB')&&goalDistance<62);
  const wingTarget=(role==='LW'||role==='RW')&&goalDistance<39;
  const passes=live.passCount||0;
- // 攻撃が停滞しないよう、2パス以降はシュートを積極選択。4パスで必ずフィニッシュする。
+ // 2パス以降はフィニッシュを狙うが、ポスト一辺倒にせずロングシュートも選ぶ。
+ const finishAction=()=>{
+  if(role==='PV')return rand<.30?'pivot':'gap';
+  if(role==='LB'||role==='CB'||role==='RB')return rand<.48?'longshot':'gap';
+  return (role==='LW'||role==='RW')?'wing':(pressure>11?'gap':'longshot');
+ };
  let action='dribble';
  if(canShoot&&passes>=3){
-  action=role==='PV'?'pivot':(role==='LW'||role==='RW')?'wing':pressure>11?'gap':'longshot';
+  action=finishAction();
  }else if(canShoot&&passes>=1&&rand<.78){
-  action=role==='PV'?'pivot':(role==='LW'||role==='RW')?'wing':pressure>11?'gap':'longshot';
+  action=finishAction();
  }else if(wingTarget&&rand<.82)action='wing';
- else if(role==='PV'&&canShoot&&rand<.70)action='pivot';
+ else if(role==='PV'&&canShoot&&rand<.30)action='pivot';
  else if(canShoot&&rand<(goalDistance<30?.58:.42))action=pressure>11?'gap':'longshot';
  else if((pressure<12||!space)&&passTarget&&passes<3&&rand<.48)action='pass';
  else if(space&&rand<.72)action='dribble';
  else if(passTarget&&passes<3)action='pass';
- else if(canShoot)action=role==='PV'?'pivot':(role==='LW'||role==='RW')?'wing':pressure>11?'gap':'longshot';
+ else if(canShoot)action=finishAction();
  else action='dribble';
  const prac=PRACTICE[S.practice||'attack'],boosted=(live.boostTicks||0)>0;if(live.boostTicks>0)live.boostTicks--;
  if(action==='pass'&&passTarget){
@@ -2243,7 +2248,7 @@ function matchEvent(visual=true){
  // Shot selection by role: backs can shoot long, wings finish from the corner, PV finishes close.
  let shooter=carrier.p,shotType=action;
  if(role==='LW'||role==='RW')shotType='wing';
- else if(role==='PV')shotType='pivot';
+ else if(role==='PV')shotType=action==='pivot'?'pivot':'gap';
  else if(action!=='gap'&&goalDistance>35)shotType='longshot';
  live.attackMode='shoot';live.attackAction=shotType;
  const nearestDef=nearby[0]?.d,shotPower=effectiveRating(shooter)+(attackClub.id===0?prac.atk:0)+(boosted?5:0),gkPower=effectiveRating(keeper)+(defenseClub.id===0?prac.gk:0);
