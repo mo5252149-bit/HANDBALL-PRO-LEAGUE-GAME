@@ -214,11 +214,11 @@ tr.zone-relegate td:first-child{border-left:4px solid var(--red)}
 .countdown-banner.show{animation:cdPop .85s ease forwards}
 @keyframes cdPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.25)}75%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.15)}}
 
-.player-token{position:absolute;z-index:3;transform:translate(-50%,-50%);width:36px;text-align:center;transition:left .30s ease-out,top .30s ease-out,opacity .2s;pointer-events:none}
+.player-token{position:absolute;z-index:3;transform:translate(-50%,-50%);width:30px;text-align:center;transition:left .30s ease-out,top .30s ease-out,opacity .2s;pointer-events:none}
 .player-token.suspended{opacity:.38;filter:grayscale(80%)}
-.jersey{width:19px;height:19px;margin:auto;border:1.7px solid white;border-radius:6px 6px 4px 4px;display:flex;align-items:center;justify-content:center;color:white;font-family:var(--font-num);font-size:10px;font-weight:700;text-shadow:1px 1px 2px #000;box-shadow:0 1px 4px #333;position:relative;font-variant-numeric:tabular-nums;transition:transform .15s,box-shadow .15s}
+.jersey{width:15px;height:15px;margin:auto;border:1.7px solid white;border-radius:6px 6px 4px 4px;display:flex;align-items:center;justify-content:center;color:white;font-family:var(--font-num);font-size:10px;font-weight:700;text-shadow:1px 1px 2px #000;box-shadow:0 1px 4px #333;position:relative;font-variant-numeric:tabular-nums;transition:transform .15s,box-shadow .15s}
 .jersey .cap-badge{position:absolute;top:-6px;right:-6px;background:var(--gold);color:#111;font-size:8px;font-weight:900;width:13px;height:13px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid #111}
-.player-name{font-size:7px;color:white;text-shadow:1px 1px 2px black;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46px;margin:1px auto 0;font-weight:800}
+.player-name{font-size:6px;color:white;text-shadow:1px 1px 2px black;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46px;margin:1px auto 0;font-weight:800}
 .ball{position:absolute;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0 9%,#fff8a6 18%,#ffea00 56%,#d97706 100%);border:2px solid #451a03;z-index:6;transition:left .42s cubic-bezier(.18,.72,.25,1),top .42s cubic-bezier(.18,.72,.25,1);transform:translate(-50%,-50%);box-shadow:0 0 10px rgba(255,234,0,.72),0 2px 5px rgba(0,0,0,.42);will-change:left,top}
 .ball:after{content:'';position:absolute;inset:2px 5px;border-left:1px solid rgba(120,65,0,.62);border-right:1px solid rgba(120,65,0,.62);border-radius:50%;transform:rotate(35deg);animation:ballSpin .42s linear infinite;pointer-events:none}
 .ball.shoot{transition:left .24s cubic-bezier(.16,1,.3,1),top .24s cubic-bezier(.16,1,.3,1);box-shadow:0 0 18px rgba(255,120,0,.9),0 0 8px #fff}
@@ -1907,13 +1907,13 @@ function otClockText(elapsedMs){const ratio=Math.min(1,Math.max(0,elapsedMs/(OT_
 
 function runStartCountdown(onComplete){
   if(cdTimer){clearInterval(cdTimer);cdTimer=null;}
-  const el=$('countdownBanner'),clockEl=$('clock'),phaseEl=$('halfLabel');let n=3;
+  const el=$('countdownBanner'),clockEl=$('clock'),phaseEl=$('halfLabel');let n=5;
   const safeTone=(freq,dur)=>{try{playTone(freq,dur,'sine',0.06);}catch(e){}};
   const showStep=(txt,isFinal=false)=>{if(!el)return;el.textContent=txt;el.style.color=isFinal?'#34d399':'#fef08a';el.classList.remove('show');void el.offsetWidth;el.classList.add('show');};
   const setClockSec=(sec)=>{if(clockEl)clockEl.textContent=`00:0${Math.max(0,sec)}`;};
   if(phaseEl){phaseEl.className='phase-badge phase-ht';phaseEl.textContent='スローオフまで...';}
-  setClockSec(3);if($('timeoutButton'))$('timeoutButton').disabled=true;if($('skipButton'))$('skipButton').disabled=true;
-  showStep('3');safeTone(520,0.09);
+  setClockSec(5);if($('timeoutButton'))$('timeoutButton').disabled=true;if($('skipButton'))$('skipButton').disabled=true;
+  showStep('5');safeTone(520,0.09);
   cdTimer=setInterval(()=>{
     if(!live||live.phase!=='countdown'){clearInterval(cdTimer);cdTimer=null;return;}
     n-=1;
@@ -2004,63 +2004,23 @@ function renderMatchTeamsHeader(home,away){
 
 function movePlayers(){
  if(!live||!Array.isArray(live.dots))return;
- const attack=live.possession,defense=1-attack,ballX=Number.isFinite(live.ballX)?live.ballX:(attack===0?68:32),ballY=Number.isFinite(live.ballY)?live.ballY:50;
- const tick=live.engineTick||0,dir=attack===0?1:-1;
+ const attack=live.possession,defense=1-attack;
+ const ballX=Number.isFinite(live.ballX)?live.ballX:(attack===0?68:32),ballY=Number.isFinite(live.ballY)?live.ballY:50,tick=live.engineTick||0;
  const attackers=live.dots.filter(d=>!d.isGK&&d.side===attack),defenders=live.dots.filter(d=>!d.isGK&&d.side===defense);
  const carrier=attackers.find(d=>d.slot===live.carrierSlot)||attackers.find(d=>d.p?.id===live.carrierId);
- const mirrorX=x=>attack===0?x:100-x;
- // Keep the six attackers in six distinct lanes. Only the ball carrier and pivot
- // make small purposeful movements; the other four preserve their width and spacing.
- const attackY={LW:7,LB:25,CB:42,RB:58,RW:93,PV:50};
- const attackX={LW:89,LB:70,CB:67,RB:70,RW:89,PV:83};
- live.dots.forEach(d=>{
-  if(d.isGK){const gx=d.side===0?5:95,gy=Math.max(38,Math.min(62,50+(ballY-50)*.24));d.x+=(gx-d.x)*.30;d.y+=(gy-d.y)*.24;d.el.style.left=d.x+'%';d.el.style.top=d.y+'%';}
- });
+ const mirror=x=>attack===0?x:100-x,ax={LW:97,LB:72,CB:68,RB:72,RW:97,PV:84},ay={LW:4,LB:23,CB:40,RB:60,RW:96,PV:50};
  attackers.forEach(d=>{
-  const role=d.role||FIELD_SLOTS[d.slot]||'CB';
-  let tx=mirrorX(attackX[role]??67),ty=attackY[role]??50;
-  if(role==='PV'){
-   // Pivot works on the goal side of the defensive line, sliding behind defenders
-   // to offer a passing target rather than standing still in the middle.
-   const pivotSide=Math.max(-1,Math.min(1,(ballY-50)/22));
-   ty=50+pivotSide*11+Math.sin(tick*.11+d.slot)*2.2;
-   tx=mirrorX(82+Math.sin(tick*.065)*2.0);
-   if(d===carrier){ty=Math.max(35,Math.min(65,ballY));tx=mirrorX(84);}
-  }else if(d===carrier){
-   const action=live.attackAction||'build';
-   if(action==='gap'||action==='cutin'||action==='dribble'){
-    tx=mirrorX(Math.min(94,(attackX[role]??67)+5));
-    ty+=(50-ty)*.12;
-   }else if(action==='longshot')tx=mirrorX((attackX[role]??67)-2);
-   // Carrier movement is intentionally bounded so the 6-player shape stays readable.
-   const baseY=attackY[role]??50;ty=Math.max(baseY-7,Math.min(baseY+7,ty));
-  }else{
-   // Backcourt players shift only a little toward the ball to create passing lanes.
-   if(role==='LB'||role==='CB'||role==='RB'){
-    const shift=Math.max(-4,Math.min(4,(ballY-ty)*.10));ty+=shift;
-   }
-  }
-  const minX=attack===0?55:5,maxX=attack===0?95:45;
-  tx=Math.max(minX,Math.min(maxX,tx));ty=Math.max(5,Math.min(95,ty));
-  d.x+=(tx-d.x)*.20;d.y+=(ty-d.y)*.20;
+  const role=d.role||FIELD_SLOTS[d.slot]||'CB';let tx=mirror(ax[role]??68),ty=ay[role]??50;
+  if(role==='PV'){const bias=ballY<42?-1:ballY>58?1:0;ty=50+bias*12+Math.sin(tick*.045+d.slot)*2;tx=mirror(82+Math.sin(tick*.035)*1.5);if(d===carrier){tx=mirror(84);ty=Math.max(36,Math.min(64,ballY));}}
+  else if(d===carrier){const act=live.attackAction||'build';if(act==='gap'||act==='dribble'){tx=mirror((ax[role]??68)+3);ty+=Math.max(-4,Math.min(4,(ballY-ty)*.12));}else if(act==='longshot')tx=mirror((ax[role]??68)-1);}
+  else if(['LB','CB','RB'].includes(role))ty+=Math.max(-5,Math.min(5,(ballY-ty)*.08));
+  d.x+=(Math.max(5,Math.min(98,tx))-d.x)*.14;d.y+=(Math.max(3,Math.min(97,ty))-d.y)*.14;
  });
- // Strict 6:0 defense: all six defenders return to one flat, evenly spaced line.
- // No stepping out, no staggered depth, and no forward/three-dimensional pressing.
- const lineX=defense===0?23:77;
- const lineY=[8,25,42,58,75,92];
- defenders.sort((a,b)=>(a.slot??0)-(b.slot??0)).forEach((d,i)=>{
-  const tx=lineX,ty=lineY[i]??(8+i*16.8);
-  d.x+=(tx-d.x)*.30;
-  d.y+=(ty-d.y)*.30;
- });
- // A little separation prevents marker overlap without destroying the formation.
- for(let i=0;i<attackers.length;i++)for(let j=i+1;j<attackers.length;j++){
-  const a=attackers[i],b=attackers[j],dx=b.x-a.x,dy=b.y-a.y,dist=Math.hypot(dx,dy);
-  if(dist<8){const push=(8-dist)*.10,den=Math.max(.1,dist);a.x-=dx/den*push;a.y-=dy/den*push;b.x+=dx/den*push;b.y+=dy/den*push;}
- }
- live.dots.forEach(d=>{if(d.isGK)return;d.x=Math.max(4,Math.min(96,d.x));d.y=Math.max(4,Math.min(96,d.y));d.el.style.left=d.x+'%';d.el.style.top=d.y+'%';});
+ const lineX=defense===0?24:76,lineY=[7,23,40,60,77,93],arc=[2,0,-1,-1,0,2];
+ defenders.sort((a,b)=>(a.slot??0)-(b.slot??0)).forEach((d,i)=>{const tx=lineX+(ballX-(defense===0?30:70))*.025,ty=lineY[i]+arc[i];d.x+=(Math.max(15,Math.min(85,tx))-d.x)*.22;d.y+=(ty-d.y)*.22;});
+ for(let i=0;i<attackers.length;i++)for(let j=i+1;j<attackers.length;j++){const a=attackers[i],b=attackers[j],dx=b.x-a.x,dy=b.y-a.y,dist=Math.hypot(dx,dy);if(dist<7.5&&dist>.01){const push=(7.5-dist)*.08;a.x-=dx/dist*push;a.y-=dy/dist*push;b.x+=dx/dist*push;b.y+=dy/dist*push;}}
+ live.dots.forEach(d=>{if(d.isGK){const gx=d.side===0?5:95,gy=Math.max(40,Math.min(60,50+(ballY-50)*.12));d.x+=(gx-d.x)*.2;d.y+=(gy-d.y)*.2;}else{d.x=Math.max(3,Math.min(97,d.x));d.y=Math.max(3,Math.min(97,d.y));}d.el.style.left=d.x+'%';d.el.style.top=d.y+'%';});
 }
-
 function animatePassBall(from,to){
  const ballEl=$('ball');
  if(!ballEl||!from||!to){renderBall(to?.x??50,to?.y??50,false);return;}
@@ -2075,7 +2035,7 @@ function animatePassBall(from,to){
    {left:sx+'%',top:sy+'%',transform:'translate(-50%,-50%) scale(1)'},
    {left:midX+'%',top:midY+'%',transform:'translate(-50%,-50%) scale(1.12)'},
    {left:ex+'%',top:ey+'%',transform:'translate(-50%,-50%) scale(1)'}
-  ],{duration:440,easing:'cubic-bezier(.18,.72,.25,1)',fill:'forwards'});
+  ],{duration:620,easing:'cubic-bezier(.22,.7,.25,1)',fill:'forwards'});
   live.ballAnimation.onfinish=()=>{ballEl.style.left=ex+'%';ballEl.style.top=ey+'%';ballEl.style.transform='translate(-50%,-50%)';live.ballAnimation=null;};
  }catch(e){renderBall(ex,ey,false);}
 }
@@ -2096,7 +2056,7 @@ function matchEvent(visual=true){
  // Make tactical decisions at a human-like interval instead of forcing a pass/shot every 300 ms.
  live.nextDecisionTick=live.nextDecisionTick??0;
  if((live.engineTick||0)<live.nextDecisionTick)return;
- live.nextDecisionTick=(live.engineTick||0)+1; // 攻撃判断を毎ティック行い、1試合あたりの攻撃回数を増やす
+ live.nextDecisionTick=(live.engineTick||0)+4; // 判断間隔を空けて一斉に走る動きを抑える
  const rand=matchRandom(),role=carrier.role||carrier.p?.pos||'CB',nearby=defDots.map(d=>({d,dist:Math.hypot((d.x-carrier.x)*.8,d.y-carrier.y)})).sort((a,b)=>a.dist-b.dist);
  const pressure=nearby[0]?.dist??30,space=pressure>17,carrierRating=effectiveRating(carrier.p),dribble=(carrier.p?.dribble||carrier.p?.dribbling||carrierRating),pass=(carrier.p?.pass||carrier.p?.passing||carrierRating),shoot=effectiveRating(carrier.p);
  const targetGoalX=attack===0?96:4,goalDistance=Math.abs(targetGoalX-carrier.x),freeWing=role!=='LW'&&role!=='RW'?(byRole('LW')&&byRole('RW')):null;
@@ -2174,7 +2134,7 @@ function matchEvent(visual=true){
 function setMatchTeams(homeId,awayId,type){
   let home=clubById(homeId),away=clubById(awayId);
   const isDerby=type==='league'&&((homeId===0&&awayId===S.rivalClubId)||(awayId===0&&homeId===S.rivalClubId));
-  live={type,homeClub:home,awayClub:away,homeId,awayId,isDerby,homeScore:0,awayScore:0,phase:'countdown',half:1,halfStart:Date.now(),clockText:'00:00',possession:0,carrierSlot:2,carrierId:null,nextDecisionTick:0,passCount:0,attackMode:'pass',attackAction:'build',timeoutUsed:false,boostUntil:0,boostTicks:0,goalPauseUntil:0,isOT:false,suspend:[0,0],suspIds:[{},{}],matchStats:{},highlights:[],engineTick:0,halfTickCount:0,otTickCount:0,rngState:matchSeed(homeId,awayId,type)};
+  live={type,homeClub:home,awayClub:away,homeId,awayId,isDerby,homeScore:0,awayScore:0,phase:'countdown',half:1,halfStart:Date.now(),clockText:'00:00',possession:Math.random()<.5?0:1,coinTossDone:true,carrierSlot:2,carrierId:null,nextDecisionTick:0,passCount:0,attackMode:'pass',attackAction:'build',timeoutUsed:false,boostUntil:0,boostTicks:0,goalPauseUntil:0,isOT:false,suspend:[0,0],suspIds:[{},{}],matchStats:{},highlights:[],engineTick:0,halfTickCount:0,otTickCount:0,rngState:matchSeed(homeId,awayId,type)};
   if(isDerby){$('derbyCutinText').textContent=`${home.name} VS ${away.name}`;$('derbyCutin').classList.remove('hidden');}
 }
 function prepareMatchScreen(home,away){
@@ -2183,7 +2143,7 @@ function prepareMatchScreen(home,away){
  $('matchResult').classList.remove('hidden');$('halfPanel').classList.add('hidden');$('finalPanel').className='notice hidden';$('boxScorePanel').classList.add('hidden');$('log').innerHTML='';$('suspensionStatus').innerHTML='';
  renderMatchTeamsHeader(home,away);$('halfLabel').className='phase-badge phase-ht';$('halfLabel').textContent='スローオフまで...';$('clock').classList.remove('timeout-active');$('clock').textContent='00:03';updateScore();
  $('attackFormation').value=S.tactics.attack;$('defenseFormation').value=S.tactics.defense;$('tempo').value=S.tactics.tempo;$('defenseIntensity').value=S.tactics.intensity;
- $('timeoutButton').disabled=true;setupCourt();renderLiveSubPanel();addLog('試合準備完了！3秒カウントダウン中...','half');
+ $('timeoutButton').disabled=true;setupCourt();renderLiveSubPanel();addLog('試合準備完了！コイントスで先攻・後攻を決定。5秒後にスローオフ！','half');
 }
 function playMatch(){
  if(skipping||(live&&(live.phase==='countdown'||live.phase==='playing'||live.phase==='halftime'||live.phase==='overtime'||live.phase==='timeout')))return;
@@ -2441,7 +2401,7 @@ function playNextNational(){
   if(!a||!b){m.done=true;m.winner=a?m.a:m.b;advanceNationalStage();renderNational();return;}
   a._nationalRoster=(a.id==='JPN'&&S.national.squad&&S.national.squad.length)?S.national.squad:buildNationalRoster(a.id,a.rating);
   b._nationalRoster=(b.id==='JPN'&&S.national.squad&&S.national.squad.length)?S.national.squad:buildNationalRoster(b.id,b.rating);
-  live={type:'national',homeClub:{id:100,name:a.name,flag:a.flag,color:a.color,players:a._nationalRoster},awayClub:{id:101,name:b.name,flag:b.flag,color:b.color,players:b._nationalRoster},homeId:a.id,awayId:b.id,isDerby:false,homeScore:0,awayScore:0,phase:'countdown',half:1,halfStart:Date.now(),clockText:'00:00',possession:0,carrierSlot:2,carrierId:null,nextDecisionTick:0,passCount:0,attackMode:'pass',timeoutUsed:false,boostUntil:0,boostTicks:0,goalPauseUntil:0,isOT:false,suspend:[0,0],suspIds:[{},{}],matchStats:{},highlights:[],nationalMatch:m,attackAction:'build',engineTick:0,halfTickCount:0,otTickCount:0,rngState:matchSeed(m.a,m.b,'national')};
+  live={type:'national',homeClub:{id:100,name:a.name,flag:a.flag,color:a.color,players:a._nationalRoster},awayClub:{id:101,name:b.name,flag:b.flag,color:b.color,players:b._nationalRoster},homeId:a.id,awayId:b.id,isDerby:false,homeScore:0,awayScore:0,phase:'countdown',half:1,halfStart:Date.now(),clockText:'00:00',possession:Math.random()<.5?0:1,coinTossDone:true,carrierSlot:2,carrierId:null,nextDecisionTick:0,passCount:0,attackMode:'pass',timeoutUsed:false,boostUntil:0,boostTicks:0,goalPauseUntil:0,isOT:false,suspend:[0,0],suspIds:[{},{}],matchStats:{},highlights:[],nationalMatch:m,attackAction:'build',engineTick:0,halfTickCount:0,otTickCount:0,rngState:matchSeed(m.a,m.b,'national')};
   prepareMatchScreen(live.homeClub,live.awayClub);$('playButton').disabled=true;showPage('match');runStartCountdown(()=>{timer=setInterval(matchTick,TICK_MS/matchSpeed);});
 }
 function advanceNationalStage(){
