@@ -214,7 +214,7 @@ tr.zone-relegate td:first-child{border-left:4px solid var(--red)}
 .countdown-banner.show{animation:cdPop .85s ease forwards}
 @keyframes cdPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.25)}75%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.15)}}
 
-.player-token{position:absolute;z-index:3;transform:translate(-50%,-50%);width:20px;text-align:center;transition:left .12s linear,top .12s linear,opacity .2s;pointer-events:none}
+.player-token{position:absolute;z-index:3;transform:translate(-50%,-50%);width:20px;text-align:center;transition:left .48s linear,top .48s linear,opacity .2s;will-change:left,top;pointer-events:none}
 .player-token.suspended{opacity:.28;filter:grayscale(100%) brightness(1.55);}
 .player-token.gap-drive{z-index:6;filter:drop-shadow(0 0 7px rgba(255,190,55,.95));}
 .player-token.gap-drive .jersey{animation:gapBurst .34s ease-in-out infinite alternate;}
@@ -1975,7 +1975,7 @@ function runStartCountdown(onComplete){
   const showStep=(txt,isFinal=false)=>{if(!el)return;el.textContent=txt;el.style.color=isFinal?'#34d399':'#fef08a';el.classList.remove('show');void el.offsetWidth;el.classList.add('show');};
   const setClockSec=(sec)=>{if(clockEl)clockEl.textContent=`00:0${Math.max(0,sec)}`;};
   if(phaseEl){phaseEl.className='phase-badge phase-ht';phaseEl.textContent='スローオフまで...';}
-  setClockSec(5);if($('timeoutButton'))$('timeoutButton').disabled=true;if($('skipButton'))$('skipButton').disabled=true;
+  setClockSec(5);if($('timeoutButton'))$('timeoutButton').disabled=true;/* 試合開始カウントダウン中もスキップ可能にする */if($('skipButton'))$('skipButton').disabled=false;
   showStep('5');safeTone(520,0.09);
   cdTimer=setInterval(()=>{
     if(!live||live.phase!=='countdown'){clearInterval(cdTimer);cdTimer=null;return;}
@@ -2090,7 +2090,7 @@ function movePlayers(){
   if(role==='PV'){const bias=ballY<42?-1:ballY>58?1:0;ty=50+bias*3+Math.sin(tick*.045+d.slot)*1;tx=mirror(78+Math.sin(tick*.035)*.6);if(d===carrier){tx=mirror(78);ty=Math.max(44,Math.min(56,ballY));}}
   else if(d===carrier){const act=live.attackAction||'build';if(act==='gap'||act==='dribble'){if(act==='gap'&&live.gapDrive&&live.gapDrive.carrierSlot===d.slot){const gd=live.gapDrive,elapsed=Date.now()-gd.startedAt;tx=mirror(elapsed<260?gd.approachX:gd.breakX);ty=gd.gapY;}else{tx=mirror((ax[role]??68)+(act==='gap'?12:4));ty+=Math.max(-4,Math.min(4,(ballY-ty)*.12));}}else if(act==='longshot')tx=mirror((ax[role]??68)-1);}
   else if(['LB','CB','RB'].includes(role))ty+=Math.max(-5,Math.min(5,(ballY-ty)*.08));
-  const sprintRole=['LW','RW','PV'].includes(role);const inGapRun=!!(d===carrier&&live.gapDrive&&live.gapDrive.carrierSlot===d.slot);const moveRate=inGapRun?(Date.now()-live.gapDrive.startedAt<260?.62:.82):(sprintRole?.38:.13);d.x+=(Math.max(2.5,Math.min(97.5,tx))-d.x)*moveRate;d.y+=(Math.max(2.5,Math.min(97.5,ty))-d.y)*moveRate;
+  const sprintRole=['LW','RW','PV'].includes(role);const inGapRun=!!(d===carrier&&live.gapDrive&&live.gapDrive.carrierSlot===d.slot);const moveRate=inGapRun?(Date.now()-live.gapDrive.startedAt<260?.90:.97):(sprintRole?.68:.48);d.x+=(Math.max(2.5,Math.min(97.5,tx))-d.x)*moveRate;d.y+=(Math.max(2.5,Math.min(97.5,ty))-d.y)*moveRate;
  });
  const lineX=defense===0?24:76,lineY=[4,22,40,60,78,96],depthArc=[-5,-2,3,3,-2,-5];
  // 6:0を一直線ではなく、中央が少し前・両端がゴール側に下がる湾曲ラインにする。
@@ -2365,6 +2365,7 @@ function skipMatch(){
  cancelCoinToss();
  try{
   if(cdTimer){clearInterval(cdTimer);cdTimer=null;}
+  const countdownEl=$('countdownBanner');if(countdownEl){countdownEl.classList.remove('show');countdownEl.textContent='';}
   clearMatchTimers();
   // matchTick checks the clock after each event, so the final interval can cross the limit; ceil matches normal play.
   const ticksPerHalf=Math.ceil(HALF_REAL_MS/TICK_MS),ticksOT=Math.ceil(OT_REAL_MS/TICK_MS);
