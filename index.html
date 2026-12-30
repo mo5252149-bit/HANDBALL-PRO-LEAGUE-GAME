@@ -1284,7 +1284,7 @@ const ULTIMATE_GOLD=[
 ];
 const ULTIMATE_SPECIAL_NAMES=new Set([...ULTIMATE_BLUE,...ULTIMATE_PURPLE,...ULTIMATE_GOLD].map(p=>p.name));
 const JP_NATIONAL_UR=[
-  {name:'部井久 アダム勇樹',pos:'PV',rating:125,age:26,trait:'finisher'},
+  {name:'部井久 アダム勇樹',pos:'LB',rating:125,age:26,trait:'finisher'},
   {name:'石田 知輝',pos:'LW',rating:125,age:24,trait:'speed'},
   {name:'櫻井 睦哉',pos:'RW',rating:125,age:26,trait:'finisher'}
 ];
@@ -1299,7 +1299,7 @@ const JP_NATIONAL_SSR=[
   {name:'坂井 幹',pos:'GK',rating:116,age:30,trait:'wall'},
   {name:'櫻井 睦哉',pos:'RW',rating:115,age:26,trait:'finisher'},
   {name:'中田 航太',pos:'RW',rating:115,age:26,trait:'speed'},
-  {name:'部井久 アダム勇樹',pos:'PV',rating:115,age:26,trait:'finisher'},
+  {name:'部井久 アダム勇樹',pos:'LB',rating:115,age:26,trait:'finisher'},
   {name:'橋本 明雄',pos:'PV',rating:115,age:32,trait:'leader'}
 ];
 const JP_NATIONAL_SR=[
@@ -1947,7 +1947,7 @@ function setPractice(mode){if(!S||!PRACTICE[mode])return;S.practice=mode;renderP
 function renderPractice(){if(!S)return;const mode=S.practice||'attack';['attack','defense','physical'].forEach(k=>{const b=$('prac-'+k);if(b)b.className=k===mode?'good':'';});$('practiceDesc').textContent='現在：'+PRACTICE[mode].label+' — '+PRACTICE[mode].desc;}
 function rotateConditionsAndInjuries(){const phys=S.practice==='physical';S.players.forEach(p=>{if((p.injury||0)>0)p.injury--;const r=Math.random();p.condition=phys?(r<0.28?0:r<0.68?1:r<0.95?2:3):(r<0.15?0:r<0.45?1:r<0.85?2:3);});if(Math.random()<0.18){const healthy=own().players.map(playerById).filter(p=>p&&(p.injury||0)===0);if(healthy.length>8){const p=pick(healthy);p.injury=rnd(1,2);addNews('injury','怪我',`<b>${p.name}</b>（${own().name}）が軽い怪我で <b>${p.injury}節</b> 離脱。`);}}ensureLineup();}
 function runAITransfers(){const aiClubs=S.clubs.filter(c=>c.id!==0),count=Math.random()<0.65?1:2;for(let k=0;k<count;k++){const from=pick(aiClubs),to=pick(aiClubs.filter(c=>c.id!==from.id));if(!from||!to||from.players.length<=13||to.players.length>=28)continue;const p=pick(from.players.map(playerById).filter(Boolean));if(!p)continue;from.players=from.players.filter(id=>id!==p.id);p.club=to.id;p.number=to.players.length+1;to.players.push(p.id);addNews('ai','移籍速報',`<b>${p.name}</b>（${p.pos} / 能力${p.rating}）が <b>${from.name}</b> → <b>${to.name}</b> へ電撃移籍！`);}}
-function buildAutoLineup(rosterIds){const roster=rosterIds.map(playerById).filter(Boolean),used=new Set(),lineup={};LINEUP_SLOTS.forEach(slot=>{const cand=roster.filter(p=>!used.has(p.id)).sort((a,b)=>((a.injury||0)>0?1:0)-((b.injury||0)>0?1:0)||(b.pos===slot?1:0)-(a.pos===slot?1:0)||b.rating-a.rating)[0];if(cand){lineup[slot]=cand.id;used.add(cand.id)}else lineup[slot]=null;});return lineup;}
+function buildAutoLineup(rosterIds){const roster=rosterIds.map(playerById).filter(Boolean),used=new Set(),lineup={};[...LINEUP_SLOTS].sort((a,b)=>(a==='PV')-(b==='PV')).forEach(slot=>{const cand=roster.filter(p=>!used.has(p.id)).sort((a,b)=>((a.injury||0)>0?1:0)-((b.injury||0)>0?1:0)||(fits(b,slot)?1:0)-(fits(a,slot)?1:0)||b.rating-a.rating)[0];if(cand){lineup[slot]=cand.id;used.add(cand.id)}else lineup[slot]=null;});return lineup;}
 function ensureLineup(){if(!ensureSafeState())return;const ownClub=own();if(!S.lineup||typeof S.lineup!=='object')S.lineup=buildAutoLineup(ownClub.players);const rosterSet=new Set(ownClub.players),used=new Set();LINEUP_SLOTS.forEach(slot=>{const id=S.lineup[slot],p=id?playerById(id):null;if(p&&rosterSet.has(id)&&!used.has(id)&&(p.injury||0)===0)used.add(id);else S.lineup[slot]=null;});LINEUP_SLOTS.forEach(slot=>{if(!S.lineup[slot]){const fallback=ownClub.players.map(playerById).filter(p=>p&&!used.has(p.id)).sort((a,b)=>((a.injury||0)>0?1:0)-((b.injury||0)>0?1:0)||b.rating-a.rating)[0];if(fallback){S.lineup[slot]=fallback.id;used.add(fallback.id)}}});ensureMatchSquad();}
 
 function initialState(name,color,emblem,startDiv=1){
@@ -2141,7 +2141,7 @@ function ensureNationalLineup(){
     let cur=squad.find(p=>p&&(p.id===curId||String(p.id)===String(curId)));
     if(cur)return;
     // スロットに合う選手を優先して割当
-    let pick=squad.find(p=>p&&p.pos===slot&&!used.has(p.id));
+    let pick=squad.filter(p=>p&&fits(p,slot)&&!used.has(p.id)).sort((a,b)=>b.rating-a.rating)[0];
     if(!pick)pick=squad.find(p=>p&&!used.has(p.id)&&(slot==='GK'?p.pos==='GK':p.pos!=='GK'));
     if(pick){live.nationalLineup[slot]=pick.id;used.add(pick.id);}
   });
@@ -2755,22 +2755,25 @@ function animateShotBall(from,attack,shotType='normal'){
   };
   requestAnimationFrame(driveAnim);
  }
- const ex=attack===0?97:3;
  ballEl.classList.add('shoot');
  setTimeout(()=>{
   if(live!==matchRef||!ballEl.isConnected)return;
   const realX=from.x, realY=from.y;
-  const ey=Math.max(30,Math.min(70,realY+(realY<50?-3:3)));
+  const res=from.shot||'goal',side=realY<50?-1:1;
+  const ex=res==='goal'?(attack===0?98:2):res==='wide'?(attack===0?99.5:.5):(attack===0?94:6);
+  const ey=res==='wide'?50+side*(24+Math.random()*10):50+(Math.random()-.5)*20;
+  const endX=res==='save'?(attack===0?83:17):ex,endY=res==='save'?ey+side*14:ey;
   const mx=(realX+ex)/2, my=realY+(ey-realY)*.5;
-  live.ballX=ex;live.ballY=ey;
+  live.ballX=endX;live.ballY=endY;
   ballEl.style.left=realX+'%';ballEl.style.top=realY+'%';ballEl.style.transform='translate(-50%,-50%)';
   try{live.ballAnimation=ballEl.animate([
    {left:realX+'%',top:realY+'%',transform:'translate(-50%,-50%) scale(1)'},
    {left:mx+'%',top:my+'%',transform:'translate(-50%,-50%) scale(1.3)'},
-   {left:ex+'%',top:ey+'%',transform:'translate(-50%,-50%) scale(.8)'}
+   {left:ex+'%',top:ey+'%',transform:'translate(-50%,-50%) scale(.9)'},
+   {left:endX+'%',top:endY+'%',transform:'translate(-50%,-50%) scale(.85)'}
   ],{duration:flightMs,easing:'cubic-bezier(.15,.8,.25,1)',fill:'forwards'});
-  live.ballAnimation.onfinish=()=>{ballEl.style.left=ex+'%';ballEl.style.top=ey+'%';ballEl.style.transform='translate(-50%,-50%)';const finished=live.ballAnimation;live.ballAnimation=null;live.ballFlightUntil=0;try{finished?.cancel();}catch(e){}};
-  }catch(e){renderBall(ex,ey,true);}
+  live.ballAnimation.onfinish=()=>{ballEl.style.left=endX+'%';ballEl.style.top=endY+'%';ballEl.style.transform='translate(-50%,-50%)';const finished=live.ballAnimation;live.ballAnimation=null;live.ballFlightUntil=0;try{finished?.cancel();}catch(e){}};
+  }catch(e){renderBall(endX,endY,true);}
  },windupMs);
 }
 
@@ -2859,7 +2862,7 @@ function matchEvent(visual=true){
    const penaltyPower=effectiveRating(penaltyShooter),penaltyKeeper=effectiveRating(keeper);
    const penaltyChance=Math.max(.48,Math.min(.88,.72+(penaltyPower-penaltyKeeper)*.008));
    if(visual)addLog(`🎯 7mスロー！ ${penaltyShooter?.name||'攻撃側'} が投げる！`,'pen');
-   const pkOk=matchRandom()<penaltyChance;tsAdd(attack,'shot',pkOk);tsAdd(attack,'pk',pkOk);
+   const pkOk=matchRandom()<penaltyChance;tsAdd(attack,'shot',pkOk);tsAdd(attack,'pk',pkOk);if(penaltyDot)penaltyDot.shot=pkOk?'goal':'save';
    if(pkOk){
      if(attack===0)live.homeScore++;else live.awayScore++;
      if(penaltyShooter){penaltyShooter.goals=(penaltyShooter.goals||0)+1;penaltyShooter.penGoals=(penaltyShooter.penGoals||0)+1;penaltyShooter.points=(penaltyShooter.points||0)+3;recordMatchStat(penaltyShooter,attack,'goals');recordMatchStat(penaltyShooter,attack,'penGoals');}
@@ -2972,12 +2975,15 @@ function matchEvent(visual=true){
  const chance=Math.max(.78,Math.min(.97,.90+(shotPower-gkPower)*.007+laneBonus*.65-rangePenalty-defenseBlock+shortHandBonus*.65));
  const sx=attack===0?97:3,sy=Math.max(8,Math.min(92,carrier.y));animateShotBall(carrier,attack,shotType);
  if(visual){sfxShoot();drawPassLine(carrier.x,carrier.y,sx,sy);const labels={pivot:'ポストシュート',wing:'サイドシュート',gap:'🔥 DFの間を切り裂いてシュート',longshot:'ロングシュート'};addLog(`🏐 ${shooter?.name||'選手'} が ${labels[shotType]||'シュート'}！ シュートモーションに入る`,'attack');}
- const goalOk=matchRandom()<chance;tsAdd(attack,'shot',goalOk);
+ const goalOk=matchRandom()<chance+styleBonus(shooter,shotType,keeper);
+ const wide=!goalOk&&matchRandom()<.35;carrier.shot=goalOk?'goal':wide?'wide':'save';tsAdd(attack,'shot',goalOk);
  if(goalOk){
   if(attack===0)live.homeScore++;else live.awayScore++;
   if(shooter){shooter.goals=(shooter.goals||0)+1;shooter.points=(shooter.points||0)+3;recordMatchStat(shooter,attack,'goals');}
   live.highlights.push(`${live.clockText} ⚽ ${shooter?.name||''}（${attackClub.name}）`);updateScore(attack);
   if(visual){triggerGoalFlash(attack,'GOAL!!');sfxGoal();addLog(`ゴール！！ ${shooter?.name||''}（${attackClub.name}）`,'goal');}
+ }else if(wide){
+  if(visual)addLog(`${shooter?.name||''} のシュートは枠外！`,'attack');
  }else{
   if(keeper){keeper.saves=(keeper.saves||0)+1;keeper.points=(keeper.points||0)+4;recordMatchStat(keeper,defender,'saves');}
   if(visual){sfxSave();addLog(`GK ${keeper?.name||''} がセーブ！`,'save');}
@@ -3537,6 +3543,77 @@ function playPull(rank,card){
     for(const r of PULL_RANKS){const card=box.querySelector(r.sel.split(',').map(x=>'.gacha-card'+x).join(','));if(card){playPull(r,card);return;}}
   }).observe(box,{childList:true});
 });
+
+
+// ===== 選手の個性 =====
+// 実在選手の情報 [身長cm, 左利きか, 得意]
+const REAL_STYLE={
+ '部井久 アダム勇樹':[196,false,'longshot'],'北詰 明未':[185,false,null],
+ 'ドマゴイ・ドゥヴニャク':[197,false,'gap'],'ディカ・メム':[194,true,'longshot'],'サンダー・サゴセン':[195,false,'longshot'],
+ 'ニクラス・ランディン':[201,false,null],'ベンス・バンヒディ':[207,false,'pivot'],'ハンス・リンドベリ':[188,true,'wing'],
+ 'ネディム・レミリ':[195,true,null]
+};
+function playerStyle(p){
+  const n=Number(p.id)||1,pos=p.pos;
+  // 右サイド・右バックは左利き、それ以外は右利きが基本
+  const left=pos==='RW'||pos==='RB';
+  const base={GK:192,LB:193,CB:188,RB:191,LW:184,RW:183,PV:194}[pos]||188;
+  const fav={LW:'wing',RW:'wing',PV:'pivot',CB:'gap',LB:'longshot',RB:'longshot'}[pos]||null;
+  const st={left,height:base-(p.nationality==='JP'?5:0)+(n*13)%7-3,fav};
+  const r=REAL_STYLE[p.name];
+  if(r){st.height=r[0];st.left=r[1];if(r[2])st.fav=r[2];}
+  return st;
+}
+function styleBonus(p,type,gk){
+  if(!p)return 0;const s=playerStyle(p);let b=0;
+  if(s.fav===type)b+=.04;
+  if(type==='longshot'&&s.height>=192)b+=.03;
+  if(s.left&&p.pos==='RW'&&type==='wing')b+=.04;
+  if(gk&&playerStyle(gk).height>=195)b-=.03;
+  return b;
+}
+const _modal=openPlayerModal;
+openPlayerModal=function(id){
+  _modal(id);const p=playerById(id);if(!p)return;const s=playerStyle(p);
+  const fav={wing:'サイドシュート',pivot:'ポストシュート',gap:'カットイン',longshot:'ロングシュート'}[s.fav];
+  $('playerModalBody').querySelector('p').insertAdjacentHTML('afterend','<p class="small">利き腕：<b>'+(s.left?'左':'右')+'</b> / 身長：<b>'+s.height+'cm</b>'+(fav?' / 得意：<b>'+fav+'</b>':'')+'</p>');
+};
+// ===== クラブ経営 =====
+function capacity(){return 1500+((S.facilities?.stadium||1)-1)*1500;}
+function renderClubBiz(){
+  if(!S)return;let box=$('clubBiz');
+  if(!box){box=document.createElement('div');box.id='clubBiz';box.className='notice';$('homeCards').insertAdjacentElement('afterend',box);}
+  S.fans=S.fans||800;S.ticket=S.ticket||2000;
+  const g=S.lastGate;
+  box.innerHTML='<b>クラブ経営</b><br>ファン：<b>'+S.fans.toLocaleString()+'人</b> / 収容人数：<b>'+capacity().toLocaleString()+'人</b><br>'+(g?'前回のホーム戦：観客 <b>'+g.n.toLocaleString()+'人</b> / チケット収入 <b>'+yen(g.income)+'</b><br>':'')+'チケット料金 <select onchange="S.ticket=Number(this.value);save()">'+[1000,2000,3000,5000].map(v=>'<option value="'+v+'"'+(v===S.ticket?' selected':'')+'>'+v+'円</option>').join('')+'</select><div class="small muted">安いほど客が増えます。勝つとファンが増え、負けると減ります。収容人数はスタジアム強化で増えます。</div>';
+}
+const _refresh=refresh;
+refresh=function(){_refresh();renderClubBiz();};
+const _finishBiz=finishLiveMatch;
+finishLiveMatch=function(){
+  _finishBiz();
+  if(!live||live.gateDone)return;
+  const home=live.homeClub.id===0,away=live.awayClub.id===0;if(!home&&!away)return;
+  live.gateDone=true;S.fans=S.fans||800;S.ticket=S.ticket||2000;
+  if(home){
+    const demand={1000:1.3,2000:1,3000:.75,5000:.45}[S.ticket]||1;
+    const n=Math.min(capacity(),Math.round(S.fans*demand*(.85+Math.random()*.3)*(live.isDerby?1.3:1)));
+    const income=Math.round(n*S.ticket/10000);S.money+=income;S.lastGate={n,income};
+    addLog('観客 '+n.toLocaleString()+'人 / チケット収入 '+yen(income),'half');
+  }
+  const diff=(live.homeScore-live.awayScore)*(home?1:-1);
+  S.fans=Math.max(300,Math.round(S.fans*(diff>0?1.06:diff<0?.97:1.01)));
+  refresh();save();
+};
+
+
+// ===== 部井久選手：左バック（ピヴォットも適性） =====
+const DUAL_POS={'部井久 アダム勇樹':['LB','PV']};
+function fits(p,slot){return p.pos===slot||Boolean(DUAL_POS[p.name]?.includes(slot));}
+const _safe=ensureSafeState;
+ensureSafeState=function(){const ok=_safe();if(ok)S.players.forEach(p=>{if(DUAL_POS[p.name])p.pos='LB';});return ok;};
+const _posModal=openPlayerModal;
+openPlayerModal=function(id){_posModal(id);const p=playerById(id);if(p&&DUAL_POS[p.name])$('playerModalBody').querySelector('p').insertAdjacentHTML('afterend','<p class="small">適性：<b>左バック / ピヴォット</b></p>');};
 
 (async()=>{const saved=await readSave();if(saved){S=saved;if(ensureSafeState()){$('tutorialScreen').classList.add('hidden');$('setup').classList.add('hidden');$('game').classList.remove('hidden');refresh();showPage('home');}else{S=null;clearSave();renderTutorial();}}else{renderTutorial();}})();
 </script>
