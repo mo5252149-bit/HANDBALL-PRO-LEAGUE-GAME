@@ -296,6 +296,83 @@ tr.zone-relegate td:first-child{border-left:4px solid var(--red)}
 
 .coin-toss-overlay{position:fixed;inset:0;z-index:2147483000;background:rgba(2,8,20,.88);display:none;align-items:center;justify-content:center;padding:20px}.coin-toss-overlay.show{display:flex}.coin-toss-card{width:min(420px,94vw);background:#10213a;border:1px solid #52749c;border-radius:20px;padding:26px 20px;text-align:center;box-shadow:0 20px 70px #0009}.coin-toss-title{font-size:clamp(20px,5vw,28px);font-weight:900;color:#fff}.coin-toss-coin{width:104px;height:104px;margin:22px auto;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff2a8,#d99a25 58%,#8b5710);border:5px solid #ffe08a;color:#543400;font-size:30px;font-weight:1000;box-shadow:0 8px 24px #0008;animation:coinFlip .28s linear infinite}.coin-toss-coin.done{animation:none;transform:rotateY(0)}.coin-toss-result{font-size:18px;font-weight:900;color:#fef08a;min-height:48px;line-height:1.5}@keyframes coinFlip{0%{transform:rotateY(0) rotateZ(0)}50%{transform:rotateY(900deg) rotateZ(8deg)}100%{transform:rotateY(1800deg) rotateZ(0)}}
 
+
+/* === VISUAL REDESIGN: ELITE ARENA / CSS ONLY === */
+:root{
+  --bg:#07090d;--panel:#11161d;--panel2:#1a222c;--line:#303b48;
+  --txt:#f4f7fb;--muted:#9aa8b7;
+  --blue:#8bdc3f;--cyan:#36d6c4;--green:#8bdc3f;--purple:#a78bfa;
+  --orange:#ffad42;--red:#ff526b;--gold:#f4d35e;--pink:#f472b6;
+  --font-ui:'Zen Kaku Gothic New',system-ui,-apple-system,sans-serif;
+  --font-num:'Chakra Petch','Zen Kaku Gothic New',monospace;
+}
+html{background:#07090d}
+body{
+  background:radial-gradient(ellipse at 50% -18%,rgba(139,220,63,.16),transparent 42%),
+    radial-gradient(ellipse at 100% 45%,rgba(54,214,196,.07),transparent 32%),
+    linear-gradient(145deg,#090c11 0%,#07090d 58%,#0d1319 100%);
+  background-attachment:fixed;letter-spacing:.025em
+}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.16;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:36px 36px}
+header{
+  background:linear-gradient(100deg,rgba(8,12,17,.98),rgba(20,29,37,.96) 58%,rgba(11,18,23,.98));
+  border-bottom:1px solid rgba(139,220,63,.7);box-shadow:0 10px 34px #0009,0 1px 0 rgba(255,255,255,.05) inset;
+  backdrop-filter:blur(16px)
+}
+.brand{background:linear-gradient(100deg,#fff 8%,#c9f59a 48%,#8bdc3f 100%);-webkit-background-clip:text;text-shadow:0 0 26px rgba(139,220,63,.12)}
+.sub{color:#a5bd91}
+.wrap{max-width:1360px;padding:16px}
+.panel{
+  background:linear-gradient(145deg,rgba(23,30,39,.97),rgba(13,18,25,.98));
+  border:1px solid #34404c;border-radius:16px;padding:19px;margin:12px 0;
+  box-shadow:0 14px 34px rgba(0,0,0,.28),0 1px 0 rgba(255,255,255,.045) inset;
+  position:relative;overflow:hidden
+}
+.panel:before{content:"";position:absolute;left:0;top:0;width:3px;height:42px;background:linear-gradient(#a5ed5b,transparent);opacity:.85;pointer-events:none}
+h2{border-left:3px solid #9be34e;color:#f5f8f2;text-shadow:0 2px 14px #0008;letter-spacing:.055em}
+h3{color:#d9e9cf}
+button{
+  background:linear-gradient(180deg,#26313b,#19222b);border:1px solid #465361;color:#f4f7fb;
+  border-radius:8px;padding:10px 15px;box-shadow:0 3px 8px #0004,0 1px 0 #ffffff0b inset;
+  transition:transform .16s ease,border-color .16s ease,filter .16s ease,box-shadow .16s ease
+}
+button:hover:not(:disabled){transform:translateY(-2px);border-color:#a4e65b;box-shadow:0 7px 18px #0006,0 0 0 1px #9be34e22;filter:brightness(1.12)}
+button:active:not(:disabled){transform:translateY(0)}
+.primary{background:linear-gradient(135deg,#a2e957,#5b9f26);border-color:#c4f58a;color:#10170b;text-shadow:0 1px #ffffff55}
+.good{background:linear-gradient(135deg,#159b77,#08765f);border-color:#3bd5aa}
+.danger{background:linear-gradient(135deg,#d83d58,#85263b);border-color:#ff7186}
+.gold{background:linear-gradient(135deg,#c18a24,#775116);border-color:#f4d35e}
+.cyan{background:linear-gradient(135deg,#138f91,#11616b);border-color:#48e3d4}
+.purple{background:linear-gradient(135deg,#7653bd,#443078);border-color:#b8a0ff}
+.gacha-btn{background:linear-gradient(135deg,#bd4b8c,#6538a2);border-color:#ef9bda;box-shadow:0 0 18px rgba(190,75,140,.22)}
+input,select,textarea{background:#0a1016;border:1px solid #3a4652;border-radius:8px;color:#f4f7fb}
+input:focus,select:focus,textarea:focus{border-color:#9be34e;box-shadow:0 0 0 3px rgba(139,220,63,.12)}
+nav{gap:7px;padding:8px 0 14px;scrollbar-width:thin;scrollbar-color:#52614a transparent}
+nav button{background:linear-gradient(180deg,#202a33,#131a21);border:1px solid #3b4854;border-radius:8px;color:#cbd5df}
+.nav-home,.nav-players,.nav-team,.nav-facility,.nav-league,.nav-cup,.nav-gacha,.nav-market,.nav-sponsor,.nav-history,.nav-match,.nav-national{background:linear-gradient(180deg,#202a33,#131a21);border-color:#3b4854}
+nav button.active-tab{background:linear-gradient(135deg,#a2e957,#5b9f26);border-color:#d1ffa0;color:#10170b;box-shadow:0 5px 18px rgba(139,220,63,.2);transform:translateY(-2px)}
+.topline{gap:10px}
+.stat{background:linear-gradient(145deg,#1b2630,#10171e);border:1px solid #34414c;border-top:2px solid #9be34e;border-radius:12px;box-shadow:0 8px 20px #0003}
+.stat.money{border-top-color:#52d6a5}.stat.season{border-top-color:#a78bfa}.stat.progress{border-top-color:#ffad42}.stat.next{border-top-color:#36d6c4}
+.stat small{color:#a9b6c2}.stat b{color:#f6f8f2}
+.notice{background:linear-gradient(110deg,rgba(30,57,57,.72),rgba(15,25,31,.94));border-color:#3d6e69;border-left-color:#36d6c4;border-radius:10px}
+.notice.win{background:linear-gradient(100deg,rgba(34,112,76,.28),rgba(15,25,31,.94));border-color:#36b88a}
+.notice.lose{background:linear-gradient(100deg,rgba(125,37,56,.3),rgba(15,25,31,.94));border-color:#e75b72}
+.notice.close-game{background:linear-gradient(100deg,rgba(125,94,31,.28),rgba(15,25,31,.94));border-color:#d7b74b}
+table{border-collapse:separate;border-spacing:0;background:rgba(7,11,15,.28);border-radius:9px;overflow:hidden}
+th{background:linear-gradient(180deg,#202a34,#151d25);color:#c5d4c1;border-bottom:1px solid #53614f}
+td,th{border-bottom:1px solid #29343e}
+tbody tr:hover{background:rgba(139,220,63,.075)}
+.cardgrid,.twocol{gap:12px}
+.clubcard{background:linear-gradient(145deg,#1b2630,#0d141b);border:1px solid #3a4854;border-radius:13px;box-shadow:0 8px 20px #0003}
+.preview-box,.tut-card{background:radial-gradient(ellipse at top,rgba(139,220,63,.1),transparent 58%),linear-gradient(145deg,#1b2630,#0b1117);border-color:#53634a;box-shadow:0 16px 36px #0005}
+.tut-dot.active{background:#9be34e;box-shadow:0 0 12px rgba(155,227,78,.65)}
+.sub-item{background:#111a22;border-color:#34414c}
+.coin-toss-card{background:linear-gradient(145deg,#1c2831,#0d141b);border-color:#70815c;box-shadow:0 22px 80px #000b}
+/* Existing match, court and player elements retain their original layout and game visuals. */
+@media(max-width:600px){.wrap{padding:10px}.panel{padding:14px;border-radius:13px}nav button{padding:9px 11px}}
+/* === END VISUAL REDESIGN === */
+
 </style>
 </head>
 <body>
