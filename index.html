@@ -382,6 +382,32 @@ tbody tr:hover{background:rgba(139,220,63,.075)}
 .ts-row span{color:var(--muted);text-align:center}.ts-row b:last-child{text-align:right}.ts-row small{color:var(--muted);font-weight:500}
 .ts-bars{display:grid;grid-template-columns:1fr 1fr;gap:4px;height:5px}
 .ts-bars div{display:flex;background:#091525;border-radius:3px;overflow:hidden}.ts-bars .ts-l{justify-content:flex-end}
+
+/* ===== アリーナ中継デザイン ===== */
+body{background:radial-gradient(ellipse 90% 45% at 50% 0,#1d4a8f 0,transparent 70%),#06112a;background-attachment:fixed}
+header{background:#040b1c;border-bottom:3px solid #ffd21f;box-shadow:0 8px 24px #0008}
+.brand{font-style:italic;font-size:23px;background:none;-webkit-text-fill-color:#fff;color:#fff}
+.panel{background:linear-gradient(180deg,#102552,#0a1838);border:0;border-top:2px solid #3f7de0;border-radius:6px;box-shadow:0 10px 28px #0006}
+h2{border:0;padding:0 0 8px;font-style:italic;font-size:21px;border-bottom:3px solid;border-image:linear-gradient(90deg,#ffd21f 56px,#27467f 56px) 1}
+button{border-radius:5px;box-shadow:inset 0 -3px 0 #0005}
+button:active:not(:disabled){transform:translateY(2px);box-shadow:none}
+button:focus-visible{outline:3px solid #ffd21f;outline-offset:2px}
+nav button{font-style:italic;background:#0d1f45;border-color:#27467f}
+nav button.active-tab{background:#ffd21f;color:#07122b;border-color:#ffd21f;box-shadow:0 0 18px #ffd21f88}
+.stat{border:0;border-left:4px solid #3f7de0;border-radius:4px;background:#0c1d44}
+.stat.money{border-left-color:#2fe09a}.stat.season{border-left-color:#a78bfa}.stat.progress{border-left-color:#ff8a2a}.stat.next{border-left-color:#22d3ee}
+.stat b{font-size:22px}
+.clubcard{background:linear-gradient(160deg,#173167,#0a1836 70%);border-color:#2d4f8e;border-radius:6px}
+th{background:#07132f;color:#ffd21f}
+.scoreboard-bar{border-radius:6px;border-bottom:4px solid #ffd21f;background:linear-gradient(90deg,#14336e,#050d22 45% 55%,#14336e)}
+.score{font-size:42px;font-style:italic;background:#000;border-color:#3a4f7a;border-radius:4px}
+.clock{background:#000;color:#ffd21f;padding:0 14px;border-radius:4px;text-shadow:0 0 10px #ffd21f88}
+.court{background:repeating-linear-gradient(90deg,#1765b8 0 10%,#1a6ec5 10% 20%);border:6px solid #0b2a55;outline:2px solid #fff;outline-offset:-10px;border-radius:4px;box-shadow:0 18px 36px #0009,inset 0 0 60px #0006}
+.arc{background:#e8772e;border-style:solid}
+#teamStats h3{font-style:italic;color:#ffd21f}
+.ts-row b{font-family:var(--font-num);font-size:17px}
+.ts-bars{height:8px}
+@media(max-width:640px){.score{font-size:30px}}
 </style>
 </head>
 <body>
@@ -1856,13 +1882,14 @@ function maybeTriggerYouth(){if(S.youthCandidate||Math.random()>0.22)return;cons
 
 function renderOfferBanner(){
  const box=$('offerBanner');if(!S.pendingOffer){box.classList.add('hidden');return;}
- const o=S.pendingOffer,p=playerById(o.playerId),toClub=clubById(o.toClubId);if(!p||!toClub){S.pendingOffer=null;box.classList.add('hidden');return;}
+ const o=S.pendingOffer,p=playerById(o.playerId),toClub=clubById(o.toClubId);if(!isOwnPlayer(p)||!toClub){S.pendingOffer=null;box.classList.add('hidden');return;}
  box.classList.remove('hidden');
  box.innerHTML=`<div class="row between"><div><span class="pill gold">💼 移籍オファー</span> <b>${toClub.name}</b> から <b>${p.name}</b>（${p.pos} / 能力${p.rating}）に <b>${yen(o.fee)}</b> のオファー！</div><div class="row"><button class="good" onclick="keepOfferPlayer()">残留（契約延長 ${yen(o.keepFee)}）</button><button class="danger" onclick="acceptOffer()">放出（${yen(o.fee)}獲得）</button></div></div>`;
 }
-function keepOfferPlayer(){const o=S.pendingOffer;if(!o)return;const p=playerById(o.playerId);if(!debitMoney(o.keepFee)){alert('資金が足りません');return;}if(p)p.contract=(p.contract||1)+2;addNews('buy','残留',`<b>${p?.name||''}</b> がオファーを断り残留！`);S.pendingOffer=null;refresh();}
-function acceptOffer(){const o=S.pendingOffer;if(!o)return;const p=playerById(o.playerId),toClub=clubById(o.toClubId);if(p){own().players=own().players.filter(id=>id!==p.id);S.matchSquad=(S.matchSquad||[]).filter(id=>id!==p.id);if(S.captainId===p.id)S.captainId=own().players[0]||null;p.club=toClub?toClub.id:null;if(toClub)toClub.players.push(p.id);S.money+=o.fee;ensureLineup();addNews('sell','移籍成立',`<b>${p.name}</b> が <b>${toClub?.name||'他クラブ'}</b> へ移籍（${yen(o.fee)}）。`);}S.pendingOffer=null;refresh();}
-function maybeTriggerOffer(){if(S.pendingOffer||own().players.length<=10||Math.random()>0.55)return;const cand=own().players.map(playerById).filter(p=>p&&p.id!==S.captainId&&p.rating>=80).sort((a,b)=>b.rating-a.rating)[0];if(!cand)return;const toClub=pick(S.clubs.filter(c=>c.id!==0));const fee=Math.round(transferPrice(cand)*0.85),keepFee=Math.round((cand.salary||200)*0.6);S.pendingOffer={playerId:cand.id,toClubId:toClub.id,fee,keepFee};}
+function keepOfferPlayer(){const o=S.pendingOffer;if(!o)return;const p=playerById(o.playerId);if(!isOwnPlayer(p)){S.pendingOffer=null;refresh();return;}if(!debitMoney(o.keepFee)){alert('資金が足りません');return;}if(p)p.contract=(p.contract||1)+2;addNews('buy','残留',`<b>${p?.name||''}</b> がオファーを断り残留！`);S.pendingOffer=null;refresh();}
+function acceptOffer(){const o=S.pendingOffer;if(!o)return;const p=playerById(o.playerId),toClub=clubById(o.toClubId);if(isOwnPlayer(p)){own().players=own().players.filter(id=>id!==p.id);S.matchSquad=(S.matchSquad||[]).filter(id=>id!==p.id);if(S.captainId===p.id)S.captainId=own().players[0]||null;p.club=toClub?toClub.id:null;if(toClub)toClub.players.push(p.id);S.money+=o.fee;ensureLineup();addNews('sell','移籍成立',`<b>${p.name}</b> が <b>${toClub?.name||'他クラブ'}</b> へ移籍（${yen(o.fee)}）。`);}S.pendingOffer=null;refresh();}
+function isOwnPlayer(p){return Boolean(p&&p.club===0&&own().players.includes(p.id));}
+function maybeTriggerOffer(){if(S.pendingOffer&&!isOwnPlayer(playerById(S.pendingOffer.playerId)))S.pendingOffer=null;if(S.pendingOffer||own().players.length<=10||Math.random()>0.55)return;const cand=own().players.map(playerById).filter(p=>isOwnPlayer(p)&&p.id!==S.captainId&&p.rating>=80).sort((a,b)=>b.rating-a.rating)[0];if(!cand)return;const toClub=pick(S.clubs.filter(c=>c.id!==0));const fee=Math.round(transferPrice(cand)*0.85),keepFee=Math.round((cand.salary||200)*0.6);S.pendingOffer={playerId:cand.id,toClubId:toClub.id,fee,keepFee};}
 
 function setRivalClub(id){S.rivalClubId=Number(id)||1;save();}
 function setPractice(mode){if(!S||!PRACTICE[mode])return;S.practice=mode;renderPractice();save();}
@@ -2154,7 +2181,7 @@ function liveSubIn(slot,inId){
   if(live&&live.phase!=='finished'){setupCourt();addLog(`🔄 交代：${slot} に ${playerById(id)?.name||''} を投入！`,'steal');}
 }
 
-function transferPrice(p){if(p.rating>=105)return 80000;if(p.rating>=100)return 50000;if(p.rating>=95)return 30000;if(p.rating>=90)return 15000;if(p.rating>=85)return 7500;if(p.rating>=80)return 3500;if(p.rating>=75)return 1500;return 750;}
+function transferPrice(p){if(p.gachaTier==='UR')return 250000;if(p.rating>=105)return 80000;if(p.rating>=100)return 50000;if(p.rating>=95)return 30000;if(p.rating>=90)return 15000;if(p.rating>=85)return 7500;if(p.rating>=80)return 3500;if(p.rating>=75)return 1500;return 750;}
 function renderMarket(){$('buyTab').className=marketMode==='buy'?'primary':'';$('sellTab').className=marketMode==='sell'?'danger':'';let q=($('playerSearch').value||'').toLowerCase(),pos=$('positionFilter').value;let list=(marketMode==='buy'?S.players.filter(p=>p.club!==0):own().players.map(playerById).filter(Boolean)).filter(p=>p.name.toLowerCase().includes(q)&&(!pos||p.pos===pos)).sort((a,b)=>b.rating-a.rating);$('marketContent').innerHTML=list.slice(0,150).map(p=>{let c=p.club===null?'フリー選手':clubById(p.club)?.name||'未所属',price=transferPrice(p),refund=Math.round(price*0.8),tr=traitById(p.trait);return `<div class="clubcard"><div class="row between"><b>${p.name}</b><span class="rating">${p.rating}</span></div><p class="small muted">${posPill(p.pos)} <span class="pill purple">${tr.label}</span> ${condPill(p)} · ${p.age}歳 · ${c}</p><p class="small">${marketMode==='buy'?'移籍金目安：'+yen(price):'放出で獲得：'+yen(refund)}</p>${marketMode==='buy'?`<button class="good" onclick="buyPlayer(${p.id},${price})">獲得交渉</button>`:`<button class="danger" onclick="releasePlayer(${p.id})">放出する</button>`}</div>`;}).join('')||'<div class="notice">選手が見つかりません。</div>';}
 function buyPlayer(id,price){let p=playerById(id);if(!p||p.club===0||S.money<price)return;if(!confirm(`${p.name}を${yen(price)}で獲得交渉しますか？`))return;const scoutLv=S.facilities?.scout||1,baseChance=p.rating>=100?.12:p.rating>=95?.35:.75,chance=Math.min(.95,baseChance+(scoutLv-1)*.05);let from=p.club===null?null:clubById(p.club),fromName=from?from.name:'フリー';if(from&&Math.random()>chance){alert('交渉はまとまりませんでした。');return}if(!debitMoney(price))return;if(from){from.players=from.players.filter(x=>x!==p.id);}p.club=0;p.contract=2;p.number=own().players.length+1;own().players.push(p.id);if((S.matchSquad||[]).length<15)S.matchSquad.push(p.id);addNews('buy','獲得',`<b>${own().name}</b> が <b>${fromName}</b> から <b>${p.name}</b> を ${yen(price)} で獲得！`);alert(p.name+'の獲得に成功！');refresh();renderMarket();}
 function releasePlayer(id){let p=playerById(id);if(!p||p.club!==0||own().players.length<=7)return;const refund=Math.round(transferPrice(p)*0.8);if(!confirm(`${p.name}を${yen(refund)}で放出しますか？`))return;own().players=own().players.filter(x=>x!==id);S.matchSquad=(S.matchSquad||[]).filter(x=>x!==id);if(S.captainId===id)S.captainId=own().players[0]||null;p.club=null;p.number=0;S.money+=refund;ensureLineup();addNews('sell','放出',`<b>${own().name}</b> が <b>${p.name}</b> を放出（売却額 ${yen(refund)}）。`);refresh();renderMarket();}
