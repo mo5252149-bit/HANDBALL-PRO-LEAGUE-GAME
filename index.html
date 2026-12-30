@@ -421,8 +421,7 @@ tbody tr:hover{background:rgba(139,220,63,.075)}
     </div>
   </div>
   <div class="row">
-    <button class="cyan" onclick="exportSave()">📤 保存書出</button>
-    <button class="purple" onclick="openImportModal()">📥 読込</button>
+    <button class="good" onclick="saveQuick()">💾 かんたんセーブ</button>
     <button class="danger" onclick="resetGame()">🔄 リセット</button>
   </div>
 </div>
@@ -989,17 +988,6 @@ tbody tr:hover{background:rgba(139,220,63,.075)}
     <div class="row" style="margin-top:12px">
       <button class="good" onclick="createCustomPlayer()">作成して自クラブに加入</button>
       <button onclick="closeModal('createPlayerModal')">閉じる</button>
-    </div>
-  </div>
-</div>
-
-<div id="importModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeModal('importModal')">
-  <div class="modal-box">
-    <h3>📥 セーブデータ読込（JSON）</h3>
-    <textarea id="importArea" rows="6" style="width:100%;margin-bottom:8px" placeholder="書き出したJSONを貼り付け"></textarea>
-    <div class="row">
-      <button class="good" onclick="importSave()">読み込む</button>
-      <button onclick="closeModal('importModal')">閉じる</button>
     </div>
   </div>
 </div>
@@ -1898,12 +1886,10 @@ function initialState(name,color,emblem,startDiv=1){
   S=state;rebuildDivisionFixtures();leagueViewDiv=startDiv;prevStandingsDiv=startDiv;state.lineup=buildAutoLineup(clubs[0].players);ensureMatchSquad();return state;
 }
 function save(){if(!S)return;S.money=Math.max(0,Number.isFinite(Number(S.money))?Number(S.money):0);try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
+function saveQuick(){if(!S){alert('セーブできるゲームデータがありません。');return;}save();try{if(localStorage.getItem(SAVE_KEY)){alert('💾 セーブしました！次回もこの続きから遊べます。');}else{alert('セーブできませんでした。ブラウザの保存設定を確認してください。');}}catch(e){alert('セーブできませんでした。ブラウザの保存設定を確認してください。');}}
 function debitMoney(amount){const n=Number(amount);if(!S||!Number.isFinite(n)||n<0)return false;const balance=Math.max(0,Number(S.money)||0);if(balance<n)return false;S.money=balance-n;return true;}
 function load(){try{return JSON.parse(localStorage.getItem(SAVE_KEY))}catch(e){return null}}
-function exportSave(){if(!S)return;const txt=JSON.stringify(S);if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).catch(()=>{});openImportModal();$('importArea').value=txt;alert('セーブデータJSONを入力欄にコピーしました。');}
-function openImportModal(){$('importArea').value='';$('importModal').classList.remove('hidden')}
 function closeModal(id){$(id).classList.add('hidden')}
-function importSave(){try{const parsed=JSON.parse($('importArea').value);S=parsed;if(!ensureSafeState())throw new Error('invalid');save();closeModal('importModal');$('tutorialScreen').classList.add('hidden');$('setup').classList.add('hidden');$('game').classList.remove('hidden');refresh();showPage('home');}catch(e){S=null;alert('JSONが正しくありません');}}
 function showChampionBanner(title,teamName,subText=''){const existing=$('championBanner');if(existing)existing.remove();const banner=document.createElement('div');banner.id='championBanner';banner.className='panel';banner.style.cssText='border:2px solid var(--gold);background:linear-gradient(135deg,#2b220a,#142238);text-align:center;padding:18px;margin:12px 0';banner.innerHTML=`<div style="font-size:13px;color:var(--gold);font-weight:800;letter-spacing:1px">${title}</div><div style="font-size:28px;font-weight:900;margin:6px 0">🥇 ${teamName}！</div><div class="small muted">${subText}</div>`;$('game').prepend(banner);}
 function resetGame(){cancelCoinToss();if(!confirm('セーブデータと進行状況をすべてリセットしますか？'))return;clearMatchTimers();live=null;S=null;skipping=false;localStorage.removeItem(SAVE_KEY);const banner=$('championBanner');if(banner)banner.remove();$('headerEmblem').innerHTML='';$('matchResult').classList.add('hidden');$('game').classList.add('hidden');$('clubName').value='';openTutorial();}
 function startGame(){ensureAudio();let n=$('clubName').value.trim();if(!n){alert('クラブ名を入力してください');return}const startDiv=Number($('startDivision').value)||1;S=initialState(n,$('clubColor').value||'#2878d0',getSetupEmblemConfig(),startDiv);$('tutorialScreen').classList.add('hidden');$('setup').classList.add('hidden');$('game').classList.remove('hidden');save();refresh();showPage('home');}
