@@ -2238,8 +2238,8 @@ function buyPlayer(id,price){let p=playerById(id);if(!p||p.club===0||S.money<pri
 function releasePlayer(id){let p=playerById(id);if(!p||p.club!==0||own().players.length<=7)return;const refund=Math.round(transferPrice(p)*0.8);if(!confirm(`${p.name}を${yen(refund)}で放出しますか？`))return;own().players=own().players.filter(x=>x!==id);S.matchSquad=(S.matchSquad||[]).filter(x=>x!==id);if(S.captainId===id)S.captainId=own().players[0]||null;p.club=null;p.number=0;S.money+=refund;ensureLineup();addNews('sell','放出',`<b>${own().name}</b> が <b>${p.name}</b> を放出（売却額 ${yen(refund)}）。`);refresh();renderMarket();}
 
 function getDivOutcome(div,rank){
-  if(div===1)return rank===1?'champion':rank>=10?'relegate':'stay';
-  if(div===2)return rank<=3?'promote':rank===12?'relegate':'stay';
+  if(div===1)return rank===1?'champion':rank>=11?'relegate':'stay';
+  if(div===2)return rank<=2?'promote':rank===12?'relegate':'stay';
   if(div===3)return rank===1?'promote':rank>=11?'relegate':'stay';
   return rank<=2?'promote':'stay';
 }
@@ -2273,7 +2273,7 @@ function renderLeague(){
   [1,2,3,4].forEach(d=>{const b=$('divTab'+d);if(b)b.className=leagueViewDiv===d?'primary':'';});
   const divClubs=S.clubs.filter(c=>c.division===leagueViewDiv);
   let sorted=[...divClubs].sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga));
-  const legends={1:'<span class="pill gold">1位:優勝</span> <span class="pill red">10〜12位:2部降格</span>',2:'<span class="pill gold">1〜3位:1部昇格</span> <span class="pill red">12位:JHL降格</span>',3:'<span class="pill gold">1位:2部昇格</span> <span class="pill red">11〜12位:地域降格</span>',4:'<span class="pill gold">1〜2位:JHL昇格</span>'};
+  const legends={1:'<span class="pill gold">1位:優勝</span> <span class="pill red">11〜12位:2部降格</span>',2:'<span class="pill gold">1〜2位:1部昇格</span> <span class="pill red">12位:JHL降格</span>',3:'<span class="pill gold">1位:2部昇格</span> <span class="pill red">11〜12位:地域降格</span>',4:'<span class="pill gold">1〜2位:JHL昇格</span>'};
   $('zoneLegend').innerHTML=legends[leagueViewDiv]||'';
   $('leagueRows').innerHTML=sorted.map((c,i)=>{
     const rank=i+1,out=getDivOutcome(leagueViewDiv,rank);
@@ -2972,7 +2972,10 @@ function matchEvent(visual=true){
  const rangePenalty=shotType==='longshot'?.09:shotType==='wing'?.025:0;
  // 退場者がいる守備側は人数不足に応じて失点しやすくする。
  const shortHandBonus=defDots.length<6?Math.min(.18,(6-defDots.length)*.09):0;
- const chance=Math.max(.78,Math.min(.97,.90+(shotPower-gkPower)*.007+laneBonus*.65-rangePenalty-defenseBlock+shortHandBonus*.65));
+ // 能力が高い選手ほど決まりやすい
+ const skill=Math.max(0,(shooter?.rating||75)-75)*.006;
+ const gkSkill=Math.max(0,(keeper?.rating||75)-75)*.005;
+ const chance=Math.max(.35,Math.min(.96,.65+skill-gkSkill+(shotPower-gkPower)*.005+laneBonus*.65-rangePenalty-defenseBlock+shortHandBonus*.65));
  const sx=attack===0?97:3,sy=Math.max(8,Math.min(92,carrier.y));animateShotBall(carrier,attack,shotType);
  if(visual){sfxShoot();drawPassLine(carrier.x,carrier.y,sx,sy);const labels={pivot:'ポストシュート',wing:'サイドシュート',gap:'🔥 DFの間を切り裂いてシュート',longshot:'ロングシュート'};addLog(`🏐 ${shooter?.name||'選手'} が ${labels[shotType]||'シュート'}！ シュートモーションに入る`,'attack');}
  const goalOk=matchRandom()<chance+styleBonus(shooter,shotType,keeper);
@@ -3415,8 +3418,8 @@ function nextSeason(){
   const mvp=[...S.players].sort((a,b)=>(b.points||0)-(a.points||0))[0],scorer=[...S.players].sort((a,b)=>(b.goals||0)-(a.goals||0))[0];
   S.history.unshift({season:S.season,champ:d1Sorted[0]?.name||'-',div2Champ:d2Sorted[0]?.name||'-',jhlChamp:d3Sorted[0]?.name||'-',mvp:mvp?mvp.name:'-',scorer:scorer?scorer.name:'-',worldChamp:S.national?.champion?(getNationalTeam(S.national.champion)?.name||'-'):'-'});
 
-  d1Sorted.slice(9,12).forEach(c=>c.division=2);
-  d2Sorted.slice(0,3).forEach(c=>c.division=1);
+  d1Sorted.slice(10,12).forEach(c=>c.division=2);
+  d2Sorted.slice(0,2).forEach(c=>c.division=1);
   if(d2Sorted[11])d2Sorted[11].division=3;
   if(d3Sorted[0])d3Sorted[0].division=2;
   d3Sorted.slice(10,12).forEach(c=>c.division=4);
@@ -3614,6 +3617,14 @@ const _safe=ensureSafeState;
 ensureSafeState=function(){const ok=_safe();if(ok)S.players.forEach(p=>{if(DUAL_POS[p.name])p.pos='LB';});return ok;};
 const _posModal=openPlayerModal;
 openPlayerModal=function(id){_posModal(id);const p=playerById(id);if(p&&DUAL_POS[p.name])$('playerModalBody').querySelector('p').insertAdjacentHTML('afterend','<p class="small">適性：<b>左バック / ピヴォット</b></p>');};
+
+
+// ===== 実在12クラブの強化 =====
+function isRealClub(c){return Boolean(c&&c.id!==0&&clubNames.includes(c.name));}
+const _power=clubPower;
+clubPower=function(club,isHome){const r=_power(club,isHome);if(isRealClub(club)){r.atk+=7;r.gk+=7;r.ovr+=7;}return r;};
+const _eff=matchEffectiveRating;
+matchEffectiveRating=function(p,club,opp){return _eff(p,club,opp)+(isRealClub(club)?5:0);};
 
 (async()=>{const saved=await readSave();if(saved){S=saved;if(ensureSafeState()){$('tutorialScreen').classList.add('hidden');$('setup').classList.add('hidden');$('game').classList.remove('hidden');refresh();showPage('home');}else{S=null;clearSave();renderTutorial();}}else{renderTutorial();}})();
 </script>
