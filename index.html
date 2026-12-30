@@ -111,22 +111,22 @@ tr.zone-relegate td:first-child{border-left:4px solid var(--red)}
 .gacha-card.uf-rare{border:2px solid #facc15;background:linear-gradient(145deg,#4a2c05,#1c1206);box-shadow:0 0 15px rgba(250,204,21,.35)}
 .gacha-card.uf-common{border:1px solid #64748b;background:linear-gradient(145deg,#172235,#0b1422)}
 .uf-cutin{position:fixed;inset:0;z-index:98;display:flex;align-items:center;justify-content:center;padding:18px;animation:ufFade .28s ease;overflow:hidden}
-.uf-cutin.ultimate{background:radial-gradient(circle,rgba(14,116,190,.94),rgba(2,8,22,.98))}
+.uf-cutin.ultimate{background:radial-gradient(circle,rgba(220,38,38,.96),rgba(40,5,5,.98))}
 .uf-cutin.super{background:radial-gradient(circle,rgba(126,34,206,.9),rgba(15,5,32,.98))}
 .uf-cutin.rare{background:radial-gradient(circle,rgba(202,138,4,.88),rgba(30,18,3,.98))}
 .uf-cutin.common{background:radial-gradient(circle,rgba(100,116,139,.45),rgba(8,15,27,.97))}
 .uf-cutin:before,.uf-cutin:after{content:'';position:absolute;inset:-20%;pointer-events:none}
-.uf-cutin.ultimate:before{background:repeating-linear-gradient(112deg,transparent 0 11%,rgba(125,211,252,.0) 11.2%,rgba(125,211,252,.75) 11.5%,transparent 12.1% 24%);animation:ufLightning .42s linear infinite}
+.uf-cutin.ultimate:before{background:repeating-linear-gradient(112deg,transparent 0 11%,rgba(254,202,202,.0) 11.2%,rgba(254,202,202,.8) 11.5%,transparent 12.1% 24%);animation:ufLightning .42s linear infinite}
 .uf-cutin.super:before{background:repeating-linear-gradient(135deg,transparent 0 18%,rgba(216,180,254,.55) 18.4%,transparent 19.2% 35%);animation:ufLightning .8s linear infinite}
 .uf-cutin.rare:before{background:radial-gradient(circle,rgba(253,224,71,.35) 1px,transparent 3px);background-size:25px 25px;animation:ufSpark 2s linear infinite}
 .uf-cutin.common:before{background:radial-gradient(circle,rgba(226,232,240,.24) 1px,transparent 2px);background-size:34px 34px;animation:ufSpark 3s linear infinite}
 .uf-cutin-box{position:relative;z-index:1;text-align:center;padding:30px 28px;border-radius:22px;background:rgba(5,13,27,.94);max-width:540px;width:100%;border:2px solid #64748b;box-shadow:0 0 28px rgba(148,163,184,.22);animation:ufPop .45s cubic-bezier(.2,.8,.2,1)}
-.uf-cutin.ultimate .uf-cutin-box{border:3px solid #38bdf8;box-shadow:0 0 75px rgba(56,189,248,.9)}
+.uf-cutin.ultimate .uf-cutin-box{border:3px solid #f43f5e;box-shadow:0 0 75px rgba(244,63,94,.95)}
 .uf-cutin.super .uf-cutin-box{border:3px solid #c084fc;box-shadow:0 0 55px rgba(192,132,252,.78)}
 .uf-cutin.rare .uf-cutin-box{border:3px solid #facc15;box-shadow:0 0 45px rgba(250,204,21,.68)}
 .uf-cutin.common .uf-cutin-box{border:1px solid #94a3b8;box-shadow:0 0 18px rgba(148,163,184,.28)}
 .uf-cutin-title{font-family:var(--font-num);font-size:clamp(28px,7vw,48px);font-weight:900;letter-spacing:.12em;margin:8px 0;text-shadow:0 0 18px currentColor}
-.uf-cutin.ultimate .uf-cutin-title{color:#7dd3fc}.uf-cutin.super .uf-cutin-title{color:#d8b4fe}.uf-cutin.rare .uf-cutin-title{color:#fde68a}.uf-cutin.common .uf-cutin-title{color:#cbd5e1;font-size:clamp(20px,5vw,30px)}
+.uf-cutin.ultimate .uf-cutin-title{color:#fecdd3}.uf-cutin.super .uf-cutin-title{color:#d8b4fe}.uf-cutin.rare .uf-cutin-title{color:#fde68a}.uf-cutin.common .uf-cutin-title{color:#cbd5e1;font-size:clamp(20px,5vw,30px)}
 .uf-cutin.ultimate.gidsel:after{background:repeating-linear-gradient(75deg,transparent 0 20%,rgba(125,211,252,.35) 20.5%,transparent 21.5% 38%);animation:ufLightning .32s linear infinite}
 .uf-cutin.ultimate.dika:after{background:radial-gradient(circle,transparent 0 18%,rgba(125,211,252,.55) 19%,transparent 21% 32%,rgba(125,211,252,.28) 33%,transparent 35%);animation:ufSpark .8s ease-out infinite}
 .uf-cutin.ultimate.nielsen:after{background:repeating-radial-gradient(ellipse at center,transparent 0 22px,rgba(125,211,252,.38) 24px 26px,transparent 28px 48px);animation:ufSpark 1.3s ease-in-out infinite}
@@ -1771,14 +1771,15 @@ function pullGacha(count){
       const base=pick(pool)||pick(S.players);
       tpl={name:base.name,pos:base.pos,nationality:base.nationality||'JP',flag:base.nationality==='JP'?'🇯🇵':'🌍',trait:base.trait||'normal',rating:base.rating,age:base.age||25};
     }
-    let existing=S.players.find(p=>p.name===tpl.name);
+    let existing=S.players.find(p=>p.name===tpl.name&&p.club===0);
     let note='新規加入';
-    if(existing&&existing.club===0){
-      existing.rating=Math.min(110,existing.rating+1);
+    if(existing){
+      // 既に自クラブにいる場合は必ずお金に変換（消えない）
+      existing.rating=Math.min(110,(existing.rating||0)+1);
       existing.injury=0;
-      const refund=tier==='SSR'?8000:tier==='SR'?4000:1500;
+      const refund=tier==='SSR'?12000:tier==='SR'?6000:2000;
       S.money+=refund;
-      note=`被り強化+1 ＆ 還元+${yen(refund)}`;
+      note=`重複変換 +${yen(refund)}（能力+1）`;
     }else{
       const dupes=S.players.filter(p=>p.name===tpl.name);
       if(dupes.length>1){
@@ -2733,7 +2734,16 @@ function matchEvent(visual=true){
  movePlayers();
  // Make tactical decisions at a human-like interval instead of forcing a pass/shot every 300 ms.
  live.nextDecisionTick=live.nextDecisionTick??0;
- if((live.engineTick||0)<live.nextDecisionTick)return;
+ live._stuckTicks=(live._stuckTicks||0);
+ if((live.engineTick||0)<live.nextDecisionTick){
+   live._stuckTicks++;
+   if(live._stuckTicks>90){ // 約1.5秒以上判断しない場合は強制進行
+     live.nextDecisionTick=live.engineTick;
+     live._stuckTicks=0;
+   }
+   return;
+ }
+ live._stuckTicks=0;
  live.nextDecisionTick=(live.engineTick||0)+18; // 60fpsでも判断間隔は約0.3秒
  const rand=matchRandom(),role=carrier.role||carrier.p?.pos||'CB',nearby=defDots.map(d=>({d,dist:Math.hypot((d.x-carrier.x)*.8,d.y-carrier.y)})).sort((a,b)=>a.dist-b.dist);
  const pressure=nearby[0]?.dist??30,space=pressure>17,carrierRating=matchEffectiveRating(carrier.p,attackClub,defenseClub),dribble=(carrier.p?.dribble||carrier.p?.dribbling||carrierRating),pass=(carrier.p?.pass||carrier.p?.passing||carrierRating),shoot=carrierRating;
