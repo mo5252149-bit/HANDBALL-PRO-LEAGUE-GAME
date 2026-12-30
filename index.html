@@ -408,6 +408,57 @@ th{background:#07132f;color:#ffd21f}
 .ts-row b{font-family:var(--font-num);font-size:17px}
 .ts-bars{height:8px}
 @media(max-width:640px){.score{font-size:30px}}
+
+/* ===== 色を整理：紺＋白、アクセントは黄色だけ ===== */
+body{background:#08132b}
+#mainNav{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:6px;overflow:visible}
+#mainNav button{margin:0;min-height:48px;white-space:normal;font-style:normal;font-size:12px;background:#112451;border:1px solid #23407a;color:#fff;box-shadow:none;transform:none}
+#mainNav button.active-tab{background:#fff;color:#08132b;border-color:#fff;box-shadow:inset 0 -4px 0 #ffd21f}
+#mainNav .nav-match{grid-column:1/-1;order:-1;min-height:56px;font-size:19px;font-style:italic;background:#ffd21f;border-color:#ffd21f;color:#08132b}
+#mainNav .nav-match.active-tab{background:#ffd21f}
+.panel{background:#0e1e43;border-top-color:#23407a;box-shadow:none}
+h2,#home h2{font-style:normal}
+button.good,button.cyan,button.purple,button.gacha-btn,#home button{background:#1b376f;border-color:#3b5fa8;color:#fff}
+button.primary,button.gold,#home button.primary,#home button.good{background:#ffd21f!important;border-color:#ffd21f!important;color:#08132b}
+button.danger{background:transparent;border-color:#ff6b7d;color:#ff9aa7}
+.stat,.stat.money,.stat.season,.stat.progress,.stat.next{border:0;border-top:2px solid #3b5fa8;border-left:0;background:#0e1e43}
+.clubcard,.youth-banner,.notice:not(.win):not(.lose):not(.champion):not(.promote):not(.relegate){background:#132857;border-color:#23407a;box-shadow:none}
+#offerBanner{background:#132857!important}
+.youth-banner,.notice{border-left-color:#ffd21f}
+.sb-comp-badge{box-shadow:none}
+
+#gachaCutin,#ultimateCutin{display:none!important}
+#pull{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#000;cursor:pointer;--c:#b98cff}
+#pull .rays{position:absolute;width:200vmax;height:200vmax;background:repeating-conic-gradient(var(--c) 0 4deg,transparent 4deg 15deg);opacity:0;-webkit-mask:radial-gradient(#000 5%,transparent 60%);mask:radial-gradient(#000 5%,transparent 60%)}
+#pull .orb{position:absolute;width:90px;height:90px;border-radius:50%;background:#fff;box-shadow:0 0 40px 20px var(--c),0 0 120px 60px var(--c);animation:beat .5s infinite}
+#pull .card{width:min(78vw,300px);margin:18px auto 0;animation:rise .6s .25s both;border:3px solid var(--c)!important;box-shadow:0 0 34px var(--c)!important}
+#pull .stage{position:relative;text-align:center}
+#pull.show .orb{display:none}#pull.show .rays{opacity:.6;animation:spin 9s linear infinite}
+#pull.show{background:radial-gradient(circle,color-mix(in srgb,var(--c) 40%,#000),#000 70%)}
+#pull .bit{position:absolute;top:-20px;width:9px;height:16px;animation:fall linear forwards}
+#pull .flash{position:absolute;inset:0;background:#fff;animation:fade .6s forwards;pointer-events:none}
+#pull.quake .stage{animation:quake .5s}
+@keyframes beat{50%{transform:scale(1.5)}}@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes slam{from{transform:scale(4);opacity:0}}@keyframes rise{from{transform:translateY(60px) rotateY(90deg);opacity:0}}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}@keyframes fade{to{opacity:0}}
+@keyframes quake{20%,60%{transform:translate(-14px,8px)}40%,80%{transform:translate(12px,-9px)}}
+@media(prefers-reduced-motion:reduce){#pull *{animation:none!important}#pull .flash,#pull .bit{display:none}}
+
+#pull .card{position:relative;animation:flipIn .9s .15s cubic-bezier(.2,1.3,.3,1) both!important;overflow:hidden}
+#pull .card::after{content:"";position:absolute;inset:-50%;background:linear-gradient(115deg,transparent 42%,#fffc 50%,transparent 58%);transform:translateX(-80%);animation:shine 1.8s .9s infinite;pointer-events:none}
+#pull .charge{position:absolute;width:320px;height:320px;border-radius:50%;border:2px solid var(--c);box-shadow:0 0 20px var(--c),inset 0 0 20px var(--c);animation:suck .8s ease-in infinite}
+#pull .charge.two{animation-delay:.4s}#pull.lv1 .charge,#pull.show .charge{display:none}
+#pull .ring{position:absolute;width:120px;height:120px;border-radius:50%;border:6px solid var(--c);box-shadow:0 0 30px var(--c);animation:boom .8s ease-out both;pointer-events:none}
+#pull .pillar{position:absolute;top:0;bottom:0;width:min(60vw,260px);background:linear-gradient(90deg,transparent,var(--c),#fff,var(--c),transparent);animation:pillar 1.4s ease-out forwards;pointer-events:none}
+#pull .slash{position:absolute;width:200vmax;height:6px;background:#fff;box-shadow:0 0 30px 10px var(--c);--r:-28deg;animation:slash .5s ease-out both;pointer-events:none}
+#pull .slash.b{--r:32deg}
+@keyframes flipIn{from{transform:perspective(700px) rotateY(540deg) scale(.1);opacity:0}}
+@keyframes shine{40%,100%{transform:translateX(80%)}}
+@keyframes suck{from{transform:scale(2.4);opacity:0}to{transform:scale(.2);opacity:1}}
+@keyframes boom{from{transform:scale(0);opacity:1}to{transform:scale(9);opacity:0}}
+@keyframes pillar{0%{transform:scaleX(0)}30%{transform:scaleX(1.6);opacity:1}100%{transform:scaleX(.8);opacity:.2}}
+@keyframes slash{from{transform:rotate(var(--r)) scaleX(0)}60%{opacity:1}to{transform:rotate(var(--r)) scaleX(1);opacity:0}}
+@media(prefers-reduced-motion:reduce){#pull .charge,#pull .ring,#pull .pillar,#pull .slash,#pull .card::after{display:none}#pull .card{animation:none!important}}
 </style>
 </head>
 <body>
@@ -3442,6 +3493,50 @@ const _prep=prepareMatchScreen;
 prepareMatchScreen=function(h,a){_prep(h,a);renderTeamStats();};
 const _finish=finishLiveMatch;
 finishLiveMatch=function(){updateContact();_finish();if(live){live.dots?.forEach(d=>d.el.classList.remove('contact'));renderTeamStats();}};
+
+
+// ===== レア度別ガチャ演出 =====
+const PULL_RANKS=[
+  {sel:'.ultimate,.uf-ultimate',lv:3,c:'#3fd0ff'},
+  {sel:'.ur',lv:3,c:'#ff2b4e'},
+  {sel:'.uf-super',lv:2,c:'#c25bff'},
+  {sel:'.ssr',lv:2,c:'#ffc61a'},
+  {sel:'.sr,.uf-rare',lv:1,c:'#ff8a2a'}
+];
+function playPull(rank,card){
+  $('pull')?.remove();
+  const el=document.createElement('div'),timers=[];el.id='pull';el.style.setProperty('--c',rank.c);
+  el.className='lv'+rank.lv;
+  el.innerHTML='<div class="rays"></div><div class="charge"></div><div class="charge two"></div><div class="orb"></div><div class="stage"></div>';
+  document.body.appendChild(el);
+  let shown=false;
+  const reveal=()=>{
+    if(shown)return;shown=true;el.classList.add('show');
+    const st=el.querySelector('.stage'),c=card.cloneNode(true);
+    c.classList.add('card');st.append(c);
+    const add=(cls,delay)=>{const x=document.createElement('div');x.className=cls;x.style.animationDelay=delay+'s';el.insertBefore(x,st);};
+    for(let i=0;i<rank.lv;i++)add('ring',i*.14);
+    if(rank.lv>=2)add('pillar',0);
+    if(rank.lv===3){add('slash',.05);add('slash b',.2);}
+    const f=document.createElement('div');f.className='flash';el.appendChild(f);
+    if(rank.lv>=2){
+      el.classList.add('quake');
+      for(let i=0;i<rank.lv*35;i++){const b=document.createElement('i');b.className='bit';b.style.cssText='left:'+Math.random()*100+'%;background:'+[rank.c,'#fff','#ffd21f'][i%3]+';animation-duration:'+(1.4+Math.random()*1.8)+'s;animation-delay:'+Math.random()*.9+'s';el.appendChild(b);}
+    }
+    [523,659,784,1047,1319].slice(0,rank.lv+2).forEach((n,i)=>playTone(n,.3,'triangle',.12,i*.09));
+    if(rank.lv===3){playTone(70,.8,'sawtooth',.14,0,35);if(navigator.vibrate)navigator.vibrate([200,80,300]);}
+  };
+  el.onclick=()=>{if(!shown)reveal();else{timers.forEach(clearTimeout);el.remove();}};
+  const wait=[0,600,1500,2800][rank.lv];
+  for(let t=0;t<wait-300;t+=500)playTone(90+t/12,.18,'sine',.16,t/1000);
+  timers.push(setTimeout(reveal,wait));
+}
+['gachaResults','risingResults','japanNationalResults','ultimateResults'].forEach(id=>{
+  const box=$(id);if(!box)return;
+  new MutationObserver(()=>{
+    for(const r of PULL_RANKS){const card=box.querySelector(r.sel.split(',').map(x=>'.gacha-card'+x).join(','));if(card){playPull(r,card);return;}}
+  }).observe(box,{childList:true});
+});
 
 (async()=>{const saved=await readSave();if(saved){S=saved;if(ensureSafeState()){$('tutorialScreen').classList.add('hidden');$('setup').classList.add('hidden');$('game').classList.remove('hidden');refresh();showPage('home');}else{S=null;clearSave();renderTutorial();}}else{renderTutorial();}})();
 </script>
