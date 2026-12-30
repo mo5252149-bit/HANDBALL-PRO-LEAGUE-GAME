@@ -1485,6 +1485,7 @@ function generateAllPlayers(){
   return list;
 }
 function clearMatchTimers(){
+  if(live)live.pendingGoal=null;
   if(timer){clearInterval(timer);timer=null;}
   if(htTimer){clearInterval(htTimer);htTimer=null;}
   if(toTimer){clearInterval(toTimer);toTimer=null;}
@@ -2807,10 +2808,17 @@ function matchEffectiveRating(p,club,opponentClub){
  return base+3+Math.max(0,ownAvg-rivalAvg)*.28;
 }
 
+// ゴール演出は、シュートしたボールがゴールに入る瞬間まで待ってから出す（時間は animateShotBall の溜め＋到達まで）
+function revealGoalAfterShot(shotType,visual,show){
+ if(!visual){show();return;}
+ const matchRef=live;matchRef.pendingGoal=show;
+ setTimeout(()=>{if(live!==matchRef||matchRef.pendingGoal!==show)return;matchRef.pendingGoal=null;show();},shotType==='gap'?1150:750);
+}
+
 function matchEvent(visual=true){
  if(!live||(live.phase!=='playing'&&live.phase!=='overtime'))return;
  // シュートの「ため」の間は次のプレー判断を行わない。
- if(live.shotWindupUntil&&Date.now()<live.shotWindupUntil){movePlayers();return;}
+ if((live.shotWindupUntil&&Date.now()<live.shotWindupUntil)||live.pendingGoal){movePlayers();return;}
  tickSuspIds();updateSuspensionUI();
  const attack=live.possession,defender=1-attack,attackClub=attack===0?live.homeClub:live.awayClub,defenseClub=defender===0?live.homeClub:live.awayClub;
  const fps=fieldPlayers(attackClub).filter(p=>p&&p.pos!=='GK'),keeper=getKeeper(defenseClub),roles=['LW','LB','CB','RB','RW','PV'];
@@ -2867,8 +2875,8 @@ function matchEvent(visual=true){
      if(attack===0)live.homeScore++;else live.awayScore++;
      if(penaltyShooter){penaltyShooter.goals=(penaltyShooter.goals||0)+1;penaltyShooter.penGoals=(penaltyShooter.penGoals||0)+1;penaltyShooter.points=(penaltyShooter.points||0)+3;recordMatchStat(penaltyShooter,attack,'goals');recordMatchStat(penaltyShooter,attack,'penGoals');}
      live.highlights.push(`${live.clockText} ⚽ 7m ${penaltyShooter?.name||''}（${attackClub.name}）`);
-     updateScore(attack);
-     if(visual){triggerGoalFlash(attack,'7m GOAL!!');sfxGoal();addLog(`7mスロー成功！ ${penaltyShooter?.name||''}（${attackClub.name}）`,'goal');}
+     revealGoalAfterShot('penalty',visual,()=>{updateScore(attack);
+     if(visual){triggerGoalFlash(attack,'7m GOAL!!');sfxGoal();addLog(`7mスロー成功！ ${penaltyShooter?.name||''}（${attackClub.name}）`,'goal');}});
    }else{
      if(keeper){keeper.saves=(keeper.saves||0)+1;keeper.points=(keeper.points||0)+4;recordMatchStat(keeper,defender,'saves');}
      if(visual){sfxSave();addLog(`7mスローをGK ${keeper?.name||''} がセーブ！`,'save');}
@@ -2983,8 +2991,9 @@ function matchEvent(visual=true){
  if(goalOk){
   if(attack===0)live.homeScore++;else live.awayScore++;
   if(shooter){shooter.goals=(shooter.goals||0)+1;shooter.points=(shooter.points||0)+3;recordMatchStat(shooter,attack,'goals');}
-  live.highlights.push(`${live.clockText} ⚽ ${shooter?.name||''}（${attackClub.name}）`);updateScore(attack);
-  if(visual){triggerGoalFlash(attack,'GOAL!!');sfxGoal();addLog(`ゴール！！ ${shooter?.name||''}（${attackClub.name}）`,'goal');}
+  live.highlights.push(`${live.clockText} ⚽ ${shooter?.name||''}（${attackClub.name}）`);
+  revealGoalAfterShot(shotType,visual,()=>{updateScore(attack);
+  if(visual){triggerGoalFlash(attack,'GOAL!!');sfxGoal();addLog(`ゴール！！ ${shooter?.name||''}（${attackClub.name}）`,'goal');}});
  }else if(wide){
   if(visual)addLog(`${shooter?.name||''} のシュートは枠外！`,'attack');
  }else{
@@ -3143,6 +3152,7 @@ function skipMatch(){
 }
 function matchTick(){
  if(!live)return;
+ if(live.pendingGoal&&((live.phase==='playing'&&Date.now()-live.halfStart>=HALF_REAL_MS)||(live.phase==='overtime'&&Date.now()-live.otStart>=OT_REAL_MS)))return;
  if(live.phase==='playing'){
   let elapsed=Date.now()-live.halfStart;live.gameClockSeconds=(live.half===2?1500:0)+Math.max(0,Math.min(1500,elapsed/HALF_REAL_MS*1500));live.clockText=clockText(elapsed,live.half);$('clock').textContent=live.clockText;$('halfLabel').className='phase-badge phase-half';$('halfLabel').textContent=live.half===1?'前半（25分制・実60秒）':'後半（25分制・実60秒）';matchEvent(true);live.engineTick=(live.engineTick||0)+1;live.halfTickCount=(live.halfTickCount||0)+1;
   if(elapsed>=HALF_REAL_MS){
