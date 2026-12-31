@@ -2690,13 +2690,33 @@ function callTimeout(){
   },150);
 }
 
+const R=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`,O=(x,y,n,c)=>`<circle cx="${x}" cy="${y}" r="${n}" fill="${c}"/>`,P=(d,c)=>`<path d="${d}" fill="${c}"/>`;
+const H3=(a,b,c)=>R(0,0,20,20,b)+R(0,0,20,6.67,a)+R(0,13.33,20,6.67,c),CROSS=(bg,c,c2)=>R(0,0,20,20,bg)+R(5,0,5,20,c)+R(0,7.5,20,5,c)+(c2?R(6.25,0,2.5,20,c2)+R(0,8.75,20,2.5,c2):'');
+const FLAG_KITS={
+ JPN:R(0,0,20,20,'#fff')+O(10,10,6,'#bc002d'),
+ DEN:CROSS('#c8102e','#fff'),SWE:CROSS('#006aa7','#fecc00'),NOR:CROSS('#ba0c2f','#fff','#00205b'),ISL:CROSS('#02529c','#fff','#dc1e35'),
+ FRA:R(0,0,6.67,20,'#002654')+R(6.67,0,6.67,20,'#fff')+R(13.33,0,6.67,20,'#ce1126'),
+ ESP:R(0,0,20,20,'#aa151b')+R(0,5,20,10,'#f1bf00')+R(5,8,3,4,'#aa151b'),
+ GER:H3('#000','#dd0000','#ffce00'),HUN:H3('#ce2939','#fff','#477050'),NED:H3('#ae1c28','#fff','#21468b'),
+ CRO:H3('#ff0000','#fff','#171796')+R(7,4,6,8,'#fff')+R(7,4,2,2,'#f00')+R(11,4,2,2,'#f00')+R(9,6,2,2,'#f00')+R(7,8,2,2,'#f00')+R(11,8,2,2,'#f00')+R(9,10,2,2,'#f00'),
+ SLO:H3('#fff','#005da4','#ed1c24')+P('M3 3H9V7Q9 10 6 11Q3 10 3 7Z','#005da4')+P('M3 9L6 6L9 9L6 11Z','#fff'),
+ POR:R(0,0,8,20,'#046a38')+R(8,0,12,20,'#da291c')+O(8,10,4,'#ffe900')+O(8,10,2,'#da291c'),
+ EGY:H3('#ce1126','#fff','#000')+P('M8 8H12L11 12H9Z','#c09300'),
+ KOR:R(0,0,20,20,'#fff')+O(10,10,5,'#0047a0')+P('M5 10A5 5 0 0 1 15 10A2.5 2.5 0 0 1 10 10A2.5 2.5 0 0 0 5 10Z','#cd2e3a')+P('M1 4L4 1L6 3L3 6ZM14 3L16 1L19 4L17 6ZM1 16L3 14L6 17L4 19ZM14 17L17 14L19 16L16 19Z','#000'),
+ BRA:R(0,0,20,20,'#009c3b')+P('M10 2L19 10L10 18L1 10Z','#ffdf00')+O(10,10,4,'#002776')
+};
+function flagKit(el,id,side,isGK){
+ if(isGK){el.style.background=side===0?'#16a34a':'#7e22ce';}
+ else{if(!FLAG_KITS[id])return;const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" preserveAspectRatio="none">${FLAG_KITS[id]}</svg>`;el.style.background=`url("data:image/svg+xml,${encodeURIComponent(svg)}") center/100% 100%`;}
+ el.style.color='#fff';el.style.textShadow='0 0 2px #000,0 0 2px #000,0 0 3px #000';
+}
 function setupCourt(){
  $('dots').innerHTML='';live.dots=[];live.attackMode='pass';live.passCount=0;
  // Handball shape: two wide wings, three back-court lanes and one pivot near the 6m line.
  const baseCoords=[[90,7],[70,25],[68,42],[70,58],[90,93],[83,50]];
  function addPlayer(p,side,index,isGK){
   if(!p)return;let token=document.createElement('div');token.className='player-token';let jersey=document.createElement('div');jersey.className='jersey';
-  jersey.style.background=(side===0?live.homeClub.color:live.awayClub.color)||(side===0?'#2765bd':'#b52c3d');jersey.textContent=p.matchNumber||p.number||index+1;
+  jersey.style.background=(side===0?live.homeClub.color:live.awayClub.color)||(side===0?'#2765bd':'#b52c3d');jersey.textContent=p.matchNumber||p.number||index+1;if(live.type==='national')flagKit(jersey,side===0?live.homeId:live.awayId,side,isGK);
   if(p.club===0&&S.captainId===p.id){const cb=document.createElement('span');cb.className='cap-badge';cb.textContent='C';jersey.appendChild(cb);}
   let name=document.createElement('div');name.className='player-name';name.textContent=p.name;token.appendChild(jersey);token.appendChild(name);$('dots').appendChild(token);
   const role=isGK?'GK':(FIELD_SLOTS[index]||p.pos||'CB');
