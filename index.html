@@ -4446,5 +4446,48 @@ nyPlay=res=>{$('ny')?.remove();omen(Math.max(...res.map(r=>['通常','A','SR','S
 
 (async()=>{const saved=await readSave();if(saved){S=saved;if(ensureSafeState()){$('tutorialScreen').classList.add('hidden');$('setup').classList.add('hidden');$('game').classList.remove('hidden');refresh();showPage('home');}else{S=null;clearSave();renderTutorial();}}else{renderTutorial();}})();
 </script>
+<script>
+// ===== 落ち着いた統一テーマ & ガチャ縦並び =====
+(()=>{
+const st=document.createElement('style');st.textContent=`
+:root{--bg:#0f141b;--panel:#171e27;--panel2:#202936;--line:#2b3644;--txt:#e6e9ee;--blue:#7f9cc0;--gold:#c9b27a;--ac:#c9b27a}
+html body{background:var(--bg)!important;color:var(--txt)}
+html body header{background:#121821!important;border-bottom:1px solid var(--line)!important;box-shadow:none!important}
+html body .panel,html body #gacha .gtab{background:var(--panel)!important;border:1px solid var(--line)!important;border-radius:12px!important;box-shadow:none!important}
+html body h2,html body #gacha .gtab h2{font-style:normal!important;color:var(--txt)!important;text-shadow:none!important;border:0!important;border-image:none!important;border-left:3px solid var(--ac)!important;padding:0 0 0 10px!important;font-size:19px!important;letter-spacing:.04em}
+html body button,html body #gacha .gtab button{background:var(--panel2)!important;border:1px solid #3a4758!important;border-radius:8px!important;color:var(--txt)!important;box-shadow:none!important;text-shadow:none!important;font-style:normal!important}
+html body button.gold,html body button.primary,html body #home button.primary,html body #home button.good,html body #gacha .gtab button.gold,html body #gacha .gtab button.got-btn{background:var(--ac)!important;border-color:var(--ac)!important;color:#14171c!important}
+html body button.danger,html body #gacha .gtab button.danger{background:transparent!important;border-color:#a9646c!important;color:#e0a7ad!important}
+html body nav button.active-tab{background:#2b3747!important;border-color:var(--ac)!important;color:var(--ac)!important;transform:none!important}
+html body .clubcard:not(.gacha-card){background:#1b232e!important;border-color:var(--line)!important;box-shadow:none!important}
+html body #gacha .gtab:not(.on){display:block!important}
+html body #gacha .gtab{margin:0 0 18px}
+html body #gacha .gtabs button{background:var(--panel)!important;font-family:var(--font-ui)!important;font-size:13px!important;grid-column:auto!important}
+html body #gacha .gtabs button.on{border-color:var(--ac)!important;color:var(--ac)!important}
+html body #gacha .got-panel .god-font:not(.rating){font-family:var(--font-ui)!important;letter-spacing:.04em!important}
+html body #gacha .got-panel .pill{background:#2b3747!important;color:var(--txt)!important}
+`;document.head.appendChild(st);
+const page=document.getElementById('gacha');if(!page)return;
+// HANDBALL GODの画面まわりの虹色を外す（引いた演出とZカードはそのまま）
+page.querySelectorAll('.gtabs button,.got-panel h2,.got-panel .pill,.got-panel button').forEach(e=>{
+  e.classList.remove('got-rainbow','got-rainbow-text');
+  e.textContent=e.textContent.replace('🌈 ','');
+});
+// 選択ボタンは切り替えず、そのガチャまでスクロールするだけ
+window.showGacha=g=>{
+  page.querySelectorAll('.gtabs button').forEach(b=>b.classList.toggle('on',b.dataset.g===g));
+  const t=page.querySelector('.gtab[data-g="'+g+'"]');if(!t)return;
+  const h=document.querySelector('header')?.offsetHeight||0;
+  window.scrollTo({top:t.getBoundingClientRect().top+scrollY-h-8,behavior:'smooth'});
+};
+// 新しいガチャはこれで追加すると一番上に入る
+// 例: addGacha('spring','春ガチャ','<h2>春ガチャ</h2>…')
+window.addGacha=(id,label,html)=>{
+  const tabs=page.querySelector('.gtabs'),b=document.createElement('button'),p=document.createElement('div');
+  b.dataset.g=id;b.textContent=label;b.onclick=()=>showGacha(id);tabs.prepend(b);
+  p.className='panel gtab';p.dataset.g=id;p.innerHTML=html;page.querySelector('.gtab').before(p);
+};
+})();
+</script>
 </body>
 </html>
