@@ -501,6 +501,89 @@ button.danger{background:transparent;border-color:#ff6b7d;color:#ff9aa7}
 .pill.a-green{background:#15803d;color:#fff}
 
 html,body,body *{touch-action:manipulation}
+
+/* ===== GACHA CENTER UI UPGRADE ===== */
+#gacha{max-width:1180px;margin-inline:auto}
+#gacha .gacha-hub-head{
+  position:relative;overflow:hidden;margin:0 0 14px;padding:22px 20px;
+  border:1px solid rgba(96,165,250,.38);border-radius:20px;
+  background:radial-gradient(ellipse at 85% 10%,rgba(124,58,237,.28),transparent 42%),
+             radial-gradient(ellipse at 10% 100%,rgba(6,182,212,.18),transparent 45%),
+             linear-gradient(135deg,#101e38,#0b1427 72%);
+  box-shadow:0 12px 32px rgba(0,0,0,.24)
+}
+#gacha .gacha-hub-head:after{content:"";position:absolute;width:190px;height:190px;right:-55px;top:-95px;border:1px solid rgba(147,197,253,.2);border-radius:50%;box-shadow:0 0 0 24px rgba(147,197,253,.025),0 0 0 48px rgba(147,197,253,.02)}
+#gacha .gacha-hub-kicker{font:700 11px 'Chakra Petch',sans-serif;letter-spacing:.24em;color:#67e8f9}
+#gacha .gacha-hub-head h1{font:900 clamp(25px,5vw,38px) 'Chakra Petch',sans-serif;letter-spacing:.035em;margin:5px 0;color:#f8fbff;text-shadow:0 0 22px rgba(96,165,250,.24)}
+#gacha .gacha-hub-head p{margin:0;color:#a9bddb;font-size:13px;line-height:1.7}
+#gacha .gtabs{
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;
+  padding:8px;margin:0 0 12px;border:1px solid #293f62;border-radius:16px;
+  background:linear-gradient(145deg,#101d33,#0b1527);
+  position:sticky;top:5px;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.25)
+}
+#gacha .gtabs button,#gacha .gtabs button.god{
+  grid-column:auto!important;min-width:0;min-height:52px;margin:0;padding:9px 7px;
+  border:1px solid #30496d;border-radius:11px;background:#172943;color:#dce9ff;
+  font-size:clamp(10px,1.5vw,13px);font-weight:900;line-height:1.35;
+  white-space:normal;box-shadow:none;transition:.18s ease
+}
+#gacha .gtabs button:hover{transform:translateY(-1px);border-color:#60a5fa;background:#203958}
+#gacha .gtabs button.on{
+  color:#071426!important;border-color:#8be9ff!important;
+  background:linear-gradient(135deg,#67e8f9,#60a5fa)!important;
+  box-shadow:0 0 0 2px rgba(103,232,249,.13),0 5px 18px rgba(14,165,233,.2)!important
+}
+#gacha .gtabs button.god{font-size:clamp(10px,1.5vw,13px)}
+#gacha .gtab{
+  margin:0!important;padding:clamp(13px,2.5vw,24px)!important;
+  border:1px solid #2b4266!important;border-radius:18px!important;
+  background:linear-gradient(150deg,#14243d,#0d192c 68%,#101b30)!important;
+  box-shadow:0 14px 34px rgba(0,0,0,.22)!important;
+  animation:gachaPanelIn .22s ease-out
+}
+@keyframes gachaPanelIn{from{opacity:.45;transform:translateY(5px)}to{opacity:1;transform:none}}
+#gacha .gtab h2{color:#f1f6ff!important;font-size:clamp(18px,3vw,24px);line-height:1.35}
+#gacha .gtab .notice{
+  border:1px solid rgba(96,165,250,.22)!important;border-left:3px solid #60a5fa!important;
+  border-radius:12px!important;background:rgba(7,17,34,.62)!important;
+  color:#d8e6fb;padding:13px 15px;line-height:1.75;font-size:13px
+}
+#gacha .gtab .row{gap:9px;flex-wrap:wrap}
+#gacha .gtab button:not(.gtabs button){
+  min-height:44px;border-radius:11px;font-weight:900;letter-spacing:.01em;
+  box-shadow:0 5px 14px rgba(0,0,0,.18);transition:transform .15s,filter .15s
+}
+#gacha .gtab button:hover{filter:brightness(1.12);transform:translateY(-1px)}
+#gacha .gtab button:active{transform:translateY(1px)}
+#gacha .gtab .cardgrid{gap:10px}
+#gacha .gtab .clubcard{
+  border-radius:13px!important;background:linear-gradient(145deg,#1a2d49,#101d32)!important;
+  border:1px solid #334d70!important;box-shadow:0 5px 15px rgba(0,0,0,.16)
+}
+#gacha .gtab details.gbox{
+  margin-top:15px;border:1px solid #2b4266;border-radius:12px;
+  background:rgba(6,15,29,.45);overflow:hidden
+}
+#gacha .gtab details.gbox>summary{
+  padding:13px 15px;color:#dbeafe;font-weight:900;cursor:pointer;
+  background:rgba(30,58,95,.35);list-style-position:inside
+}
+#gacha .gtab details.gbox[open]>summary{border-bottom:1px solid #2b4266}
+#gacha .gtab .gbody{padding:12px}
+#gacha .gtab .pill{font-size:11px}
+@media(max-width:650px){
+  #gacha .gacha-hub-head{padding:17px 15px;border-radius:15px}
+  #gacha .gtabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:6px;top:0}
+  #gacha .gtabs button{min-height:45px;font-size:11px;padding:7px 5px}
+  #gacha .gtabs button:first-child{grid-column:1/-1!important}
+  #gacha .gtab{border-radius:14px!important}
+  #gacha .gtab .row>button{flex:1 1 100%;width:100%}
+  #gacha .gtab .row.between{align-items:flex-start}
+  #gacha .gtab .row.between>.row{width:100%}
+  #gacha .gtab .row.between>.row .pill{flex:1;text-align:center}
+}
+
 </style>
 </head>
 <body>
@@ -828,6 +911,11 @@ html,body,body *{touch-action:manipulation}
 </section>
 
 <section id="gacha" class="page hidden">
+<div class="gacha-hub-head">
+  <div class="gacha-hub-kicker">PLAYER SCOUTING SYSTEM</div>
+  <h1>🎰 GACHA CENTER</h1>
+  <p>すべてのスカウトをこの画面に集約。ガチャを選んで、確率と料金を確認して挑戦しよう。</p>
+</div>
 <div class="gtabs">
   <button class="god god-font got-rainbow on" data-g="god" onclick="showGacha('god')">🌈 HANDBALL GOD</button>
   <button data-g="star" onclick="showGacha('star')">🎰 スター＆レジェンド</button>
