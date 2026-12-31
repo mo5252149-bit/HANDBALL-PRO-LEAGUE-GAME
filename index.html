@@ -1029,7 +1029,7 @@ html,body,body *{touch-action:manipulation}
   <div class="goal-banner" id="goalBanner">GOAL!!</div>
   <div class="countdown-banner" id="countdownBanner">3</div>
   <div id="dots"></div>
-  <div class="ball" id="ball"></div>
+  <div class="gxball" id="ball"></div>
 </div>
 <div class="coin-toss-overlay" id="coinTossOverlay" onclick="skipCoinToss()"><div class="coin-toss-card" onclick="event.stopPropagation();skipCoinToss()"><div class="coin-toss-title">🪙 コイントス</div><div style="color:#cbd5e1;font-size:13px;margin-top:6px">タップでスキップ</div><div class="coin-toss-coin" id="coinTossCoin">表</div><div class="coin-toss-result" id="coinTossResult">コインを投げています…</div></div></div>
 <h3 style="margin-top:12px">LIVE COMMENTARY</h3><div id="log"></div>
@@ -3861,15 +3861,15 @@ const GX=[
  {sel:'.a',c:'#2ee66b',open:2500,label:'A'},
  {sel:'.sr,.uf-rare',c:'#ff8a2a',open:3800,label:'SR'},
  {sel:'.ssr,.uf-super',c:'#ffc61a',open:5500,label:'SSR'},
- {sel:'.ur,.uf-ultimate',c:'#ff2b4e',open:8200,label:'UR'},
- {sel:'.got-z',c:'#d06bff',open:12500,label:'Z'}
+ {sel:'.ur,.uf-ultimate',c:'#ff2b4e',open:12000,label:'UR'},
+ {sel:'.got-z',c:'#d06bff',open:19000,label:'Z'}
 ];
 (()=>{const s=document.createElement('style');s.textContent=`
 #gx{position:fixed;inset:0;z-index:200;background:#02040a;overflow:hidden;display:flex;align-items:center;justify-content:center;--c:#cfd8e3;touch-action:none;user-select:none}
 #gx>*{position:absolute;pointer-events:none}
 #gx .bg{inset:-60%;background:repeating-conic-gradient(var(--c) 0 3deg,transparent 3deg 15deg);opacity:0;animation:gxTurn 14s linear infinite;-webkit-mask:radial-gradient(#000,transparent 60%);mask:radial-gradient(#000,transparent 60%)}
-#gx .ball{width:min(62vw,300px);aspect-ratio:1;border-radius:50%;filter:drop-shadow(0 0 25px var(--c))}
-#gx .ball svg{position:absolute;inset:0;width:100%;height:100%;transition:transform .8s cubic-bezier(.1,.8,.2,1),opacity .8s}
+#gx .gxball{width:min(62vw,300px);aspect-ratio:1;border-radius:50%;filter:drop-shadow(0 0 25px var(--c))}
+#gx .gxball svg{position:absolute;inset:0;width:100%;height:100%;transition:transform .8s cubic-bezier(.1,.8,.2,1),opacity .8s}
 #gx .l{clip-path:polygon(0 0,52% 0,42% 28%,58% 48%,44% 72%,50% 100%,0 100%)}
 #gx .r{clip-path:polygon(52% 0,100% 0,100% 100%,50% 100%,44% 72%,58% 48%,42% 28%)}
 #gx.open .l{transform:translate(-90vw,30vh) rotate(-200deg);opacity:0}
@@ -3888,6 +3888,23 @@ const GX=[
 #gx .shard{left:50%;top:50%;width:70px;height:7px;background:#fff;animation:gxFly 1.2s ease-out forwards}
 #gx.quake{animation:gxQuake .12s 8}
 #gx .hint{right:14px;top:calc(12px + env(safe-area-inset-top,0px));color:#94a3b8;font-size:12px}
+#gx .ring{left:50%;top:50%;width:80px;height:80px;margin:-40px;border-radius:50%;border:6px solid var(--c);animation:gxRing .9s ease-out forwards}
+#gx .shout{top:14vh;left:0;right:0;text-align:center;font-size:13vw;font-weight:900;color:#fff;text-shadow:0 0 12px var(--c),0 0 40px var(--c);animation:gxIn .3s,gxOut .4s 1.2s forwards}
+#gx.rb .bg{background:repeating-conic-gradient(#ff3b3b 0 4deg,#0000 4deg 9deg,#ff9f1c 9deg 13deg,#0000 13deg 18deg,#ffe600 18deg 22deg,#0000 22deg 27deg,#2ee66b 27deg 31deg,#0000 31deg 36deg,#22d3ee 36deg 40deg,#0000 40deg 45deg,#4f7cff 45deg 49deg,#0000 49deg 54deg,#c04bff 54deg 58deg,#0000 58deg 63deg);opacity:.9!important;animation-duration:5s}
+#gx.rb .gxball{animation:gxRb .7s linear infinite}
+#gx.rb .gxball .p,#gx.rb .bit,#gx.rb .shard{fill:#ff3b3b;filter:hue-rotate(0);animation-name:gxHue;animation-duration:.8s;animation-iteration-count:infinite}
+#gx.rb .shard{background:#ff3b3b;animation-name:gxFly,gxHue;animation-duration:1.2s,.6s;animation-iteration-count:1,infinite}
+#gx.rb .bit{animation-name:gxFall,gxHue;animation-duration:2.5s,.8s;animation-iteration-count:1,infinite}
+#gx.rb .ring,#gx.rb .bolt,#gx.rb .shout{animation:gxRing .9s ease-out forwards,gxHue .5s linear infinite}
+#gx.rb .bolt{background:#ff8a8a;animation:gxOut .5s forwards,gxHue .4s linear infinite}
+#gx.rb .shout{color:#ff5a5a;animation:gxIn .3s,gxHue .6s linear infinite}
+#gx.rb.open .born{animation:gxBorn 1s .1s cubic-bezier(.2,1.5,.4,1) forwards,gxRb .9s linear infinite}
+#gx.rb .big{background:linear-gradient(90deg,#ff3b3b,#ffe600,#2ee66b,#22d3ee,#4f7cff,#c04bff,#ff3b3b) 0/200%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+#gx.rb .info .big{animation:gxIn .35s forwards,gxFlow 1s linear infinite}
+@keyframes gxFlow{to{background-position:200% 0}}
+@keyframes gxHue{to{filter:hue-rotate(360deg)}}
+@keyframes gxRing{to{transform:scale(12);opacity:0}}
+@keyframes gxRb{0%,100%{filter:drop-shadow(0 0 25px #ff3b3b)}20%{filter:drop-shadow(0 0 25px #ffe600)}40%{filter:drop-shadow(0 0 25px #2ee66b)}60%{filter:drop-shadow(0 0 25px #22d3ee)}80%{filter:drop-shadow(0 0 25px #c04bff)}}
 @keyframes gxTurn{to{transform:rotate(360deg)}}
 @keyframes gxBorn{from{transform:scale(0) rotate(-40deg)}to{transform:scale(1) translateY(-10vh)}}
 @keyframes gxIn{from{opacity:0;transform:scale(2.5)}to{opacity:1;transform:scale(1)}}
@@ -3896,8 +3913,8 @@ const GX=[
 @keyframes gxFly{to{transform:rotate(var(--a)) translateX(75vw);opacity:0}}
 @keyframes gxQuake{50%{transform:translate(9px,-7px)}}`;document.head.appendChild(s);})();
 
-const gxBall=cls=>`<svg class="${cls}" viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" fill="#e8eef7"/><path fill="#26344d" d="M50 32 67 45 61 65H39L33 45ZM50 1 63 6 50 18 37 6ZM98 40 97 60 82 49ZM2 40 18 49 3 60ZM22 90 29 75 41 97ZM78 90 59 97 71 75Z"/><path class="crack" d="M52 1 42 28 58 48 44 72 50 99M58 48 80 40M44 72 22 70"/></svg>`;
-const gxBorn='<svg class="born" viewBox="0 0 100 120"><circle cx="50" cy="28" r="10"/><path d="M38 40h24l-4 34H42ZM60 42l14-12 2-18-8-1-2 15-12 9ZM40 42 22 50 14 40 9 45l12 17 21-10ZM43 72 30 92l10 20 8-3-7-17 12-14ZM55 72l8 16-12 16 7 5 17-20-8-19Z"/><circle cx="74" cy="8" r="8"/></svg>';
+const gxBall=cls=>`<svg class="${cls}" viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" fill="#f4f7fc"/><g class="p" fill="#1d5fd1"><path d="M8 26C30 34 44 24 52 1 34 2 18 11 8 26Z"/><path d="M99 46C74 40 60 52 62 70 76 70 90 62 99 46Z"/><path d="M14 82C18 60 36 54 50 66 52 84 44 94 36 98 27 95 20 89 14 82Z"/><path d="M66 4C62 22 74 34 94 26 87 15 77 8 66 4Z"/></g><circle cx="50" cy="50" r="48" fill="none" stroke="#0b1b3a" stroke-width="2"/><path class="crack" d="M52 1 42 28 58 48 44 72 50 99M58 48 80 40M44 72 22 70"/></svg>`;
+const gxBorn='<svg class="born" viewBox="0 0 100 120" style="overflow:visible"><g stroke="#000" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"><path stroke-width="22" d="M52 46 48 70"/><path d="M58 44 74 32 74 14M46 44 28 52 16 42M46 72 32 90 40 108M52 72 66 88 54 106"/></g><circle cx="50" cy="26" r="11"/><circle cx="74" cy="7" r="9"/></svg>';
 
 function gxPlay(cards){
  $('gx')?.remove();
@@ -3909,7 +3926,9 @@ function gxPlay(cards){
  const at=(ms,fn)=>timers.push(setTimeout(fn,ms));
  const stop=()=>{timers.forEach(clearTimeout);timers=[];};
  const add=(cls,css='',html='')=>{const x=document.createElement('div');x.className=cls;x.style.cssText=css;x.innerHTML=html;el.appendChild(x);return x;};
- const color=lv=>el.style.setProperty('--c',GX[lv].c);
+ const color=lv=>{el.style.setProperty('--c',lv===5?'#ff3b3b':GX[lv].c);el.classList.toggle('rb',lv===5);};
+ const ring=()=>add('ring');
+ const shout=t=>add('shout','',t);
  const flash=()=>add('flash');
  const quake=()=>{el.classList.remove('quake');void el.offsetWidth;el.classList.add('quake');navigator.vibrate?.([150,60,200]);};
  const party=lv=>{for(let i=0;i<lv*30;i++)add('bit',`left:${Math.random()*100}%;background:${lv===5?`hsl(${i*37},95%,60%)`:[GX[lv].c,'#fff'][i%2]};animation-duration:${1.5+Math.random()*2}s;animation-delay:${Math.random()}s`);};
@@ -3920,35 +3939,42 @@ function gxPlay(cards){
  };
  const birth=item=>{
   stop();phase='show';color(item.lv);
-  el.innerHTML=`<div class="bg" style="opacity:${[0,.15,.25,.4,.55,.7][item.lv]}"></div><div class="ball">${gxBall('l')}${gxBall('r')}</div>${gxBorn}<div class="hint">タップで次へ</div>`;
+  el.innerHTML=`<div class="bg" style="opacity:${[0,.15,.25,.4,.55,.7][item.lv]}"></div><div class="gxball">${gxBall('l')}${gxBall('r')}</div>${gxBorn}<div class="hint">タップで次へ</div>`;
   void el.offsetWidth;el.classList.add('cracked','open');
   flash();info(item);
   if(item.lv>=2)party(item.lv);
   if(item.lv>=4){quake();playTone(70,1,'sawtooth',.14,0,30);for(let i=0;i<24;i++)add('shard',`--a:${i*15}deg`);}
   if(item.lv===5)add('info','top:8vh;bottom:auto','<div class="big got-rainbow-text">HANDBALL GOD</div>').querySelector('div').style.fontSize='9vw';
+  if(item.lv>=4)encore(item.lv);
   [523,659,784,1047,1319,1568,2093].slice(0,item.lv+2).forEach((n,i)=>playTone(n,.35,'triangle',.12,i*.1));
  };
+ const encore=lv=>{for(let i=1;i<=(lv===5?8:4);i++)at(i*600,()=>{ring();party(1);if(lv===5){flash();el.lastChild.style.animation='gxOut .25s forwards';quake();}playTone(600+i*120,.25,'triangle',.08);});};
  // ボールが回る → 止まる → 確定演出 → 割れて誕生
  const lv=top.lv,T=GX[lv].open;
- el.innerHTML=`<div class="bg"></div><div class="ball">${gxBall('l')}${gxBall('r')}</div><div class="hint">タップでスキップ</div>`;
- const ball=el.querySelector('.ball'),bg=el.querySelector('.bg');
+ el.innerHTML=`<div class="bg"></div><div class="gxball">${gxBall('l')}${gxBall('r')}</div><div class="hint">タップでスキップ</div>`;
+ const ball=el.querySelector('.gxball'),bg=el.querySelector('.bg');
  const spin=(ms,turns,ease)=>ball.animate([{transform:'rotate(0)'},{transform:`rotate(${turns*360}deg)`}],{duration:ms,easing:ease,fill:'forwards'});
  const tint=n=>{color(n);bg.style.opacity=.1+n*.1;flash();playTone(250+n*150,.3,'square',.08,0,500+n*250);};
- const first=lv<3?T:T*.5;
+ const first=lv<3?T:lv===3?T*.5:T*.3;
  spin(first,lv<3?4+lv*2:8,'cubic-bezier(.3,.2,.2,1)');
  for(let t=0,g=90;t<first;t+=g,g*=1.12)at(t,()=>playTone(150,.06,'sine',.12));
  if(lv>=1&&lv<3)at(T*.75,()=>tint(lv));
  if(lv>=3){
   // 止まったと見せかけて…
-  at(first+700,()=>{tint(2);quake();spin(T-first-700,14+lv*3,'cubic-bezier(.6,0,.9,.6)');});
-  at(T*.8,()=>{tint(3);el.classList.add('cracked');quake();});
+  at(first+700,()=>{tint(2);quake();spin(T-first-700,14+lv*6,'cubic-bezier(.6,0,.9,.6)');});
+  at(lv===3?T*.8:T*.47,()=>{tint(3);el.classList.add('cracked');quake();ring();});
  }
  if(lv>=4){
-  at(T*.64,()=>{el.style.filter='brightness(0)';});
-  at(T*.72,()=>{el.style.filter='';tint(4);el.classList.add('cracked');quake();});
-  at(T*.9,()=>{tint(4);quake();add('bolt','left:30%');add('bolt','left:65%');playTone(60,1.2,'sawtooth',.16,0,25);});
+  at(T*.57,()=>{el.style.filter='brightness(0)';playTone(50,1,'sine',.2);});
+  at(T*.65,()=>{el.style.filter='';tint(4);quake();ring();shout('激アツ!!');});
+  [.69,.73,.77,.81].forEach((p,i)=>at(T*p,()=>{quake();ring();add('bolt',`left:${12+i*24}%`);playTone(90+i*60,.5,'sawtooth',.14,0,30);}));
+  for(let t=T*.65;t<T;t+=350)at(t,()=>{ring();playTone(200+(t/T)**3*900,.2,'square',.06);});
+  if(lv===4)at(T*.87,()=>{tint(4);quake();party(3);shout('UR確定!!');});
  }
- if(lv===5)[.93,.95,.97].forEach((p,i)=>at(T*p,()=>{tint(5);quake();add('bolt',`left:${20+i*30}%`);if(!i)for(let k=0;k<30;k++)add('shard',`--a:${k*12}deg`);}));
+ if(lv===5){
+  at(T*.85,()=>{tint(5);quake();party(5);shout('神、降臨');for(let k=0;k<30;k++)add('shard',`--a:${k*12}deg`);});
+  [.88,.91,.94,.97].forEach((p,i)=>at(T*p,()=>{flash();quake();ring();party(2);[20,50,80].forEach(x=>add('bolt',`left:${x-5+i*3}%`));[523,784,1047].forEach(n=>playTone(n*(1+i*.25),.4,'triangle',.12));}));
+ }
  at(T,()=>birth(top));
  el.onclick=()=>{
   if(phase==='spin'){if(lv===5&&Date.now()-started<3000)return;el.style.filter='';birth(top);return;}
