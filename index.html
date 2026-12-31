@@ -2706,8 +2706,8 @@ const FLAG_KITS={
  BRA:R(0,0,20,20,'#009c3b')+P('M10 2L19 10L10 18L1 10Z','#ffdf00')+O(10,10,4,'#002776')
 };
 function flagKit(el,id,side,isGK){
- if(isGK){el.style.background=side===0?'#16a34a':'#7e22ce';}
- else{if(!FLAG_KITS[id])return;const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" preserveAspectRatio="none">${FLAG_KITS[id]}</svg>`;el.style.background=`url("data:image/svg+xml,${encodeURIComponent(svg)}") center/100% 100%`;}
+ if(isGK){el.style.borderColor='#7CFF00';el.style.borderWidth='3px';}
+ {if(!FLAG_KITS[id])return;const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" preserveAspectRatio="none">${FLAG_KITS[id]}</svg>`;el.style.background=`url("data:image/svg+xml,${encodeURIComponent(svg)}") center/100% 100%`;}
  el.style.color='#fff';el.style.textShadow='0 0 2px #000,0 0 2px #000,0 0 3px #000';
 }
 function setupCourt(){
