@@ -2156,7 +2156,7 @@ function debitMoney(amount){const n=Number(amount);if(!S||!Number.isFinite(n)||n
 function load(){try{return JSON.parse(localStorage.getItem(SAVE_KEY))}catch(e){return null}}
 function closeModal(id){$(id).classList.add('hidden')}
 function showChampionBanner(title,teamName,subText=''){const existing=$('championBanner');if(existing)existing.remove();const banner=document.createElement('div');banner.id='championBanner';banner.className='panel';banner.style.cssText='border:2px solid var(--gold);background:linear-gradient(135deg,#2b220a,#142238);text-align:center;padding:18px;margin:12px 0';banner.innerHTML=`<div style="font-size:13px;color:var(--gold);font-weight:800;letter-spacing:1px">${title}</div><div style="font-size:28px;font-weight:900;margin:6px 0">🥇 ${teamName}！</div><div class="small muted">${subText}</div>`;$('game').prepend(banner);}
-function resetGame(){cancelCoinToss();if(!confirm('セーブデータと進行状況をすべてリセットしますか？'))return;clearMatchTimers();live=null;S=null;skipping=false;clearSave();const banner=$('championBanner');if(banner)banner.remove();$('headerEmblem').innerHTML='';$('matchResult').classList.add('hidden');$('game').classList.add('hidden');$('clubName').value='';openTutorial();}
+function resetGame(){cancelCoinToss();if(!confirm('セーブデータと進行状況をすべてリセットしますか？'))return;clearMatchTimers();live=null;S=null;skipping=false;clearSave();window.gemReset?.();const banner=$('championBanner');if(banner)banner.remove();$('headerEmblem').innerHTML='';$('matchResult').classList.add('hidden');$('game').classList.add('hidden');$('clubName').value='';openTutorial();}
 function startGame(){ensureAudio();let n=$('clubName').value.trim();if(!n){alert('クラブ名を入力してください');return}const startDiv=Number($('startDivision').value)||1;S=initialState(n,$('clubColor').value||'#2878d0',getSetupEmblemConfig(),startDiv);$('tutorialScreen').classList.add('hidden');$('setup').classList.add('hidden');$('game').classList.remove('hidden');save();refresh();showPage('home');}
 function own(){return S.clubs[0]}
 function playerById(id){return S&&Array.isArray(S.players)?S.players.find(p=>p.id===id):null}
@@ -4678,7 +4678,7 @@ daily();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)daily();});
 
 // お正月ログインボーナス
-if(!G.bonus){
+function nyShow(){if(G.bonus)return;
  const o=over('ny',`<div class="rgsun">🌅</div><h1>明けまして<br>おめでとう！</h1>
  <p style="font-size:18px;font-weight:900;text-shadow:0 2px 6px #000">今年も<br><span style="color:#ffe45c;font-size:22px">HANDBALL ROAD TO WORLD</span><br>をよろしくお願いします！</p>
  <div style="font-size:42px">🎍🐑🤾🎍</div>
@@ -4686,6 +4686,8 @@ if(!G.bonus){
  <button class="y">受け取る 🎉</button>`+Array.from({length:18},(_,i)=>`<span class="rgf" style="left:${i*5.6}%;animation-delay:-${(i*.7)%4}s">${['🌸','✨','🎊','💛'][i%4]}</span>`).join(''));
  o.querySelector('button').onclick=()=>{if(!G.bonus){G.bonus=true;G.gem+=3000;put();draw();}o.remove();};
 }
+nyShow();
+window.gemReset=()=>{G={gem:0,bonus:false,claimed:{},st:{}};put();draw();daily();nyShow();};
 })();
 </script>
 <script>
@@ -4710,7 +4712,7 @@ function lists(){
   u.innerHTML=d.map(x=>`<div class="ulh" style="--r:${C[x.r]}"><span>${x.r}</span><span>${x.note}${x.ovr?'・OVR '+x.ovr:''}</span></div>`+x.list.map(h=>`<div class="ulr" style="--r:${C[x.r]}"><span>${h.flag||'🇯🇵'} ${h.name}</span><span>${h.pos}・${h.rating||x.ovr}</span></div>`).join('')).join('');});
 }
 {const st=document.createElement('style');let css=`
-html body #gacha .gbody>:not(.ul){display:none!important}
+html body #gacha .gtab .gbody>:not(.ul){display:none!important}
 html body #gacha .gbody>div:has(#ultimateHistoryBox){display:block!important}
 .ulh,.ulr{display:flex;justify-content:space-between;gap:8px;align-items:center;border-left:5px solid var(--r);padding:8px 10px}
 .ulh{margin-top:12px;font-weight:900;color:var(--r);font-size:17px;background:#ffffff12;border-radius:0 8px 8px 0}
