@@ -3874,9 +3874,14 @@ const GX=[
 #gx .r{clip-path:polygon(52% 0,100% 0,100% 100%,50% 100%,44% 72%,58% 48%,42% 28%)}
 #gx.open .l{transform:translate(-90vw,30vh) rotate(-200deg);opacity:0}
 #gx.open .r{transform:translate(90vw,30vh) rotate(200deg);opacity:0}
+#gx .gxball .base{fill:#f6f7f9}#gx .gxball .patch{fill:#1c2a44}#gx .gxball .seam{stroke:#1c2a44}#gx .gxball .logo{fill:#121a2b}
+#gx[data-lv="1"] .gxball .base{fill:#d9fbe4}#gx[data-lv="2"] .gxball .base{fill:#ffe3c7}#gx[data-lv="3"] .gxball .base{fill:#ffedb0}
+#gx[data-lv="1"] .gxball .patch,#gx[data-lv="2"] .gxball .patch,#gx[data-lv="3"] .gxball .patch{fill:var(--c)}
+#gx[data-lv="4"] .gxball .base{fill:#e3122f}#gx[data-lv="4"] .gxball .patch{fill:#6d0414}#gx[data-lv="4"] .gxball .seam{stroke:#fff}#gx[data-lv="4"] .gxball .logo{fill:#fff}
+#gx.rb .gxball .base{fill:url(#gxRain-l);animation:gxHue 1s linear infinite}#gx.rb .gxball .r .base{fill:url(#gxRain-r)}#gx.rb .gxball .patch{fill:#ffffff66}#gx.rb .gxball .seam{stroke:#fff}#gx.rb .gxball .logo{fill:#fff;stroke:#000;stroke-width:.5}
 #gx .crack{fill:none;stroke:#fff;stroke-width:3;opacity:0}
 #gx.cracked .crack{opacity:1;filter:drop-shadow(0 0 6px var(--c))}
-#gx .born{width:min(80vw,380px);transform:scale(0);fill:#000;filter:drop-shadow(0 0 6px var(--c)) drop-shadow(0 0 30px var(--c))}
+#gx .born{width:min(80vw,380px);transform:scale(0);filter:drop-shadow(0 0 6px var(--c)) drop-shadow(0 0 30px var(--c))}
 #gx.open .born{animation:gxBorn 1s .1s cubic-bezier(.2,1.5,.4,1) forwards}
 #gx .info{left:0;right:0;bottom:12vh;text-align:center;color:#fff;text-shadow:0 2px 8px #000,0 0 20px var(--c);font-weight:900}
 #gx .info div{opacity:0;animation:gxIn .35s forwards}
@@ -3892,7 +3897,7 @@ const GX=[
 #gx .shout{top:14vh;left:0;right:0;text-align:center;font-size:13vw;font-weight:900;color:#fff;text-shadow:0 0 12px var(--c),0 0 40px var(--c);animation:gxIn .3s,gxOut .4s 1.2s forwards}
 #gx.rb .bg{background:repeating-conic-gradient(#ff3b3b 0 4deg,#0000 4deg 9deg,#ff9f1c 9deg 13deg,#0000 13deg 18deg,#ffe600 18deg 22deg,#0000 22deg 27deg,#2ee66b 27deg 31deg,#0000 31deg 36deg,#22d3ee 36deg 40deg,#0000 40deg 45deg,#4f7cff 45deg 49deg,#0000 49deg 54deg,#c04bff 54deg 58deg,#0000 58deg 63deg);opacity:.9!important;animation-duration:5s}
 #gx.rb .gxball{animation:gxRb .7s linear infinite}
-#gx.rb .gxball .p,#gx.rb .bit,#gx.rb .shard{fill:#ff3b3b;filter:hue-rotate(0);animation-name:gxHue;animation-duration:.8s;animation-iteration-count:infinite}
+#gx.rb .bit,#gx.rb .shard{fill:#ff3b3b;filter:hue-rotate(0);animation-name:gxHue;animation-duration:.8s;animation-iteration-count:infinite}
 #gx.rb .shard{background:#ff3b3b;animation-name:gxFly,gxHue;animation-duration:1.2s,.6s;animation-iteration-count:1,infinite}
 #gx.rb .bit{animation-name:gxFall,gxHue;animation-duration:2.5s,.8s;animation-iteration-count:1,infinite}
 #gx.rb .ring,#gx.rb .bolt,#gx.rb .shout{animation:gxRing .9s ease-out forwards,gxHue .5s linear infinite}
@@ -3913,8 +3918,42 @@ const GX=[
 @keyframes gxFly{to{transform:rotate(var(--a)) translateX(75vw);opacity:0}}
 @keyframes gxQuake{50%{transform:translate(9px,-7px)}}`;document.head.appendChild(s);})();
 
-const gxBall=cls=>`<svg class="${cls}" viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" fill="#f4f7fc"/><g class="p" fill="#1d5fd1"><path d="M8 26C30 34 44 24 52 1 34 2 18 11 8 26Z"/><path d="M99 46C74 40 60 52 62 70 76 70 90 62 99 46Z"/><path d="M14 82C18 60 36 54 50 66 52 84 44 94 36 98 27 95 20 89 14 82Z"/><path d="M66 4C62 22 74 34 94 26 87 15 77 8 66 4Z"/></g><circle cx="50" cy="50" r="48" fill="none" stroke="#0b1b3a" stroke-width="2"/><path class="crack" d="M52 1 42 28 58 48 44 72 50 99M58 48 80 40M44 72 22 70"/></svg>`;
-const gxBorn='<svg class="born" viewBox="0 0 100 120" style="overflow:visible"><g stroke="#000" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"><path stroke-width="22" d="M52 46 48 70"/><path d="M58 44 74 32 74 14M46 44 28 52 16 42M46 72 32 90 40 108M52 72 66 88 54 106"/></g><circle cx="50" cy="26" r="11"/><circle cx="74" cy="7" r="9"/></svg>';
+// ハンドボール（オリジナルデザイン）。色はレア度で変わる
+const gxBall=cls=>`<svg class="${cls}" viewBox="0 0 100 100"><defs><linearGradient id="gxRain-${cls}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3b3b"/><stop offset=".2" stop-color="#ff9f1c"/><stop offset=".4" stop-color="#ffe600"/><stop offset=".55" stop-color="#2ee66b"/><stop offset=".7" stop-color="#22d3ee"/><stop offset=".85" stop-color="#4f7cff"/><stop offset="1" stop-color="#c04bff"/></linearGradient><radialGradient id="gxShade-${cls}" cx=".36" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".42"/></radialGradient><pattern id="gxDot-${cls}" width="3" height="3" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r=".8" fill="#000" opacity=".09"/></pattern><clipPath id="gxClip-${cls}"><circle cx="50" cy="50" r="49"/></clipPath></defs>
+<g clip-path="url(#gxClip-${cls})"><circle class="base" cx="50" cy="50" r="49"/>
+<g class="patch"><path d="M36 3 50 12 64 3 57-3 43-3Z"/><path d="M84 24 81 40 93 50 102 40 98 26Z"/><path d="M16 24 19 40 7 50-2 40 2 26Z"/><path d="M69 80 54 86 56 103 76 96 80 84Z"/><path d="M31 80 46 86 44 103 24 96 20 84Z"/></g>
+<g class="seam" fill="none" stroke-width="1.3" stroke-linejoin="round"><path d="M50 27 72 43 64 69H36L28 43Z"/><path d="M50 27V12M72 43 81 40M64 69 69 80M36 69 31 80M28 43 19 40M36 3 50 12 64 3M84 24 81 40 93 50M16 24 19 40 7 50M69 80 54 86 56 103M31 80 46 86 44 103M46 86H54M64 3 84 24M36 3 16 24M93 50 80 84 69 80M7 50 20 84 31 80"/></g>
+<circle cx="50" cy="50" r="49" fill="url(#gxDot-${cls})"/><circle cx="50" cy="50" r="49" fill="url(#gxShade-${cls})"/></g>
+<g class="logo" text-anchor="middle" font-weight="900" font-style="italic" font-family="'Metal Mania',Impact,sans-serif"><text x="50" y="47" font-size="8">HANDBALL</text><text x="50" y="58" font-size="12">GOD</text><text x="50" y="65" font-size="4.5">SIZE 3</text></g>
+<circle cx="50" cy="50" r="48.5" fill="none" stroke="#0b1b3a" stroke-width="1.4"/><path class="crack" d="M52 1 42 28 58 48 44 72 50 99M58 48 80 40M44 72 22 70"/></svg>`;
+
+// 国旗（30×20）
+const gxBand=(cols,vert)=>cols.map((c,i)=>vert?`<rect x="${i*30/cols.length}" width="${30/cols.length+.1}" height="20" fill="${c}"/>`:`<rect y="${i*20/cols.length}" width="30" height="${20/cols.length+.1}" fill="${c}"/>`).join('');
+const gxBox=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
+const gxCross=(bg,c,c2)=>gxBox(0,0,30,20,bg)+gxBox(9,0,5,20,c)+gxBox(0,7.5,30,5,c)+(c2?gxBox(10.25,0,2.5,20,c2)+gxBox(0,8.75,30,2.5,c2):'');
+const gxFlags={
+ JP:gxBox(0,0,30,20,'#fff')+'<circle cx="15" cy="10" r="6" fill="#bc002d"/>',
+ DK:gxCross('#c8102e','#fff'),SE:gxCross('#006aa7','#fecc00'),NO:gxCross('#ba0c2f','#fff','#00205b'),IS:gxCross('#02529c','#fff','#dc1e35'),
+ FR:gxBand(['#0055a4','#fff','#ef4135'],1),DE:gxBand(['#000','#dd0000','#ffce00']),NL:gxBand(['#ae1c28','#fff','#21468b']),HU:gxBand(['#ce2939','#fff','#477050']),
+ PL:gxBand(['#fff','#dc143c']),
+ ES:gxBox(0,0,30,20,'#aa151b')+gxBox(0,5,30,10,'#f1bf00'),
+ HR:gxBand(['#ff0000','#fff','#171796'])+[0,1,2,3,4,5].map(i=>gxBox(12+(i%3)*2,6+Math.floor(i/3)*3,2,3,i%2?'#fff':'#ff0000')).join(''),
+ SI:gxBand(['#fff','#005da4','#ed1c24'])+'<path d="M5 3H11V8Q11 11 8 12 5 11 5 8Z" fill="#005da4" stroke="#ed1c24" stroke-width=".6"/>',
+ PT:gxBox(0,0,12,20,'#006600')+gxBox(12,0,18,20,'#ff0000')+'<circle cx="12" cy="10" r="4" fill="#ffcc00"/>',
+ EG:gxBand(['#ce1126','#fff','#000'])+'<circle cx="15" cy="10" r="2.5" fill="#c09300"/>',
+ KR:gxBox(0,0,30,20,'#fff')+'<circle cx="15" cy="10" r="5" fill="#0047a0"/><path d="M10 10A5 5 0 0 1 20 10A2.5 2.5 0 0 1 15 10A2.5 2.5 0 0 0 10 10Z" fill="#cd2e3a"/><path d="M5 6 8 2M22 2 25 6M5 14 8 18M22 18 25 14" stroke="#000" stroke-width="2"/>',
+ BR:gxBox(0,0,30,20,'#009b3a')+'<path d="M15 2 28 10 15 18 2 10Z" fill="#fedf00"/><circle cx="15" cy="10" r="4.5" fill="#002776"/>',
+ MK:gxBox(0,0,30,20,'#d20000')+'<path d="M0 0H5L15 10 25 0H30L15 10 30 20H25L15 10 5 20H0L15 10ZM13 0H17L15 10ZM13 20H17L15 10ZM0 8V12L15 10ZM30 8V12L15 10Z" fill="#ffe600"/><circle cx="15" cy="10" r="3.5" fill="#ffe600" stroke="#d20000" stroke-width=".8"/>',
+ CH:gxBox(0,0,30,20,'#da291c')+gxBox(13,4,4,12,'#fff')+gxBox(9,8,12,4,'#fff')
+};
+// 選手名の先頭の国旗から、国旗もようの人型シルエットを作る
+function gxBorn(card){
+ const f=Array.from((card.children[1]?.textContent||'').trim()).slice(0,2);
+ const code=f.map(ch=>String.fromCharCode(ch.codePointAt(0)-0x1F1E6+65)).join('');
+ const flag=gxFlags[code]||gxBox(0,0,30,20,'#8aa0bd');
+ const body=c=>`<g stroke="${c}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"><path stroke-width="22" d="M52 46 48 70"/><path d="M58 44 74 32 74 14M46 44 28 52 16 42M46 72 32 90 40 108M52 72 66 88 54 106"/></g><circle cx="50" cy="26" r="11" fill="${c}"/><circle cx="74" cy="7" r="9" fill="${c}"/>`;
+ return `<svg class="born" viewBox="0 0 100 120" style="overflow:visible"><defs><mask id="gxMan" maskUnits="userSpaceOnUse" x="0" y="-10" width="100" height="130">${body('#fff')}</mask></defs><g mask="url(#gxMan)"><svg x="11" y="-2" width="73" height="115" viewBox="0 0 30 20" preserveAspectRatio="none">${flag}</svg></g></svg>`;
+}
 
 function gxPlay(cards){
  $('gx')?.remove();
@@ -3926,9 +3965,8 @@ function gxPlay(cards){
  const at=(ms,fn)=>timers.push(setTimeout(fn,ms));
  const stop=()=>{timers.forEach(clearTimeout);timers=[];};
  const add=(cls,css='',html='')=>{const x=document.createElement('div');x.className=cls;x.style.cssText=css;x.innerHTML=html;el.appendChild(x);return x;};
- const color=lv=>{el.style.setProperty('--c',lv===5?'#ff3b3b':GX[lv].c);el.classList.toggle('rb',lv===5);};
+ const color=lv=>{el.style.setProperty('--c',lv===5?'#ff3b3b':GX[lv].c);el.dataset.lv=lv;el.classList.toggle('rb',lv===5);};
  const ring=()=>add('ring');
- const shout=t=>add('shout','',t);
  const flash=()=>add('flash');
  const quake=()=>{el.classList.remove('quake');void el.offsetWidth;el.classList.add('quake');navigator.vibrate?.([150,60,200]);};
  const party=lv=>{for(let i=0;i<lv*30;i++)add('bit',`left:${Math.random()*100}%;background:${lv===5?`hsl(${i*37},95%,60%)`:[GX[lv].c,'#fff'][i%2]};animation-duration:${1.5+Math.random()*2}s;animation-delay:${Math.random()}s`);};
@@ -3939,7 +3977,7 @@ function gxPlay(cards){
  };
  const birth=item=>{
   stop();phase='show';color(item.lv);
-  el.innerHTML=`<div class="bg" style="opacity:${[0,.15,.25,.4,.55,.7][item.lv]}"></div><div class="gxball">${gxBall('l')}${gxBall('r')}</div>${gxBorn}<div class="hint">タップで次へ</div>`;
+  el.innerHTML=`<div class="bg" style="opacity:${[0,.15,.25,.4,.55,.7][item.lv]}"></div><div class="gxball">${gxBall('l')}${gxBall('r')}</div>${gxBorn(item.card)}<div class="hint">タップで次へ</div>`;
   void el.offsetWidth;el.classList.add('cracked','open');
   flash();info(item);
   if(item.lv>=2)party(item.lv);
@@ -3966,13 +4004,13 @@ function gxPlay(cards){
  }
  if(lv>=4){
   at(T*.57,()=>{el.style.filter='brightness(0)';playTone(50,1,'sine',.2);});
-  at(T*.65,()=>{el.style.filter='';tint(4);quake();ring();shout('激アツ!!');});
+  at(T*.65,()=>{el.style.filter='';tint(4);quake();ring();});
   [.69,.73,.77,.81].forEach((p,i)=>at(T*p,()=>{quake();ring();add('bolt',`left:${12+i*24}%`);playTone(90+i*60,.5,'sawtooth',.14,0,30);}));
   for(let t=T*.65;t<T;t+=350)at(t,()=>{ring();playTone(200+(t/T)**3*900,.2,'square',.06);});
-  if(lv===4)at(T*.87,()=>{tint(4);quake();party(3);shout('UR確定!!');});
+  if(lv===4)at(T*.87,()=>{tint(4);quake();party(3);});
  }
  if(lv===5){
-  at(T*.85,()=>{tint(5);quake();party(5);shout('神、降臨');for(let k=0;k<30;k++)add('shard',`--a:${k*12}deg`);});
+  at(T*.85,()=>{tint(5);quake();party(5);for(let k=0;k<30;k++)add('shard',`--a:${k*12}deg`);});
   [.88,.91,.94,.97].forEach((p,i)=>at(T*p,()=>{flash();quake();ring();party(2);[20,50,80].forEach(x=>add('bolt',`left:${x-5+i*3}%`));[523,784,1047].forEach(n=>playTone(n*(1+i*.25),.4,'triangle',.12));}));
  }
  at(T,()=>birth(top));
@@ -3991,7 +4029,7 @@ function gxPlay(cards){
 // ===== 演出プレビュー（お金も選手も変化しない） =====
 (()=>{
  const page=$('gacha');if(!page)return;
- const sample=(cls,ovr)=>{const c=document.createElement('div');c.className='gacha-card '+cls;c.innerHTML=`<div><span class="rating">${ovr}</span></div><div>🤾 サンプル選手</div><div>演出プレビュー</div>`;return c;};
+ const sample=(cls,ovr)=>{const c=document.createElement('div');c.className='gacha-card '+cls;c.innerHTML=`<div><span class="rating">${ovr}</span></div><div>🇯🇵 サンプル選手</div><div>演出プレビュー</div>`;return c;};
  const ranks=[['通常','',80],['A','a',100],['SR','sr',103],['SSR','ssr',110],['UR','ur',125],['Z','got-z',130]];
  const box=document.createElement('details');box.className='gbox';
  box.innerHTML='<summary>🎬 演出プレビュー（無料）</summary><div class="gbody" style="display:flex;flex-wrap:wrap;gap:8px"></div>';
