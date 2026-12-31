@@ -1845,11 +1845,11 @@ function pullRisingGacha(count){
     const tier=rollRisingTier(forceSR);
     let tpl;
     if(tier==='SSR'){
-      tpl=pick(GACHA_SSR.filter(p=>p.nationality==='JP'))||pick(GACHA_SSR);
+      tpl=pickNew(GACHA_SSR.filter(p=>p.nationality==='JP'))||pickNew(GACHA_SSR);
     }else if(tier==='SR'){
-      tpl=pick(GACHA_SR.filter(p=>p.nationality==='JP'))||pick(GACHA_SR);
+      tpl=pickNew(GACHA_SR.filter(p=>p.nationality==='JP'))||pickNew(GACHA_SR);
     }else{
-      const base=pick(youngPool)||pick(S.players.filter(p=>p.nationality==='JP'));
+      const base=pickNew(youngPool)||pick(S.players.filter(p=>p.nationality==='JP'));
       tpl={name:base.name,pos:base.pos,nationality:'JP',flag:'🇯🇵',trait:base.trait||'normal',rating:Math.min(92,base.rating+rnd(0,4)),age:base.age||20};
     }
     // 既存選手処理（簡易：同名は強化 or 新規）
@@ -1934,10 +1934,10 @@ function pullJapanNationalGacha(count){
   for(let i=0;i<count;i++){
     const tier=rollJapanNationalTier();
     let tpl;
-    if(tier==='UR')tpl=pick(JP_NATIONAL_UR);
-    else if(tier==='SSR')tpl=pick(JP_NATIONAL_SSR);
-    else if(tier==='SR')tpl=pick(JP_NATIONAL_SR);
-    else tpl=pick(JP_NATIONAL_A);
+    if(tier==='UR')tpl=pickNew(JP_NATIONAL_UR);
+    else if(tier==='SSR')tpl=pickNew(JP_NATIONAL_SSR);
+    else if(tier==='SR')tpl=pickNew(JP_NATIONAL_SR);
+    else tpl=pickNew(JP_NATIONAL_A);
     // ガチャ版は常に別個体として追加（既存選手は残す）
     const newPlayer={
       id:S.nextPlayerId++,
@@ -1969,7 +1969,7 @@ function pullJapanNationalGacha(count){
   }
   $('japanNationalResults').innerHTML=results.map(r=>`<div class="clubcard gacha-card ${r.tier.toLowerCase()}"><div class="row between"><span class="pill ${r.tier==='UR'?'gold':r.tier==='SSR'?'purple':r.tier==='SR'?'cyan':r.tier==='A'?'a-green':''}">${r.tier}</span><span class="rating">${r.rating}</span></div><div style="font-size:16px;font-weight:900;margin:8px 0 4px">${r.flag} ${r.name}</div><div class="small muted">${posPill(r.pos)} · ${r.note}</div></div>`).join('');
   if(bestTier==='UR'&&bestItem){
-    sfxGoal();$('gachaCutin').className='gacha-cutin ssr';$('gachaCutinTier').textContent='🇯🇵 UR · OVR125';$('gachaCutinName').textContent=`${bestItem.flag} ${bestItem.name}`;$('gachaCutinSub').textContent=`${bestItem.pos} / OVR ${bestItem.rating}`;$('gachaCutin').classList.remove('hidden');
+    sfxGoal();$('gachaCutin').className='gacha-cutin ssr ur';$('gachaCutinTier').textContent='🇯🇵 UR · OVR125';$('gachaCutinName').textContent=`${bestItem.flag} ${bestItem.name}`;$('gachaCutinSub').textContent=`${bestItem.pos} / OVR ${bestItem.rating}`;$('gachaCutin').classList.remove('hidden');
   }else if(bestTier==='SSR'&&bestItem){
     sfxPromote();$('gachaCutin').className='gacha-cutin ssr';$('gachaCutinTier').textContent='🇯🇵 SSR';$('gachaCutinName').textContent=`${bestItem.flag} ${bestItem.name}`;$('gachaCutinSub').textContent=`${bestItem.pos} / OVR ${bestItem.rating}`;$('gachaCutin').classList.remove('hidden');
   }
@@ -2021,11 +2021,11 @@ function pullGacha(count){
     const forceSR=(count===10&&i===9&&!results.some(x=>x.tier==='SSR'||x.tier==='SR'));
     const tier=rollGachaTier(forceSR);
     let tpl;
-    if(tier==='SSR'){tpl=pick(GACHA_SSR);}
-    else if(tier==='SR'){tpl=pick(GACHA_SR);}
+    if(tier==='SSR'){tpl=pickNew(GACHA_SSR);}
+    else if(tier==='SR'){tpl=pickNew(GACHA_SR);}
     else{
       const pool=S.players.filter(p=>p.club!==0&&p.rating>=70&&p.rating<=86);
-      const base=pick(pool)||pick(S.players);
+      const base=pickNew(pool)||pick(S.players);
       tpl={name:base.name,pos:base.pos,nationality:base.nationality||'JP',flag:base.nationality==='JP'?'🇯🇵':'🌍',trait:base.trait||'normal',rating:base.rating,age:base.age||25};
     }
     let existing=S.players.find(p=>p.name===tpl.name&&p.club===0);
@@ -4104,17 +4104,19 @@ function gxPlay(cards){
  }
    // 途中で急に起きる確定演出（文字なし）
   const force=window.gxForce;window.gxForce=null;
-  const pshun=force==='pshun'||(!force&&lv>=4&&Math.random()<.5);
+  const pshun=force==='pshun'||(!force&&lv>=4);
   const reverse=force==='reverse'||(!force&&!pshun&&lv>=2&&Math.random()<[0,0,.35,.5,.6,.7][lv]);
   if(reverse){const t=first*(.35+Math.random()*.25);at(t,()=>{
     spin(first-t,-(10+lv*3),'cubic-bezier(.2,.6,.4,1)');flash();quake();ring();playTone(1400,.6,'sawtooth',.12,0,120);});}
-  if(pshun)at(1600+Math.random()*700,()=>{
+  if(pshun)at(900,()=>{
     stop();el.style.filter='';
     // ぷしゅん…と消える
-    ball.animate([{scale:'1'},{scale:'1.18',offset:.35},{scale:'0'}],{duration:450,fill:'forwards'});
-    bg.style.opacity=0;playTone(900,.45,'sine',.18,0,40);
+    ball.animate([{scale:'1'},{scale:'1.25',offset:.3},{scale:'0'}],{duration:220,easing:'cubic-bezier(.7,0,1,.5)',fill:'forwards'});
+    for(let i=0;i<36;i++)add('suck',`--a:${i*10}deg;animation-delay:${(i%3)*30}ms`);
+    at(220,()=>{add('pop');navigator.vibrate?.(60);});
+    bg.style.opacity=0;playTone(1800,.22,'sawtooth',.16,0,30);
     // 真っ暗のあと、急にUR/Zで出現
-    at(1500,()=>{color(lv);bg.style.opacity=.7;flash();quake();ring();
+    at(650,()=>{color(lv);bg.style.opacity=.7;flash();quake();ring();
       ball.animate([{scale:'0'},{scale:'1.45',offset:.6},{scale:'1'}],{duration:450,fill:'forwards'});
       spin(2200,lv===5?18:12,'linear');party(lv);
       for(let i=0;i<24;i++)add('shard',`--a:${i*15}deg`);
@@ -4246,7 +4248,7 @@ function renderGot(){
 function grantGot(slot){
  const hit=GOT_HITS[slot];
  if(!hit){
-  const base=pick(generateJapanNationalA().filter(x=>!S.players.some(p=>p.name===x.name)));
+  const base=pickNew(generateJapanNationalA().filter(x=>!S.players.some(p=>p.name===x.name)));
   const r=grantUltimatePlayer({name:base.name,pos:base.pos,nationality:'JP',flag:'🇯🇵',trait:base.trait,age:base.age,rating:rnd(75,90)},'COMMON');
   return {...r,tier:'通常'};
  }
@@ -4321,7 +4323,7 @@ const NY_HITS=[
  ...nyL('A','エリアス・エレフセン・オ・スキパグォトゥ:CB:🇫🇴,ニルス・リヒトライン:CB:🇩🇪,マルコ・グルギッチ:LB:🇩🇪,ブラジュ・ヤンツ:RW:🇸🇮,マリオ・ショシュタリッチ:RW:🇸🇮')];
 const NY_FREE=nyL('UR','アルパド・ステルビク:GK:🇪🇸,ケビン・メラー:GK:🇩🇰,ラーシュ・クリスチャンセン:LW:🇩🇰,ダニエル・ナルシス:LB:🇫🇷,ラウル・エントレリオス:CB:🇪🇸,ラスムス・ラウゲ:CB:🇩🇰,キム・アンデション:RB:🇸🇪,フランシスコ・コスタ:RB:🇵🇹,リュク・アバロ:RW:🇫🇷,ベルトラン・ジル:PV:🇫🇷');
 function nyGrant(h){
-  if(!h){const all=generateJapanNationalA(),rest=all.filter(x=>!S.players.some(p=>p.name===x.name)),b=pick(rest.length?rest:all);
+  if(!h){const all=generateJapanNationalA(),rest=all.filter(x=>!S.players.some(p=>p.name===x.name)),b=pickNew(rest.length?rest:all);
     const r=grantUltimatePlayer({name:b.name,pos:b.pos,nationality:'JP',flag:'🇯🇵',trait:b.trait,age:b.age,rating:rnd(75,90)},'COMMON');return{...r,tier:'通常',pos:b.pos,flag:'🇯🇵'};}
   const t=NY_T[h.tier],had=S.players.find(p=>p.name===h.name&&p.club===0),before=S.money;
   if(had&&had.rating>=t.r){S.money+=t.back;return{...h,rating:had.rating,note:`被り → 還元+${yen(t.back)}`};}
@@ -4516,7 +4518,8 @@ window.addGacha=(id,label,html)=>{
 };
 })();
 </script>
-<script>window.GEM='<svg viewBox="0 0 20 22" style="width:1em;height:1.1em;vertical-align:-.18em;margin-right:3px"><path d="M10 0 20 5.5v11L10 22 0 16.5v-11Z" fill="#ffc400"/><path d="M10 0 20 5.5 10 11 0 5.5Z" fill="#fff3a0"/><path d="M10 11 20 5.5v11L10 22Z" fill="#e89a00"/></svg>';</script>
+<style>.gem{width:1.45em;height:1.45em;vertical-align:-.35em;margin-right:3px;overflow:visible;filter:drop-shadow(0 0 3px #ffd000) drop-shadow(0 0 7px #ff9d00aa)}.gem .tw{animation:twk 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}.gem .tw2{animation-delay:.8s}@keyframes twk{0%,100%{opacity:.2;transform:scale(.5)}50%{opacity:1;transform:scale(1.15)}}#gemBar .gem{width:2.3em;height:2.3em;vertical-align:-.8em;margin-right:10px}@media(prefers-reduced-motion:reduce){.gem .tw{animation:none}}</style>
+<script>window.GEM='<svg class="gem" viewBox="-2 -2 28 28"><polygon points="12,1 22,6.5 17.5,9 12,6" fill="#ffe45c"/><polygon points="22,6.5 22,17.5 17.5,15 17.5,9" fill="#ff9d00"/><polygon points="22,17.5 12,23 12,18 17.5,15" fill="#e86f00"/><polygon points="12,23 2,17.5 6.5,15 12,18" fill="#ffb300"/><polygon points="2,17.5 2,6.5 6.5,9 6.5,15" fill="#ffd21f"/><polygon points="2,6.5 12,1 12,6 6.5,9" fill="#fffbd0"/><polygon points="12,6 17.5,9 17.5,15 12,18 6.5,15 6.5,9" fill="#ffc814"/><polygon points="12,6 17.5,9 6.5,15 6.5,9" fill="#fff08a"/><polygon points="12,8 14,9.2 8,12.6 8,10" fill="#fff" opacity=".85"/><polygon points="12,1 22,6.5 22,17.5 12,23 2,17.5 2,6.5" fill="none" stroke="#fff6b0" stroke-width=".9" stroke-linejoin="round"/><path class="tw" d="M20 -1Q20 4 25 4Q20 4 20 9Q20 4 15 4Q20 4 20 -1Z" fill="#fff"/><path class="tw tw2" d="M4 15.5Q4 19 7.5 19Q4 19 4 22.5Q4 19 0.5 19Q4 19 4 15.5Z" fill="#fff"/></svg>';</script>
 <script>
 // ===== ガチャ画面の統一デザイン =====
 (()=>{
@@ -4633,7 +4636,7 @@ page.parentNode.insertBefore(sec,page);
 const tab=document.createElement('button');tab.className='nav-sponsor';tab.dataset.page='mission';tab.textContent='🎯 ミッション';tab.onclick=()=>showPage('mission');
 document.querySelector('nav button[data-page="gacha"]').after(tab);
 window.gemOk=c=>{if(G.gem>=c)return true;alert(`レジンジェムが足りません！（必要：${c}）`);return false;};
-window.gemPay=c=>{if(!gemOk(c))return false;G.gem-=c;add('pull',c/300);put();draw();return true;};
+window.gemPay=c=>{if(!gemOk(c))return false;batch.clear();setTimeout(lists);G.gem-=c;add('pull',c/300);put();draw();return true;};
 function draw(){sync();document.querySelectorAll('.rgN').forEach(e=>e.textContent=G.gem.toLocaleString());
  const r=M.filter((m,i)=>ready(i)).length;
  $i('rgS').textContent=r?`受け取れる報酬が${r}件あります！`:'クリアするとジェムがもらえます';$i('rgAll').disabled=!r;
@@ -4685,5 +4688,46 @@ if(!G.bonus){
 }
 })();
 </script>
+<script>
+// ===== 当たり一覧の統一／レア度の色／10連の被り防止 =====
+const batch=new Set(),bkey=x=>x.name.split(' ')[0];
+function pickNew(list){const f=list.filter(x=>!batch.has(bkey(x))),a=f.length?f:list,x=a[Math.floor(Math.random()*a.length)];if(x)batch.add(bkey(x));return x;}
+for(const f of ['rollUltimateBox','rollUltimateBoxSpecial']){const o=window[f];window[f]=function(){let r;for(let i=0;i<30;i++){r=o();if(!batch.has(bkey(r.tpl)))break;}batch.add(bkey(r.tpl));return r;};}
+function lists(){
+ const C={Z:'#c04bff',UR:'#ff2b4e',SSR:'#facc15',SR:'#a855f7',A:'#22c55e','通常':'#94a3b8'};
+ const jp=a=>a.filter(x=>x.nationality==='JP');
+ // [レア度, 確率や人数, 選手, OVR]
+ const t=(r,note,list,ovr)=>({r,note,list,ovr});
+ const data={
+  ny:['Z','UR','SSR','SR','A'].map(r=>{const l=NY_HITS.filter(h=>h.tier===r);return t(r,l.length+'人',l,NY_T[r].r)}).concat(t('通常','ボックスの残り',[],'75〜90')),
+  god:GOT_TIERS.map(x=>t(x.tier,x.list.length+'人',x.list,x.rating)).concat(t('通常','270人',[],'75〜90')),
+  star:[t('SSR','1.2%',GACHA_SSR,110),t('SR','7%',GACHA_SR,103),t('通常','91.8%',[],'70〜86')],
+  rising:[t('SSR','0.8%',jp(GACHA_SSR),110),t('SR','8.2%',jp(GACHA_SR),103),t('通常','91%',[],'最大92')],
+  japan:[t('UR','0.8%',JP_NATIONAL_UR,125),t('SSR','2.7%',JP_NATIONAL_SSR),t('SR','8.5%',JP_NATIONAL_SR),t('A','88%',[],'98〜107')],
+  ult:[t('UR','激当たり 3/150',ULTIMATE_BLUE,120),t('SSR','超当たり 5/150',ULTIMATE_PURPLE,110),t('SR','大当たり 20/150',ULTIMATE_GOLD,105),t('通常','122/150',[])]};
+ document.querySelectorAll('#gacha .gtab').forEach(p=>{const d=data[p.dataset.g],body=p.querySelector('details.gbox .gbody');if(!d||!body)return;
+  let u=body.querySelector(':scope>.ul');if(!u){u=document.createElement('div');u.className='ul';body.prepend(u);}
+  u.innerHTML=d.map(x=>`<div class="ulh" style="--r:${C[x.r]}"><span>${x.r}</span><span>${x.note}${x.ovr?'・OVR '+x.ovr:''}</span></div>`+x.list.map(h=>`<div class="ulr" style="--r:${C[x.r]}"><span>${h.flag||'🇯🇵'} ${h.name}</span><span>${h.pos}・${h.rating||x.ovr}</span></div>`).join('')).join('');});
+}
+{const st=document.createElement('style');let css=`
+html body #gacha .gbody>:not(.ul){display:none!important}
+html body #gacha .gbody>div:has(#ultimateHistoryBox){display:block!important}
+.ulh,.ulr{display:flex;justify-content:space-between;gap:8px;align-items:center;border-left:5px solid var(--r);padding:8px 10px}
+.ulh{margin-top:12px;font-weight:900;color:var(--r);font-size:17px;background:#ffffff12;border-radius:0 8px 8px 0}
+.ulr{font-size:13px;border-bottom:1px solid #233754}.ulr span:last-child{white-space:nowrap;color:var(--r);font-weight:700}
+html body .gacha-cutin.ur{background:radial-gradient(circle,rgba(230,20,50,.95),rgba(40,0,6,.98))}
+html body .gacha-cutin.ur .gacha-cutin-box{border-color:#ff2b4e;box-shadow:0 0 70px #ff2b4e}
+html body .gacha-cutin.ur #gachaCutinTier{color:#ff8a9a!important}
+html body #ny.tUR{background:radial-gradient(circle,#c4102c,#2a0007)!important}`;
+for(const [sel,c,bg] of [['.ur,.uf-ultimate','#ff2b4e','#5c0a16'],['.ssr,.uf-super','#facc15','#4a3505'],['.sr,.uf-rare','#a855f7','#33125c'],['.a','#22c55e','#0c4a26']])
+ css+=sel.split(',').map(x=>'html body #gacha .gtab .clubcard.gacha-card'+x).join(',')+`{border:2px solid ${c}!important;background:linear-gradient(145deg,${bg},#10121a)!important;box-shadow:0 0 14px ${c}66!important}`;
+st.textContent=css;document.head.appendChild(st);}
+lists();
+document.querySelectorAll('#gacha details.gbox').forEach(d=>d.addEventListener('toggle',lists));
+</script>
+<style>#gx .suck{left:50%;top:50%;width:110px;height:4px;margin-top:-2px;border-radius:4px;background:linear-gradient(90deg,#fff,transparent);box-shadow:0 0 10px #fff8;transform-origin:0 50%;pointer-events:none;animation:gxSuck .22s cubic-bezier(.6,0,1,.5) both}
+#gx .pop{left:50%;top:50%;width:24px;height:24px;margin:-12px;border-radius:50%;background:#fff;box-shadow:0 0 40px 18px #fff;pointer-events:none;animation:gxPop .25s ease-out both}
+@keyframes gxSuck{from{transform:rotate(var(--a)) translateX(70vmax) scaleX(2.5)}to{transform:rotate(var(--a)) translateX(0) scaleX(0);opacity:0}}
+@keyframes gxPop{from{transform:scale(1.6)}to{transform:scale(0);opacity:0}}</style>
 </body>
 </html>
