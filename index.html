@@ -1581,7 +1581,7 @@ function rebuildDivisionFixtures(){
 }
 function ensureSafeState(){
   if(!S||!Array.isArray(S.clubs)||!Array.isArray(S.players)||!S.clubs[0]||!Array.isArray(S.clubs[0].players))return false;
-  S.money=Math.max(0,Number.isFinite(Number(S.money))?Number(S.money):0);
+  S.money=Number.isFinite(Number(S.money))?Number(S.money):0;
   if(!Array.isArray(S.news))S.news=[];if(!Array.isArray(S.history))S.history=[];if(!Array.isArray(S.sponsors))S.sponsors=[];
   if(!Array.isArray(S.hallOfFame))S.hallOfFame=[];if(!Array.isArray(S.standingsHistory))S.standingsHistory=[];
   if(!Array.isArray(S.cupHistory))S.cupHistory=[];if(!Array.isArray(S.gachaHistory))S.gachaHistory=[];
@@ -2056,9 +2056,9 @@ function openSaveDB(){return new Promise((resolve,reject)=>{if(!('indexedDB' in 
 async function writeSave(data){try{const db=await openSaveDB();await new Promise((resolve,reject)=>{const tx=db.transaction(SAVE_DB_STORE,'readwrite');tx.objectStore(SAVE_DB_STORE).put(data,SAVE_DB_KEY);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error('DB write failed'));tx.onabort=()=>reject(tx.error||new Error('DB write aborted'));});db.close();return true;}catch(e){try{localStorage.setItem(SAVE_KEY,JSON.stringify(data));return true;}catch(_){return false;}}}
 async function readSave(){try{const db=await openSaveDB();const data=await new Promise((resolve,reject)=>{const tx=db.transaction(SAVE_DB_STORE,'readonly');const req=tx.objectStore(SAVE_DB_STORE).get(SAVE_DB_KEY);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});db.close();if(data)return data;}catch(e){}try{return JSON.parse(localStorage.getItem(SAVE_KEY));}catch(e){return null;}}
 async function clearSave(){try{const db=await openSaveDB();await new Promise((resolve,reject)=>{const tx=db.transaction(SAVE_DB_STORE,'readwrite');tx.objectStore(SAVE_DB_STORE).delete(SAVE_DB_KEY);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});db.close();}catch(e){}try{localStorage.removeItem(SAVE_KEY);}catch(e){}}
-function save(){if(!S)return;S.money=Math.max(0,Number.isFinite(Number(S.money))?Number(S.money):0);const snapshot=JSON.parse(JSON.stringify(S));return writeSave(snapshot);}
+function save(){if(!S)return;S.money=Number.isFinite(Number(S.money))?Number(S.money):0;const snapshot=JSON.parse(JSON.stringify(S));return writeSave(snapshot);}
 async function saveQuick(){if(!S){alert('セーブできるゲームデータがありません。');return;}const ok=await save();alert(ok?'💾 セーブしました！次回もこの続きから遊べます。':'セーブできませんでした。端末の空き容量またはブラウザの保存設定を確認してください。');}
-function debitMoney(amount){const n=Number(amount);if(!S||!Number.isFinite(n)||n<0)return false;const balance=Math.max(0,Number(S.money)||0);if(balance<n)return false;S.money=balance-n;return true;}
+function debitMoney(amount){const n=Number(amount);if(!S||!Number.isFinite(n)||n<0)return false;const balance=Number(S.money)||0;if(balance<n)return false;S.money=balance-n;return true;}
 function load(){try{return JSON.parse(localStorage.getItem(SAVE_KEY))}catch(e){return null}}
 function closeModal(id){$(id).classList.add('hidden')}
 function showChampionBanner(title,teamName,subText=''){const existing=$('championBanner');if(existing)existing.remove();const banner=document.createElement('div');banner.id='championBanner';banner.className='panel';banner.style.cssText='border:2px solid var(--gold);background:linear-gradient(135deg,#2b220a,#142238);text-align:center;padding:18px;margin:12px 0';banner.innerHTML=`<div style="font-size:13px;color:var(--gold);font-weight:800;letter-spacing:1px">${title}</div><div style="font-size:28px;font-weight:900;margin:6px 0">🥇 ${teamName}！</div><div class="small muted">${subText}</div>`;$('game').prepend(banner);}
@@ -2110,19 +2110,32 @@ function renewContract(id,fee){const p=playerById(id);if(!p||p.club!==0||!debitM
 function renderAllPlayers(){let q=($('allPlayerSearch').value||'').toLowerCase(),pos=$('allPosFilter').value,clubFilter=$('allClubFilter').value;let list=[...S.players].filter(p=>{if(q&&!p.name.toLowerCase().includes(q))return false;if(pos&&p.pos!==pos)return false;if(clubFilter==='own'&&p.club!==0)return false;if(clubFilter==='free'&&p.club!==null)return false;return true;}).sort((a,b)=>(a.club===0?-1:1)-(b.club===0?-1:1)||b.rating-a.rating);const cost=upgradeCost();$('allPlayerRows').innerHTML=list.slice(0,250).map(p=>{let u=p.upgrades||0,clubName=p.club===null?'フリー':(clubById(p.club)?.name||'-'),tr=traitById(p.trait);let btn=p.club!==0?'<span class="small muted">-</span>':(u>=MAX_UPGRADE||p.rating>=110?'<span class="pill gold">MAX</span>':`<button class="cyan" style="padding:4px 8px;font-size:11px" ${S.money<cost?'disabled':''} onclick="upgradePlayer(${p.id})">+1 (${yen(cost)})</button>`);return `<tr><td><a href="javascript:void(0)" style="color:#7dd3fc;font-weight:700;text-decoration:none" onclick="openPlayerModal(${p.id})">${p.name}</a>${capTag(p)}${p.club===0?' <span class="pill green">自</span>':''}</td><td>${posPill(p.pos)}</td><td><span class="pill purple">${tr.label}</span></td><td class="small">${clubName}</td><td>${condPill(p)}</td><td>${p.contract||1}年</td><td class="${ratingClass(p.rating)}">${p.rating}</td><td>${btn}</td></tr>`;}).join('')||'<tr><td colspan="8" class="muted">該当する選手がいません。</td></tr>';}
 function upgradePlayer(id){let p=playerById(id);if(!p||p.club!==0)return;p.upgrades=p.upgrades||0;const cost=upgradeCost();if(p.upgrades>=MAX_UPGRADE||p.rating>=110||!debitMoney(cost))return;p.upgrades++;p.rating=Math.min(110,p.rating+1);refresh();renderAllPlayers();renderTeam();}
 
+function stadiumArt(lv){
+const R=(x,y,w,h,c,e='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" ${e}/>`,O=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+let s=R(0,0,200,104,lv>=8?'#14103a':lv>=5?'#1e1b4b':'#0b192c');
+if(lv>=9)for(let i=0;i<26;i++)s+=O((i*53)%200,(i*17)%24,.8,'#fff');
+const rows=Math.min(lv,7),colors=['#64748b','#38bdf8','#34d399','#f87171','#c084fc','#fbbf24','#f1f5f9'];
+for(let i=rows-1;i>=0;i--){const x=42-i*6,y=56-i*6,w=200-2*x;s+=R(x,y,w,6,'#1e293b');for(let k=x+3;k<x+w-2;k+=5)s+=O(k,y+3,1.7,colors[lv<4?0:(Math.floor(k/(lv>=8?5:25))+i)%colors.length]);}
+if(lv>=2)for(let i=0;i<Math.min(lv,7);i++)s+=R(34-i*5,62+i*2,7,34-i*2,'#27476e')+R(159+i*5,62+i*2,7,34-i*2,'#27476e');
+s+=R(42,62,116,38,lv>=6?'#2474c6':lv>=3?'#c98a45':'#8b6b4a',`stroke="${lv>=10?'#facc15':'#fff'}" stroke-width="${lv>=10?2.5:1.5}"`);
+const z=lv>=4?'#f08a24':'none';
+s+=`<path d="M42 68Q68 81 42 94Z M158 68Q132 81 158 94Z" fill="${z}" stroke="#fff"/><path d="M100 62V100" stroke="#fff"/>`;
+if(lv>=3)s+=R(38,75,4,12,'#ef4444')+R(158,75,4,12,'#ef4444');
+if(lv>=6)s+=`<circle cx="100" cy="81" r="8" fill="#facc15" stroke="#fff"/>`;
+if(lv>=4)for(const x of [8,192])s+=R(x-1,20,2,70,'#e2e8f0')+R(x-6,14,12,7,'#fef08a')+(lv>=7?`<path d="M${x} 21L${x<100?x+55:x-55} 62H${x<100?x+25:x-25}Z" fill="#fef9c3" opacity=".13"/>`:'');
+if(lv>=5)s+=`<path d="M14 28Q100 ${lv>=8?-8:4} 186 28" fill="none" stroke="${lv>=10?'#facc15':'#cbd5e1'}" stroke-width="${lv>=8?5:3}"/>`;
+if(lv>=7)s+=R(76,10,48,14,'#020617','stroke="#38bdf8"')+`<text x="100" y="20" text-anchor="middle" font-size="9" fill="#fde047">HANDBALL</text>`;
+if(lv>=8)for(let i=0;i<8;i++)s+=`<path d="M${30+i*19} ${i>1&&i<6?26:30}h8v10l-4-3-4 3z" fill="${i%2?'#ef4444':'#2563eb'}"/>`;
+if(lv>=9)s+=R(46,56,108,5,'#facc15')+[58,78,98,118,138].map(x=>R(x,57,6,3,'#7c2d12')).join('');
+if(lv>=10)for(const[x,y]of[[36,14],[164,12],[56,6],[144,5]])s+=`<text x="${x}" y="${y+5}" text-anchor="middle" font-size="13">🎆</text>`;
+return `<svg width="200" height="104" viewBox="0 0 200 104">${s}</svg>`;}
 function facilitySVG(key,lv){
   const tier=Math.max(1,Math.min(5,lv||1));
   const sky=tier>=4?'#1e1b4b':tier>=2?'#0f294a':'#0b192c';
   const accent=tier===5?'#facc15':tier===4?'#c084fc':tier===3?'#34d399':tier===2?'#38bdf8':'#64748b';
   const glow=tier>=3?`<circle cx="175" cy="24" r="${6+tier*2}" fill="${accent}" opacity="${0.18*tier}"/>`:'';
   const stars=tier>=4?`<text x="16" y="24" fill="#facc15" font-size="13">${'★'.repeat(tier-3)}</text>`:'';
-  if(key==='stadium'){
-    const roof=tier>=2?`<path d="M24,62 Q100,26 176,62" fill="none" stroke="${accent}" stroke-width="${2+tier*0.6}"/>`:'';
-    const stands=tier>=3?`<path d="M18,86 L18,66 L182,66 L182,86 Z" fill="#1e3a5f"/>`:'';
-    const towers=tier>=4?`<rect x="26" y="34" width="6" height="52" fill="#e2e8f0"/><rect x="168" y="34" width="6" height="52" fill="#e2e8f0"/><circle cx="29" cy="32" r="6" fill="#fef08a"/><circle cx="171" cy="32" r="6" fill="#fef08a"/>`:'';
-    const vip=tier>=5?`<rect x="74" y="42" width="52" height="10" rx="3" fill="#facc15"/>`:'';
-    return `<svg width="200" height="104" viewBox="0 0 200 104"><rect width="200" height="104" fill="${sky}"/>${glow}${stars}${towers}${roof}${stands}<rect x="34" y="64" width="132" height="26" rx="4" fill="#15803d" stroke="${accent}" stroke-width="2"/><rect x="52" y="70" width="96" height="14" fill="none" stroke="#fff" stroke-width="1.5"/>${vip}</svg>`;
-  }
+  if(key==='stadium')return stadiumArt(Math.max(1,Math.min(10,lv||1)));
   if(key==='training'){
     const wingL=tier>=2?`<rect x="28" y="56" width="34" height="34" rx="3" fill="#1d4ed8" stroke="${accent}" stroke-width="1.5"/>`:'';
     const wingR=tier>=3?`<rect x="138" y="56" width="34" height="34" rx="3" fill="#1d4ed8" stroke="${accent}" stroke-width="1.5"/>`:'';
@@ -2139,12 +2152,13 @@ function facilitySVG(key,lv){
 function renderFacilities(){
   S.facilities=S.facilities||{stadium:1,training:1,scout:1};
   $('facilityCards').innerHTML=FACILITIES.map(f=>{
-    const lv=S.facilities[f.key]||1,isMax=lv>=5,cost=lv*800;
-    const title=lv>=5?'豪華MAX拠点':lv>=3?'強化施設':lv>=2?'拡張中':'基本施設';
-    return `<div class="clubcard"><div class="fac-art lv${lv}">${facilitySVG(f.key,lv)}<span class="fac-lv-tag">Lv.${lv} · ${title}</span></div><h3>${f.name} <span class="pill cyan">Lv.${lv}/5</span></h3><p class="small muted">${f.desc}</p><p class="small">${isMax?'最大レベル到達':'強化費用：'+yen(cost)}</p><button class="good" ${isMax||S.money<cost?'disabled':''} onclick="upgradeFacility('${f.key}',${cost})">${isMax?'MAX':'レベルアップ'}</button></div>`;
+    const lv=S.facilities[f.key]||1,max=facMax(f.key),isMax=lv>=max,cost=lv*800;
+    const title=f.key==='stadium'&&lv>5?(lv>=10?'世界級アリーナ':lv>=8?'巨大アリーナ':'大増築アリーナ'):lv>=5?'豪華MAX拠点':lv>=3?'強化施設':lv>=2?'拡張中':'基本施設';
+    return `<div class="clubcard"><div class="fac-art lv${Math.min(lv,5)}" id="facArt_${f.key}">${facilitySVG(f.key,lv)}<span class="fac-lv-tag">Lv.${lv} · ${title}</span></div><h3>${f.name} <span class="pill cyan">Lv.${lv}/${max}</span></h3><p class="small muted">${f.desc}</p><p class="small">${isMax?'最大レベル到達':'強化費用：'+yen(cost)}</p><button class="good" ${isMax||S.money<cost?'disabled':''} onclick="upgradeFacility('${f.key}',${cost})">${isMax?'MAX':'レベルアップ'}</button></div>`;
   }).join('');
 }
-function upgradeFacility(key,cost){if((S.facilities[key]||1)>=5||!debitMoney(cost))return;S.facilities[key]++;addNews('league','施設',`<b>${own().name}</b> の施設がLv.${S.facilities[key]}にアップグレード！`);refresh();renderFacilities();}
+function facMax(key){return key==='stadium'?10:5;}
+function upgradeFacility(key,cost){if((S.facilities[key]||1)>=facMax(key)||!debitMoney(cost))return;S.facilities[key]++;addNews('league','施設',`<b>${own().name}</b> の施設がLv.${S.facilities[key]}にアップグレード！`);refresh();renderFacilities();}
 
 function setLineupSlot(slot,playerId){
   ensureLineup();const id=Number(playerId);if(!id)return;const p=playerById(id);if(!p||p.club!==0)return;if(p.injury>0){alert(`${p.name} はケガのため出場できません。`);renderTeam();renderLiveSubPanel();return;}
@@ -3664,10 +3678,10 @@ function nextSeason(){
   S.clubs.forEach(c=>{c.played=0;c.w=0;c.d=0;c.l=0;c.gf=0;c.ga=0;c.pts=0;});
   rebuildDivisionFixtures();leagueViewDiv=own().division;prevStandingsDiv=oldDiv;
   S.players.forEach(p=>{
-    p.points=0;p.goals=0;p.assists=0;p.saves=0;p.injury=0;p.condition=2;p.age=(p.age||22)+1;
-    p.contract=(p.contract||1)-1;if(p.contract<=0){p.contract=2;if(p.club===0){const renewalCost=Math.round((p.salary||150)*0.4);S.money=Math.max(0,(Number(S.money)||0)-renewalCost);}}
+    p.points=0;p.goals=0;p.assists=0;p.saves=0;p.injury=0;p.condition=2;
+    p.contract=(p.contract||1)-1;if(p.contract<=0){p.contract=2;if(p.club===0){const renewalCost=Math.round((p.salary||150)*0.4);S.money=(Number(S.money)||0)-renewalCost;}}
     if(p.age<=24)p.rating=Math.max(p.rating,Math.min(110,p.rating+rnd(1,2)));
-    else if(p.age>=34&&p.gachaTier!=='Z')p.rating=Math.max(60,p.rating-rnd(1,2));
+    
   });
   const banner=$('championBanner');if(banner)banner.remove();
   addNews('league','新シーズン',`シーズン${S.season}が開幕！（自クラブ所属：<b>${divLabel(own().division)}</b>）`);
@@ -3807,7 +3821,7 @@ openPlayerModal=function(id){
   $('playerModalBody').querySelector('p').insertAdjacentHTML('afterend','<p class="small">利き腕：<b>'+(s.left?'左':'右')+'</b> / 身長：<b>'+s.height+'cm</b>'+(fav?' / 得意：<b>'+fav+'</b>':'')+'</p>');
 };
 // ===== クラブ経営 =====
-function capacity(){return 1500+((S.facilities?.stadium||1)-1)*1500;}
+function capacity(){return [1500,3000,5000,8000,12000,20000,30000,50000,70000,100000][Math.max(1,Math.min(10,S.facilities?.stadium||1))-1];}
 function renderClubBiz(){
   if(!S)return;let box=$('clubBiz');
   if(!box){box=document.createElement('div');box.id='clubBiz';box.className='notice';$('homeCards').insertAdjacentElement('afterend',box);}
