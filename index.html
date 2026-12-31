@@ -720,6 +720,7 @@ button.danger{background:transparent;border-color:#ff6b7d;color:#ff9aa7}
 </section>
 
 <section id="team" class="page hidden">
+<div class="panel"><h2>🚑 怪我選手リスト</h2><div id="injuryList"></div></div>
 <div class="panel">
 <div class="row between">
   <h2 style="border-left-color:var(--green);margin:0">👕 TEAM / 15人エントリー＆スタメン編成</h2>
@@ -1588,7 +1589,7 @@ function ensureSafeState(){
   if(typeof S.lastFate==='undefined')S.lastFate=null;
   S.clubs.forEach((c,i)=>{
     if(![1,2,3,4].includes(c.division)) c.division = i<12?1:i<24?2:i<36?3:4;
-    if(!c.emblem)c.emblem=autoEmblemConfig(i,c.name,c.color);if((i>0||c.emblem.logo)&&TEAM_LOGOS[c.name])c.emblem.logo=TEAM_LOGOS[c.name];
+    (S.players||[]).forEach(p=>{if(p.gachaTier==='Z'&&p.rating<130)p.rating=130;});if(!c.emblem)c.emblem=autoEmblemConfig(i,c.name,c.color);if((i>0||c.emblem.logo)&&TEAM_LOGOS[c.name])c.emblem.logo=TEAM_LOGOS[c.name];
   });
   if(!Array.isArray(S.fixturesD1)||!Array.isArray(S.fixturesD2)||!Array.isArray(S.fixturesD3)||!Array.isArray(S.fixturesD4))rebuildDivisionFixtures();
   const map={1:S.fixturesD1,2:S.fixturesD2,3:S.fixturesD3,4:S.fixturesD4};
@@ -1761,7 +1762,7 @@ function pullRisingGacha(count){
     let existing=S.players.find(p=>p.name===tpl.name);
     let note='若手加入';
     if(existing&&existing.club===0){
-      existing.rating=Math.min(110,existing.rating+1);
+      existing.rating=Math.max(existing.rating,Math.min(110,existing.rating+1));
       note='被り強化+1';
     }else{
       if(!existing){
@@ -1937,7 +1938,7 @@ function pullGacha(count){
     let note='新規加入';
     if(existing){
       // 既に自クラブにいる場合は必ずお金に変換（消えない）
-      existing.rating=Math.min(110,(existing.rating||0)+1);
+      existing.rating=Math.max(existing.rating||0,Math.min(110,(existing.rating||0)+1));
       existing.injury=0;
       const refund=tier==='SSR'?12000:tier==='SR'?6000:2000;
       S.money+=refund;
@@ -2171,7 +2172,8 @@ function toggleMatchSquad(id){
   else{if(S.matchSquad.length>=15){alert('エントリーは最大15人までです');return;}S.matchSquad.push(id);}
   save();renderTeam();renderLiveSubPanel();
 }
-function renderTeam(){
+function renderInjuryList(){const el=$('injuryList');if(!el)return;const list=S.players.filter(p=>(p.injury||0)>0&&p.club!==null).sort((a,b)=>(a.club===0?0:1)-(b.club===0?0:1));el.innerHTML=list.map(p=>`<div style="padding:6px 0;border-bottom:1px solid #233754"><b>${p.name}</b> ${posPill(p.pos)} <span class="small muted">${clubById(p.club)?.name||''}</span> ${condPill(p)}</div>`).join('')||'<span class="muted small">怪我をしている選手はいません。</span>';}
+function renderTeam(){renderInjuryList();
   ensureLineup();const roster=own().players.map(playerById).filter(Boolean),starterIds=new Set(LINEUP_SLOTS.map(s=>S.lineup[s]).filter(Boolean));
   const avgRating=starterIds.size?(roster.filter(p=>starterIds.has(p.id)).reduce((s,p)=>s+p.rating,0)/starterIds.size).toFixed(1):'0.0',cap=playerById(S.captainId);
   const quota=(S.leagueTitles||0)-(S.createdPlayersUsed||0);
@@ -2308,7 +2310,7 @@ function liveSubIn(slot,inId){
   if(live&&live.phase!=='finished'){setupCourt();addLog(`🔄 交代：${slot} に ${playerById(id)?.name||''} を投入！`,'steal');}
 }
 
-function transferPrice(p){if(p.gachaTier==='UR')return 250000;if(p.rating>=105)return 80000;if(p.rating>=100)return 50000;if(p.rating>=95)return 30000;if(p.rating>=90)return 15000;if(p.rating>=85)return 7500;if(p.rating>=80)return 3500;if(p.rating>=75)return 1500;return 750;}
+function transferPrice(p){if(p.gachaTier==='Z')return 625000;if(p.gachaTier==='UR')return 250000;if(p.rating>=105)return 80000;if(p.rating>=100)return 50000;if(p.rating>=95)return 30000;if(p.rating>=90)return 15000;if(p.rating>=85)return 7500;if(p.rating>=80)return 3500;if(p.rating>=75)return 1500;return 750;}
 function renderMarket(){$('buyTab').className=marketMode==='buy'?'primary':'';$('sellTab').className=marketMode==='sell'?'danger':'';let q=($('playerSearch').value||'').toLowerCase(),pos=$('positionFilter').value;let list=(marketMode==='buy'?S.players.filter(p=>p.club!==0):own().players.map(playerById).filter(Boolean)).filter(p=>p.name.toLowerCase().includes(q)&&(!pos||p.pos===pos)).sort((a,b)=>b.rating-a.rating);$('marketContent').innerHTML=list.slice(0,150).map(p=>{let c=p.club===null?'フリー選手':clubById(p.club)?.name||'未所属',price=transferPrice(p),refund=Math.round(price*0.8),tr=traitById(p.trait);return `<div class="clubcard"><div class="row between"><b>${p.name}</b><span class="rating">${p.rating}</span></div><p class="small muted">${posPill(p.pos)} <span class="pill purple">${tr.label}</span> ${condPill(p)} · ${p.age}歳 · ${c}</p><p class="small">${marketMode==='buy'?'移籍金目安：'+yen(price):'放出で獲得：'+yen(refund)}</p>${marketMode==='buy'?`<button class="good" onclick="buyPlayer(${p.id},${price})">獲得交渉</button>`:`<button class="danger" onclick="releasePlayer(${p.id})">放出する</button>`}</div>`;}).join('')||'<div class="notice">選手が見つかりません。</div>';}
 function buyPlayer(id,price){let p=playerById(id);if(!p||p.club===0||S.money<price)return;if(!confirm(`${p.name}を${yen(price)}で獲得交渉しますか？`))return;const scoutLv=S.facilities?.scout||1,baseChance=p.rating>=100?.12:p.rating>=95?.35:.75,chance=Math.min(.95,baseChance+(scoutLv-1)*.05);let from=p.club===null?null:clubById(p.club),fromName=from?from.name:'フリー';if(from&&Math.random()>chance){alert('交渉はまとまりませんでした。');return}if(!debitMoney(price))return;if(from){from.players=from.players.filter(x=>x!==p.id);}p.club=0;p.contract=2;p.number=own().players.length+1;own().players.push(p.id);if((S.matchSquad||[]).length<15)S.matchSquad.push(p.id);addNews('buy','獲得',`<b>${own().name}</b> が <b>${fromName}</b> から <b>${p.name}</b> を ${yen(price)} で獲得！`);alert(p.name+'の獲得に成功！');refresh();renderMarket();}
 function releasePlayer(id){let p=playerById(id);if(!p||p.club!==0||own().players.length<=7)return;const refund=Math.round(transferPrice(p)*0.8);if(!confirm(`${p.name}を${yen(refund)}で放出しますか？`))return;own().players=own().players.filter(x=>x!==id);S.matchSquad=(S.matchSquad||[]).filter(x=>x!==id);if(S.captainId===id)S.captainId=own().players[0]||null;p.club=null;p.number=0;S.money+=refund;ensureLineup();addNews('sell','放出',`<b>${own().name}</b> が <b>${p.name}</b> を放出（売却額 ${yen(refund)}）。`);refresh();renderMarket();}
@@ -3645,7 +3647,7 @@ function nextSeason(){
     p.points=0;p.goals=0;p.assists=0;p.saves=0;p.injury=0;p.condition=2;p.age=(p.age||22)+1;
     p.contract=(p.contract||1)-1;if(p.contract<=0){p.contract=2;if(p.club===0){const renewalCost=Math.round((p.salary||150)*0.4);S.money=Math.max(0,(Number(S.money)||0)-renewalCost);}}
     if(p.age<=24)p.rating=Math.max(p.rating,Math.min(110,p.rating+rnd(1,2)));
-    else if(p.age>=34)p.rating=Math.max(60,p.rating-rnd(1,2));
+    else if(p.age>=34&&p.gachaTier!=='Z')p.rating=Math.max(60,p.rating-rnd(1,2));
   });
   const banner=$('championBanner');if(banner)banner.remove();
   addNews('league','新シーズン',`シーズン${S.season}が開幕！（自クラブ所属：<b>${divLabel(own().division)}</b>）`);
