@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HANDBALL PRO LEAGUE v322 完全版</title>
+<title>HANDBALL ROAD TO WORLD v322 完全版</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
@@ -496,8 +496,11 @@ button.danger{background:transparent;border-color:#ff6b7d;color:#ff9aa7}
 .got-panel h2.god-font{font-size:clamp(30px,9vw,48px);line-height:1.25;padding-right:.1em}
 .got-btn.god-font{font-size:21px}
 /* Aランクは緑 */
+.gacha-card.ur{border:2px solid #ff2b4e;background:linear-gradient(145deg,#5c0a16,#22050a);box-shadow:0 0 22px rgba(255,43,78,.55)}
 .gacha-card.a{border:2px solid #22c55e;background:linear-gradient(145deg,#0c4a26,#06210f);box-shadow:0 0 14px rgba(34,197,94,.4)}
 .pill.a-green{background:#15803d;color:#fff}
+
+html,body,body *{touch-action:manipulation}
 </style>
 </head>
 <body>
@@ -541,7 +544,7 @@ button.danger{background:transparent;border-color:#ff6b7d;color:#ff9aa7}
   <div class="row" style="gap:12px">
     <div id="headerEmblem"></div>
     <div>
-      <div class="brand">HANDBALL PRO LEAGUE <span class="pill gold">v322 · 48 Teams</span></div>
+      <div class="brand">HANDBALL ROAD TO WORLD <span class="pill gold">v322 · 48 Teams</span></div>
       <div class="sub">DIV 1 / DIV 2 / JHL / REGIONAL · ALL JAPAN CUP · STAR GACHA</div>
     </div>
   </div>
@@ -560,7 +563,7 @@ button.danger{background:transparent;border-color:#ff6b7d;color:#ff9aa7}
   </div>
   <div class="tut-card">
     <div class="tut-icon" id="tutIcon">🏆</div>
-    <h3 class="tut-title" id="tutTitle">HANDBALL PRO LEAGUE へようこそ！</h3>
+    <h3 class="tut-title" id="tutTitle">HANDBALL ROAD TO WORLD へようこそ！</h3>
     <p class="tut-body" id="tutBody"></p>
   </div>
   <div class="tut-dots" id="tutDots"></div>
@@ -1059,7 +1062,7 @@ button.danger{background:transparent;border-color:#ff6b7d;color:#ff9aa7}
 <div id="nationalContent" style="margin-top:10px"></div>
 </div></section>
 </div>
-<div class="footer">HANDBALL PRO LEAGUE v322 完全版 · 4 DIVISIONS · 48 TEAMS · ALL JAPAN CUP · STAR GACHA · ULTIMATE FEST</div>
+<div class="footer">HANDBALL ROAD TO WORLD v322 完全版 · 4 DIVISIONS · 48 TEAMS · ALL JAPAN CUP · STAR GACHA · ULTIMATE FEST</div>
 </div>
 
 <div id="playerModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeModal('playerModal')">
@@ -1591,7 +1594,7 @@ function ensureSafeState(){
   if(typeof S.lastFate==='undefined')S.lastFate=null;
   S.clubs.forEach((c,i)=>{
     if(![1,2,3,4].includes(c.division)) c.division = i<12?1:i<24?2:i<36?3:4;
-    (S.players||[]).forEach(p=>{if(p.gachaTier==='Z'&&p.rating<130)p.rating=130;});if(!c.emblem)c.emblem=autoEmblemConfig(i,c.name,c.color);if((i>0||c.emblem.logo)&&TEAM_LOGOS[c.name])c.emblem.logo=TEAM_LOGOS[c.name];
+    (S.players||[]).forEach(p=>{if(p.gachaTier==='Z'&&p.rating<130)p.rating=130;if(p.gachaTier==='UR'&&p.rating<125)p.rating=125;});if(!c.emblem)c.emblem=autoEmblemConfig(i,c.name,c.color);if((i>0||c.emblem.logo)&&TEAM_LOGOS[c.name])c.emblem.logo=TEAM_LOGOS[c.name];
   });
   if(!Array.isArray(S.fixturesD1)||!Array.isArray(S.fixturesD2)||!Array.isArray(S.fixturesD3)||!Array.isArray(S.fixturesD4))rebuildDivisionFixtures();
   const map={1:S.fixturesD1,2:S.fixturesD2,3:S.fixturesD3,4:S.fixturesD4};
