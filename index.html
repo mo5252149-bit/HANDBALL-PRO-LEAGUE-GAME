@@ -933,6 +933,7 @@ html,body,body *{touch-action:manipulation}
   Zを引いた後はボックスをリセットできます。持っている当たり選手が被った場合は資金を還元します。</div>
   <div class="row" style="margin:12px 0">
     <button class="got-btn got-rainbow god-font" onclick="pullGot()">🌈 HANDBALL GODを引く（5億円）</button>
+<button class="got-btn" onclick="pullGot(10)">10連（50億円）</button>
     <button id="gotReset" onclick="resetGotBox()">🔄 ボックスをリセット</button>
   </div>
   <div id="gotRemain" class="small" style="margin-bottom:8px"></div>
@@ -1117,7 +1118,7 @@ html,body,body *{touch-action:manipulation}
   <div class="goal-banner" id="goalBanner">GOAL!!</div>
   <div class="countdown-banner" id="countdownBanner">3</div>
   <div id="dots"></div>
-  <div class="gxball" id="ball"></div>
+  <div class="ball" id="ball"></div>
 </div>
 <div class="coin-toss-overlay" id="coinTossOverlay" onclick="skipCoinToss()"><div class="coin-toss-card" onclick="event.stopPropagation();skipCoinToss()"><div class="coin-toss-title">🪙 コイントス</div><div style="color:#cbd5e1;font-size:13px;margin-top:6px">タップでスキップ</div><div class="coin-toss-coin" id="coinTossCoin">表</div><div class="coin-toss-result" id="coinTossResult">コインを投げています…</div></div></div>
 <h3 style="margin-top:12px">LIVE COMMENTARY</h3><div id="log"></div>
@@ -4101,7 +4102,28 @@ function gxPlay(cards){
   at(T*.85,()=>{tint(5);quake();party(5);for(let k=0;k<30;k++)add('shard',`--a:${k*12}deg`);});
   [.88,.91,.94,.97].forEach((p,i)=>at(T*p,()=>{flash();quake();ring();party(2);[20,50,80].forEach(x=>add('bolt',`left:${x-5+i*3}%`));[523,784,1047].forEach(n=>playTone(n*(1+i*.25),.4,'triangle',.12));}));
  }
- at(T,()=>birth(top));
+   // 途中で急に起きる確定演出（文字なし）
+  const force=window.gxForce;window.gxForce=null;
+  const pshun=force==='pshun'||(!force&&lv>=4&&Math.random()<.5);
+  const reverse=force==='reverse'||(!force&&!pshun&&lv>=2&&Math.random()<[0,0,.35,.5,.6,.7][lv]);
+  if(reverse){const t=first*(.35+Math.random()*.25);at(t,()=>{
+    spin(first-t,-(10+lv*3),'cubic-bezier(.2,.6,.4,1)');flash();quake();ring();playTone(1400,.6,'sawtooth',.12,0,120);});}
+  if(pshun)at(1600+Math.random()*700,()=>{
+    stop();el.style.filter='';
+    // ぷしゅん…と消える
+    ball.animate([{scale:'1'},{scale:'1.18',offset:.35},{scale:'0'}],{duration:450,fill:'forwards'});
+    bg.style.opacity=0;playTone(900,.45,'sine',.18,0,40);
+    // 真っ暗のあと、急にUR/Zで出現
+    at(1500,()=>{color(lv);bg.style.opacity=.7;flash();quake();ring();
+      ball.animate([{scale:'0'},{scale:'1.45',offset:.6},{scale:'1'}],{duration:450,fill:'forwards'});
+      spin(2200,lv===5?18:12,'linear');party(lv);
+      for(let i=0;i<24;i++)add('shard',`--a:${i*15}deg`);
+      [0,1,2,3].forEach(i=>add('bolt',`left:${12+i*24}%`));
+      playTone(60,1.2,'sawtooth',.2,0,30);[523,784,1047,1568].forEach((n,i)=>playTone(n,.6,'triangle',.12,i*.08));});
+    at(3700,()=>birth(top));
+  });
+  at(T,()=>birth(top));
+
  el.onclick=()=>{
   if(phase==='spin'){if(lv===5&&Date.now()-started<3000)return;el.style.filter='';birth(top);return;}
   idx++;
@@ -4124,7 +4146,10 @@ function gxPlay(cards){
  const body=box.querySelector('.gbody');
  const btn=(label,cards)=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>{ensureAudio();gxPlay(cards());};body.appendChild(b);};
  ranks.forEach(([label,cls,ovr])=>btn(label,()=>[sample(cls,ovr)]));
- btn('10連',()=>[0,0,0,1,0,2,0,3,0,4].map(i=>sample(ranks[i][1],ranks[i][2])));
+ btn('ぷしゅん→UR',()=>{window.gxForce='pshun';return [sample('ur',125)];});
+  btn('ぷしゅん→Z',()=>{window.gxForce='pshun';return [sample('got-z',130)];});
+  btn('逆回転',()=>{window.gxForce='reverse';return [sample('ssr',110)];});
+  btn('10連',()=>[0,0,0,1,0,2,0,3,0,4].map(i=>sample(ranks[i][1],ranks[i][2])));
  page.prepend(box);
 })();
 
@@ -4235,16 +4260,18 @@ function grantGot(slot){
  if(already){S.money=before;note='能力アップ！';} // 持っていた同じ選手は能力を上書き（還元なし）
  return {...r,tier:hit.tier,rating:p.rating,note};
 }
-function pullGot(){
+function pullGot(count=1){
  if(!ensureSafeState())return;
- if((S.money||0)<GOT_COST){alert(`資金が足りません！（必要：${yen(GOT_COST)}）`);return;}
- if(!confirm(`HANDBALL GOD を ${yen(GOT_COST)} で引きますか？`))return;
- ensureAudio();if(!debitMoney(GOT_COST))return;
- const box=gotBox(),slot=box.splice(Math.floor(Math.random()*box.length),1)[0];
- const r=grantGot(slot);
- const cls=r.tier==='Z'?'got-z':r.tier==='通常'?'':r.tier.toLowerCase();
- $('gotResults').innerHTML=`<div class="clubcard gacha-card ${cls}"><div class="row between"><span class="pill ${r.tier==='Z'?'got-rainbow':r.tier==='UR'?'gold':r.tier==='SSR'?'purple':r.tier==='SR'?'cyan':r.tier==='A'?'a-green':''}">${r.tier}</span><span class="rating">${r.rating}</span></div><div style="font-size:16px;font-weight:900;margin:8px 0 4px">${r.flag} ${r.name}</div><div class="small muted">${posPill(r.pos)} · ${r.note}</div></div>`;
- if(r.tier==='Z'||r.tier==='UR')addNews('award','HANDBALL GOD',`🌈 HANDBALL GODで <b>${r.flag} ${r.name}</b>（${r.tier} / OVR${r.rating}）を獲得！`);
+ const box=gotBox(),n=Math.min(count,box.length),cost=GOT_COST*n;
+ if((S.money||0)<cost){alert(`資金が足りません！（必要：${yen(cost)}）`);return;}
+ if(!confirm(`HANDBALL GOD を${n}回（${yen(cost)}）引きますか？`))return;
+ ensureAudio();if(!debitMoney(cost))return;
+ $('gotResults').innerHTML=Array.from({length:n},()=>{
+  const r=grantGot(box.splice(Math.floor(Math.random()*box.length),1)[0]);
+  const cls=r.tier==='Z'?'got-z':r.tier==='通常'?'':r.tier.toLowerCase();
+  if(r.tier==='Z'||r.tier==='UR')addNews('award','HANDBALL GOD',`🌈 HANDBALL GODで <b>${r.flag} ${r.name}</b>（${r.tier} / OVR${r.rating}）を獲得！`);
+  return `<div class="clubcard gacha-card ${cls}"><div class="row between"><span class="pill ${r.tier==='Z'?'got-rainbow':r.tier==='UR'?'gold':r.tier==='SSR'?'purple':r.tier==='SR'?'cyan':r.tier==='A'?'a-green':''}">${r.tier}</span><span class="rating">${r.rating}</span></div><div style="font-size:16px;font-weight:900;margin:8px 0 4px">${r.flag} ${r.name}</div><div class="small muted">${posPill(r.pos)} · ${r.note}</div></div>`;
+ }).join('');
  ensureLineup();save();refresh();renderGot();
 }
 function resetGotBox(){
@@ -4439,7 +4466,7 @@ function omen(lv,next){
   ensureAudio();o.snd();navigator.vibrate?.([200,80,200]);setTimeout(go,o.ms);
 }
 const gx0=gxPlay;
-gxPlay=cards=>{$('gx')?.remove();omen(Math.max(...cards.map(c=>{for(let i=5;i>0;i--)if(GX[i].sel.split(',').some(q=>c.matches(q)))return i;return 0;})),()=>gx0(cards));};
+gxPlay=cards=>{$('gx')?.remove();if(window.gxForce)return gx0(cards);omen(Math.max(...cards.map(c=>{for(let i=5;i>0;i--)if(GX[i].sel.split(',').some(q=>c.matches(q)))return i;return 0;})),()=>gx0(cards));};
 const ny0=nyPlay;
 nyPlay=res=>{$('ny')?.remove();omen(Math.max(...res.map(r=>['通常','A','SR','SSR','UR','Z'].indexOf(r.tier))),()=>ny0(res));};
 })();
@@ -4495,7 +4522,7 @@ window.addGacha=(id,label,html)=>{
 const page=document.getElementById('gacha');if(!page)return;
 const st=document.createElement('style');st.textContent=`
 html body #gacha .gacha-hub-head{display:none}
-html body #gacha .gtabs{display:flex;overflow-x:auto;gap:6px;padding:6px;scrollbar-width:none}
+html body #gacha .gtabs{position:static;display:flex;overflow-x:auto;gap:6px;padding:6px;scrollbar-width:none}
 html body #gacha .gtabs button{flex:0 0 auto;min-height:40px;white-space:nowrap;padding:8px 14px}
 html body #gacha .gtab{--c:#7dd3fc;padding:0!important;overflow:hidden;border:1px solid var(--c)!important;border-radius:18px!important;background:#0c111b!important;box-shadow:0 0 18px color-mix(in srgb,var(--c) 25%,transparent)!important}
 #gacha .gx-stage{position:relative;height:210px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--c) 48%,transparent),transparent 62%)}
@@ -4544,9 +4571,9 @@ page.querySelectorAll('.gtab').forEach(p=>{
     const code=b.getAttribute('onclick');
     if(code.startsWith('nyFree')){extra.append(b);return;}
     const ten=code.includes('(10)'),god=code.startsWith('pullGot');
-    const price=god?'5億円':({star:['5,000万円','4億5,000万円'],rising:['3,000万円','2億7,000万円'],japan:['5億円','50億円'],ult:['1億円','9億円'],ny:['5億円','50億円']}[id]||[])[ten?1:0];
+    const price=god?(ten?'50億円':'5億円'):({star:['5,000万円','4億5,000万円'],rising:['3,000万円','2億7,000万円'],japan:['5億円','50億円'],ult:['1億円','9億円'],ny:['5億円','50億円']}[id]||[])[ten?1:0];
     b.innerHTML=`${ten?'10連':'1回引く'}<small>${price||''}</small>`;
-    if(ten||god)b.className='gx-main';
+    if(ten)b.className='gx-main';
     grid.append(b);
   });
   resets.forEach(b=>{b.className='';extra.append(b);});
