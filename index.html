@@ -4489,5 +4489,71 @@ window.addGacha=(id,label,html)=>{
 };
 })();
 </script>
+<script>
+// ===== ガチャ画面の統一デザイン =====
+(()=>{
+const page=document.getElementById('gacha');if(!page)return;
+const st=document.createElement('style');st.textContent=`
+html body #gacha .gacha-hub-head{display:none}
+html body #gacha .gtabs{display:flex;overflow-x:auto;gap:6px;padding:6px;scrollbar-width:none}
+html body #gacha .gtabs button{flex:0 0 auto;min-height:40px;white-space:nowrap;padding:8px 14px}
+html body #gacha .gtab{--c:#7dd3fc;padding:0!important;overflow:hidden;border:1px solid var(--c)!important;border-radius:18px!important;background:#0c111b!important;box-shadow:0 0 18px color-mix(in srgb,var(--c) 25%,transparent)!important}
+#gacha .gx-stage{position:relative;height:210px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--c) 48%,transparent),transparent 62%)}
+#gacha .gx-stage:before{content:"";position:absolute;width:520px;height:520px;top:-180px;left:calc(50% - 260px);background:repeating-conic-gradient(color-mix(in srgb,var(--c) 22%,transparent) 0 8deg,transparent 8deg 24deg);-webkit-mask:radial-gradient(circle,#000 10%,transparent 68%);mask:radial-gradient(circle,#000 10%,transparent 68%);animation:gxSpin 24s linear infinite}
+#gacha .gx-ball{position:relative;width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 32% 26%,#fff 0 6%,var(--c) 34%,#05070d 90%);box-shadow:0 0 36px var(--c),inset 0 0 14px #fff6;animation:gxFloat 2.6s ease-in-out infinite}
+#gacha .gx-ball:after{content:"";position:absolute;inset:-12px -26px;border:2px solid var(--c);border-radius:50%;transform:rotate(-18deg) scaleY(.36)}
+html body #gacha .gtab h2.gx-title{position:relative;margin:0!important;padding:0 10px!important;border:0!important;text-align:center;font-size:25px!important;font-weight:900;color:#fff!important;text-shadow:0 0 14px var(--c),0 2px 4px #000!important}
+#gacha .gx-body{padding:0 12px 14px}
+#gacha .gx-info{text-align:center;font-size:12px;color:#aab6c8;margin:0 0 8px}
+#gacha .gx-pulls{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+html body #gacha .gtab .gx-pulls button{width:100%;min-height:76px;margin:0;border-radius:14px!important;border:2px solid var(--c)!important;background:#131b29!important;color:#fff!important;font-size:21px!important;font-weight:900;line-height:1.3;box-shadow:0 4px 0 #000a,inset 0 0 18px color-mix(in srgb,var(--c) 30%,transparent)!important}
+html body #gacha .gtab .gx-pulls button.gx-main{background:linear-gradient(160deg,#fff,var(--c) 55%)!important;color:#0b0f17!important}
+html body #gacha .gtab .gx-pulls button small{display:block;font-size:12px;font-weight:700}
+html body #gacha .gtab .gx-pulls button:active{transform:translateY(3px)}
+html body #gacha .gtab .gx-pulls button:disabled{opacity:.4}
+#gacha .gx-extra{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+html body #gacha .gtab details.gbox{margin:12px 0 0}
+#gacha .gx-body .cardgrid:not(:empty){margin-top:12px}
+@keyframes gxSpin{to{transform:rotate(360deg)}}
+@keyframes gxFloat{50%{transform:translateY(-8px)}}
+@media(prefers-reduced-motion:reduce){#gacha .gx-stage:before,#gacha .gx-ball{animation:none}}
+`;document.head.appendChild(st);
+const color={ny:'#ffd54a',god:'#b9a6ff',star:'#ff7ac3',rising:'#43e6a0',japan:'#ff5c66',ult:'#4cc3ff'};
+const el=(c,h='')=>{const d=document.createElement('div');d.className=c;d.innerHTML=h;return d;};
+page.querySelectorAll('.gtab').forEach(p=>{
+  const id=p.dataset.g;p.style.setProperty('--c',color[id]||'#7dd3fc');
+  const h2=p.querySelector('h2'),title=h2.textContent.replace(/^\s*(🎍|🎰|🌱|🇯🇵|🌌)\s*/u,'').replace(/\s*ガチャ$/,'');
+  const pulls=[...p.querySelectorAll('button[onclick]')].filter(b=>/^(pull|nyPull|nyFree)/.test(b.getAttribute('onclick')));
+  const resets=[...p.querySelectorAll('#gotReset,#nyReset')];
+  const info=[...p.querySelectorAll('#gotRemain,#nyInfo')];
+  const results=[...p.querySelectorAll('#gotResults,#gachaResults,#risingResults,#japanNationalResults,#ultimateResults')];
+  // 提供内容（確率と当たり一覧）は全ガチャ同じボタンにまとめる
+  const det=p.querySelector('details.gbox')||p.appendChild(document.createElement('details'));det.className='gbox';
+  let body=det.querySelector('.gbody');if(!body){body=el('gbody');det.appendChild(body);}
+  det.querySelector('summary')?.remove();
+  det.insertAdjacentHTML('afterbegin','<summary>📋 当たり一覧・確率</summary>');
+  const pills=[...p.querySelectorAll('.pill')].filter(x=>!det.contains(x));
+  if(id==='star'){const r=el('row');r.append(...pills);body.prepend(r);}
+  const hist=p.querySelector('#ultimateHistoryBox');if(hist)body.append(hist.parentElement);
+  const stage=el('gx-stage','<div class="gx-ball"></div>');
+  const t=document.createElement('h2');t.className='gx-title';t.textContent=title;stage.append(t);
+  const main=el('gx-body'),grid=el('gx-pulls'),extra=el('gx-extra');
+  info.forEach(x=>{x.className='gx-info';main.append(x);});
+  pulls.forEach(b=>{
+    b.removeAttribute('style');b.className='';
+    const code=b.getAttribute('onclick');
+    if(code.startsWith('nyFree')){extra.append(b);return;}
+    const ten=code.includes('(10)'),god=code.startsWith('pullGot');
+    const price=god?'5億円':({star:['5,000万円','4億5,000万円'],rising:['3,000万円','2億7,000万円'],japan:['5億円','50億円'],ult:['1億円','9億円'],ny:['5億円','50億円']}[id]||[])[ten?1:0];
+    b.innerHTML=`${ten?'10連':'1回引く'}<small>${price||''}</small>`;
+    if(ten||god)b.className='gx-main';
+    grid.append(b);
+  });
+  resets.forEach(b=>{b.className='';extra.append(b);});
+  main.append(grid,extra,...results,det);
+  p.replaceChildren(stage,main);
+});
+})();
+</script>
 </body>
 </html>
