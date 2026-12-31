@@ -4582,5 +4582,124 @@ page.querySelectorAll('.gtab').forEach(p=>{
 });
 })();
 </script>
+<script>
+// ===== レジンジェム／ミッション／お正月ログインボーナス =====
+(()=>{
+const KEY='hb_gem_v1',$i=id=>document.getElementById(id);
+let G={gem:0,bonus:false,claimed:{},st:{}};
+try{G={...G,...JSON.parse(localStorage.getItem(KEY))}}catch(e){}
+const put=()=>{try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}};
+const n=k=>G.st[k]||0,add=(k,v=1)=>{G.st[k]=n(k)+v};
+// [難易度, 内容, 記録名, 目標, 報酬]
+const M=[
+['かんたん','試合を1回する','play',1,100],['かんたん','試合で1回勝つ','win',1,200],['かんたん','ジェムガチャを1回引く','pull',1,100],['かんたん','合計30点取る','goal',30,200],['かんたん','試合を5回する','play',5,300],
+['ふつう','5回勝つ','win',5,500],['ふつう','1試合で35点以上取る','g35',1,500],['ふつう','10点差以上で勝つ','big',1,600],['ふつう','3連勝する','best',3,600],['ふつう','ジェムガチャを10回引く','pull',10,500],['ふつう','合計300点取る','goal',300,800],
+['むずかしい','20回勝つ','win',20,1200],['むずかしい','5連勝する','best',5,1200],['むずかしい','相手を20点以下に抑えて勝つ','wall',1,1500],['むずかしい','リーグで優勝する','league',1,2000],['むずかしい','全日本選手権で優勝する','cup',1,2500],
+['超むずかしい','50回勝つ','win',50,3000],['超むずかしい','10連勝する','best',10,3000],['超むずかしい','1部リーグで優勝する','d1',1,4000],['超むずかしい','全日本選手権を3回優勝','cup',3,5000],
+['伝説','世界大会で日本が優勝する','world',1,6000],['伝説','クラブ世界選手権で優勝する','cwc',1,8000],['伝説','100回勝つ','win',100,10000]];
+const sync=()=>{if(typeof S==='undefined'||!S)return;
+ const c=(S.cupHistory||[]).filter(h=>h.championId===0).length;
+ G.st.cup=Math.max(n('cup'),c);G.st.cwc=Math.max(n('cwc'),S.cwcTitles||0);put();};
+const ready=i=>!G.claimed[i]&&n(M[i][2])>=M[i][3];
+
+const st=document.createElement('style');st.textContent=`
+#rg{margin:0 0 18px;border:2px solid #ffd43b;border-radius:18px;overflow:hidden;background:linear-gradient(170deg,#4a3500,#17130a 70%)}
+#rg .in{padding:16px 12px;text-align:center}
+.rgj{width:86px;height:104px;margin:6px auto;background:conic-gradient(from 20deg,#fff7b0,#ffc400,#ff9800,#ffe566,#fffbe0,#ffb300,#fff7b0);clip-path:polygon(50% 0,100% 28%,86% 76%,50% 100%,14% 76%,0 28%);filter:drop-shadow(0 0 16px #ffd000)}
+html body #gacha #rg button,.rgo button{background:#2b2718!important;border:2px solid #ffd43b!important;color:#fff!important;border-radius:14px!important;padding:13px 16px;margin:4px;font-weight:900;font-size:15px}
+html body #gacha #rg button.y,.rgo button.y{background:linear-gradient(#fff6a8,#ffc400)!important;color:#3a2600!important}
+html body #gacha #rg button:disabled{opacity:.4}
+.rgm{display:flex;gap:8px;align-items:center;justify-content:space-between;text-align:left;border-top:1px solid #6b5a22;padding:8px 0;font-size:13px}
+.rgm progress{width:100%;accent-color:#ffc400}
+.rgo{position:fixed;inset:0;z-index:99999;overflow-y:auto;display:flex;flex-direction:column;align-items:center;padding:24px 14px;text-align:center;color:#fff;background:radial-gradient(circle,#6b4b00,#120d02 75%)}
+.rgo>:first-child{margin-top:auto}.rgo>:last-child{margin-bottom:auto}
+.rgo.ny{background:repeating-conic-gradient(from 0deg at 50% 38%,#d90429 0 9deg,#b00320 9deg 18deg)}
+.rgo h1{font-family:'Reggae One',sans-serif;font-size:clamp(30px,10vw,64px);margin:8px 0;color:#ffe45c;text-shadow:0 3px 0 #7a0010,0 0 20px #000}
+.rgsun{width:110px;height:110px;flex:none;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:60px;box-shadow:0 0 50px #ffe45c}
+.rgf{position:fixed;top:-40px;font-size:24px;animation:rgf 4s linear infinite;pointer-events:none}
+@keyframes rgf{to{transform:translateY(110vh) rotate(360deg)}}
+.rgc{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;width:100%;max-width:700px}
+.rgc div{border:2px solid #ffd43b;border-radius:12px;padding:10px 6px;background:#0009;font-size:13px;flex:none}
+.rgc .hi{background:linear-gradient(#8a6500,#2b1d00);box-shadow:0 0 18px #ffd000}
+@media(prefers-reduced-motion:reduce){.rgf{display:none}}`;
+document.head.appendChild(st);
+
+const page=$i('gacha'),box=document.createElement('div');box.id='rg';
+box.innerHTML=`<div class="in"><h2 style="justify-content:center">💛 レジンジェムガチャ</h2><div class="rgj"></div>
+<div style="font-size:22px;font-weight:900">💎 <span id="rgN"></span> ジェム</div>
+<button id="rg1">1回引く（300）</button><button id="rg10" class="y">✨10連（3000）SSR以上1人確定</button>
+<details><summary>📋 確率</summary><p class="small">Z 0.5%／UR 3%／SSR 8%／SR 15%／A 25%／通常 48.5%（10連の10人目はSSR以上）</p></details>
+<details id="rgD"><summary id="rgS" style="font-weight:900;font-size:16px;padding:8px"></summary><button id="rgAll" class="y">まとめて受け取る</button><div id="rgL"></div></details></div>`;
+page.prepend(box);
+
+function draw(){sync();$i('rgN').textContent=G.gem.toLocaleString();
+ $i('rg1').disabled=G.gem<300;$i('rg10').disabled=G.gem<3000;
+ const r=M.filter((m,i)=>ready(i)).length;
+ $i('rgS').textContent=`🎯 ミッション${r?`（受け取れる ${r}件！）`:''}`;$i('rgAll').disabled=!r;
+ $i('rgL').innerHTML=M.map((m,i)=>`<div class="rgm"><div style="flex:1"><b>【${m[0]}】</b> ${m[1]}<br><progress max="${m[3]}" value="${Math.min(n(m[2]),m[3])}"></progress> ${Math.min(n(m[2]),m[3])}/${m[3]}</div>
+ ${G.claimed[i]?'<span>✅ 受取済</span>':`<button data-i="${i}" ${ready(i)?'class="y"':'disabled'}>💎${m[4]}</button>`}</div>`).join('');}
+const claim=i=>{if(!ready(i))return;G.claimed[i]=1;G.gem+=M[i][4];};
+$i('rgL').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;claim(+b.dataset.i);put();draw();};
+$i('rgAll').onclick=()=>{M.forEach((m,i)=>claim(i));put();draw();};
+
+const over=(cls,html)=>{const d=document.createElement('div');d.className='rgo '+cls;d.innerHTML=html;document.body.appendChild(d);return d;};
+const pickTier=top=>{const r=Math.random()*(top?11.5:100);return r<.5?'Z':r<3.5?'UR':r<11.5?'SSR':r<26.5?'SR':r<51.5?'A':'通常';};
+let busy=false;
+function pull(count){
+ if(busy||!ensureSafeState()||G.gem<count*300)return;
+ if(!confirm(`レジンジェムを${count*300}使って${count}回引きますか？`))return;
+ busy=true;ensureAudio();const res=[];
+ for(let i=0;i<count;i++){const t=pickTier(i===9);
+  res.push(nyGrant(t==='通常'?null:pick(NY_HITS.filter(h=>h.tier===t))));
+  G.gem-=300;add('pull');put();}
+ ensureLineup();save();refresh();draw();
+ const o=over('',`<h1>ジェムが輝く…</h1><div class="rgj" style="transform:scale(1.6);margin:50px;animation:gxFloat .4s infinite"></div>`);
+ playTone(440,.8,'triangle',.1);
+ setTimeout(()=>{busy=false;o.innerHTML=`<h1>💛 結果 💛</h1><div class="rgc">${res.map(r=>`<div class="${['Z','UR','SSR'].includes(r.tier)?'hi':''}"><b>${r.tier}</b> OVR ${r.rating}<br>${r.flag} ${r.name}<br>${r.pos}<br><small>${r.note||''}</small></div>`).join('')}</div><button class="y">OK</button>`;
+  o.querySelector('button').onclick=()=>o.remove();playTone(880,.6,'sine',.12);},1600);
+}
+$i('rg1').onclick=()=>pull(1);$i('rg10').onclick=()=>pull(10);
+
+// 試合結果の記録
+const fin=finishLiveMatch;
+finishLiveMatch=function(){const m=live;fin.apply(this,arguments);
+ if(!m||m.rgDone||m.phase!=='finished')return;
+ const h=[0,100].includes(m.homeClub.id);if(!h&&![0,100].includes(m.awayClub.id))return;
+ m.rgDone=true;const a=h?m.homeScore:m.awayScore,b=h?m.awayScore:m.homeScore;
+ add('play');add('goal',a);if(a>=35)add('g35');
+ if(a>b){add('win');add('row');G.st.best=Math.max(n('best'),n('row'));if(a-b>=10)add('big');if(b<=20)add('wall');}else G.st.row=0;
+ const g=a>b?100:a===b?50:30;G.gem+=g;
+ $i('finalPanel').insertAdjacentHTML('beforeend',`<div style="color:#ffe45c;font-weight:900">💎 試合報酬 +${g}ジェム</div>`);
+ sync();put();draw();};
+// 優勝の記録
+const ban=showChampionBanner;
+showChampionBanner=function(title,team){ban.apply(this,arguments);
+ if(title.includes('世界大会')){if(String(team).includes('日本'))add('world');}
+ else if(S&&team===own().name){add('league');if(own().division===1)add('d1');}
+ put();draw();};
+const sp=showPage;showPage=function(id){sp.apply(this,arguments);if(id==='gacha')draw();};
+draw();
+
+// 毎日ログインボーナス
+let dayOpen=false;
+function daily(){const day=new Date().toLocaleDateString('sv');
+ if(dayOpen||(G.day&&G.day>=day))return;dayOpen=true;
+ const o=over('',`<div style="font-size:60px">📅</div><h1>毎日ログインボーナス</h1><p style="font-size:30px;font-weight:900">💎 300ジェム</p><button class="y">受け取る</button>`);
+ if(!G.bonus)o.style.zIndex=99998;
+ o.querySelector('button').onclick=()=>{G.day=day;G.gem+=300;put();draw();o.remove();dayOpen=false;};}
+daily();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)daily();});
+
+// お正月ログインボーナス
+if(!G.bonus){
+ const o=over('ny',`<div class="rgsun">🌅</div><h1>明けまして<br>おめでとう！</h1>
+ <p style="font-size:18px;font-weight:900;text-shadow:0 2px 6px #000">今年も<br><span style="color:#ffe45c;font-size:22px">HANDBALL ROAD TO WORLD</span><br>をよろしくお願いします！</p>
+ <div style="font-size:42px">🎍🐑🤾🎍</div>
+ <p style="background:#fff;color:#b00320;border-radius:16px;padding:12px 24px;font-weight:900">🎁 ログインボーナス<br><span style="font-size:30px">💎 3000ジェム</span></p>
+ <button class="y">受け取る 🎉</button>`+Array.from({length:18},(_,i)=>`<span class="rgf" style="left:${i*5.6}%;animation-delay:-${(i*.7)%4}s">${['🌸','✨','🎊','💛'][i%4]}</span>`).join(''));
+ o.querySelector('button').onclick=()=>{if(!G.bonus){G.bonus=true;G.gem+=3000;put();draw();}o.remove();};
+}
+})();
+</script>
 </body>
 </html>
