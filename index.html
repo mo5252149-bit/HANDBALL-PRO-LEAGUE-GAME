@@ -3163,7 +3163,10 @@ function matchEvent(visual=true){
  }else{
   action=passTarget?'pass':'dribble';
  }
- const prac=PRACTICE[S.practice||'attack'],boosted=(live.boostTicks||0)>0;if(live.boostTicks>0)live.boostTicks--;
+ // 同じ選手がドリブルを2回続けたら、シュートかパスを必ず選ぶ
+  const holdKey=attack+':'+live.carrierSlot+':'+passes;if(live.holdKey!==holdKey){live.holdKey=holdKey;live.holdCount=0;}
+  if((action==='dribble'||action==='gap')&&++live.holdCount>2){action=goalDistance<=30?(backRole?(goalDistance<18?'breakshot':'longshot'):role==='PV'?'pivot':'wing'):(passTarget?'pass':action);}
+  const prac=PRACTICE[S.practice||'attack'],boosted=(live.boostTicks||0)>0;if(live.boostTicks>0)live.boostTicks--;
  if(action==='pass'&&passTarget){
   const from=carrier,to=passTarget,fromName=from.p?.name||role,toName=to.p?.name||to.role;
   // パスカット判定：受け手にDFが近いほど失敗しやすい
@@ -3211,7 +3214,7 @@ function matchEvent(visual=true){
  const gkSkill=Math.max(0,(keeper?.rating||75)-75)*.005;
  const chance=Math.max(.35,Math.min(.96,.65+skill-gkSkill+(shotPower-gkPower)*.005+laneBonus*.65-rangePenalty-defenseBlock+shortHandBonus*.65));
  const sx=attack===0?97:3,sy=Math.max(8,Math.min(92,carrier.y));animateShotBall(carrier,attack,shotType);
- if(visual){sfxShoot();drawPassLine(carrier.x,carrier.y,sx,sy);const labels={pivot:'ポストシュート',wing:'サイドシュート',gap:'🔥 DFの間を切り裂いてシュート',longshot:'ロングシュート'};addLog(`🏐 ${shooter?.name||'選手'} が ${labels[shotType]||'シュート'}！ シュートモーションに入る`,'attack');}
+ if(visual){sfxShoot();drawPassLine(carrier.x,carrier.y,sx,sy);const labels={breakshot:'ミドルシュート',pivot:'ポストシュート',wing:'サイドシュート',gap:'🔥 DFの間を切り裂いてシュート',longshot:'ロングシュート'};addLog(`🏐 ${shooter?.name||'選手'} が ${labels[shotType]||'シュート'}！ シュートモーションに入る`,'attack');}
  const goalOk=matchRandom()<chance+styleBonus(shooter,shotType,keeper);
  const wide=!goalOk&&matchRandom()<.35;carrier.shot=goalOk?'goal':wide?'wide':'save';tsAdd(attack,'shot',goalOk);
  if(goalOk){
@@ -3654,6 +3657,8 @@ function reorg15(order){
  S.v15=true;
 }
 const CWC_CLUBS=[['バルセロナ','#a50044',100],['SCマクデブルク','#15803d',99],['パリ・サンジェルマン','#1e3a8a',97],['ヴェスプレム','#dc2626',96],['THWキール','#111827',96],['オールボー','#b91c1c',95],['インドゥストリア・キェルツェ','#ca8a04',93],['フュクセ・ベルリン','#047857',94],['HBCナント','#7e22ce',92],['スポルティングCP','#16a34a',91],['アル・アハリ','#be123c',89],['タウバテ','#0284c7',87]];
+function syncCwcButton(){const b=document.querySelector('#mainNav button[data-page="cwc"]');if(!b||!S)return;const open=Boolean((S.national&&!S.national.active)||(S.cwc&&S.cwc.late)||lateCwc());b.disabled=!open;b.textContent=open?'🏆 クラブ世界選手権':'🏆 クラブ世界選手権 🔒';}
+setInterval(syncCwcButton,500);
 function lateCwc(){const h=S.standingsHistory?.[0];return !S.national&&h?.d1?.[0]?.id===0&&S.cwcPlayed!==h.season;}
 function nextLabel(){return !S.national||S.national.active?'代表戦へ':S.cwc&&S.cwc.champ&&!S.cwc.late?'次のシーズンを開始':'クラブ世界選手権を行う';}
 function goNext(){
