@@ -5840,12 +5840,10 @@ function start(){if(document.hidden)return;
 document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend();else ac.resume().catch(()=>{});});
 })();
 </script>
-<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@800&family=Zen+Kaku+Gothic+New:wght@500;900&display=swap" rel="stylesheet">
 <style id="ui-shinshun">
-html body{--bg:#0b0d24;--panel:#15183a;--panel2:#1d2150;--line:#c9a45c55;--txt:#fbf6ea;--muted:#b9b4cf;font-family:'Zen Kaku Gothic New',sans-serif;
+html body{--bg:#0b0d24;--panel:#15183a;--panel2:#1d2150;--line:#c9a45c55;--txt:#fbf6ea;--muted:#b9b4cf;
 background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24' fill='none' stroke='%23c9a45c' stroke-opacity='.11'%3E%3Cg id='a'%3E%3Ccircle cx='24' cy='24' r='23'/%3E%3Ccircle cx='24' cy='24' r='16'/%3E%3Ccircle cx='24' cy='24' r='9'/%3E%3C/g%3E%3Ccircle cx='0' cy='12' r='11'/%3E%3Ccircle cx='48' cy='12' r='11'/%3E%3C/svg%3E"),linear-gradient(#0b0d24,#17102e) fixed!important}
 html body #game{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
-html body h2,html body h3,#dock,#sheet,#nyBar{font-family:'Shippori Mincho B1',serif!important}
 html body .panel{background:linear-gradient(170deg,#1c2052ee,#11132ef2)!important;border:1px solid #c9a45c66!important;border-radius:6px 22px!important;box-shadow:inset 0 0 0 3px #0b0d24,inset 0 0 0 4px #c9a45c2e,0 12px 28px #0008!important}
 html body button{border-radius:4px 14px}
 html body header{background:linear-gradient(#240d2e,#8e1f35 70%,#e0603a)!important}
@@ -5868,6 +5866,7 @@ html body #mainNav{display:none!important}
 #dock .throw.on{background:radial-gradient(circle at 35% 30%,#ff9a70,#e0304a)}#dock .throw .ic{color:#fff}
 #sheet{position:fixed;left:8px;right:8px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:19;max-width:540px;margin:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:14px;background:#11132ff7;border:1px solid #c9a45c;border-radius:6px 26px;box-shadow:0 12px 40px #000c}
 #sheet[hidden]{display:none}#sheet h3{grid-column:1/-1;margin:0;color:#ecc873;font-size:15px}
+#sheet h4{grid-column:1/-1;margin:4px 0 0;font-size:12px;color:#b9b4cf;border-bottom:1px solid #c9a45c44;padding-bottom:3px}
 #sheet button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 12px;color:#fbf6ea;background:linear-gradient(135deg,#2a2e6b,#1a1d47);border:1px solid #c9a45c55;border-radius:4px 16px;font-size:13px;cursor:pointer}
 #sheet button .ic{width:26px;height:26px;flex:none}#sheet button:disabled{opacity:.4}
 </style>
@@ -5887,21 +5886,28 @@ function fix(n){const p=n.parentElement,t=n.nodeValue;re.lastIndex=0;if(!p||!re.
  const x=document.createElement('template');x.innerHTML=h;n.replaceWith(x.content)}
 const walk=n=>{if(n.nodeType===3)return fix(n);if(n.nodeType!==1)return;const w=document.createTreeWalker(n,4),a=[];while(w.nextNode())a.push(w.currentNode);a.forEach(fix)};
 const G=[['クラブ','home',[['home','ホーム','home'],['mission','ミッション','target'],['history','歴史','scroll'],['admin','管理者','tool']]],
-['チーム','shirt',[['players','選手一覧','users'],['team','チーム編成','shirt'],['facility','施設','hall'],['sponsor','スポンサー','case']]],
-['スローオフ','ball',[['match','試合へ','ball'],['online','ランクマッチ','sword'],['national','代表戦','flag']]],
-['大会','cup',[['league','リーグ表・順位','chart'],['cup','全日本選手権','cup'],['cwc','クラブ世界選手権','globe']]],
+['チーム','shirt',[['選手'],['players','選手一覧','users'],['team','チーム編成','shirt'],['クラブ運営'],['facility','施設','hall'],['sponsor','スポンサー','case']]],
+['スローオフ','ball',[['match']]],
+['試合詳細','cup',[['リーグ・ランク'],['league','リーグ戦','chart'],['online','ランクマッチ','sword'],['大会'],['cup','全日本選手権','cup'],['cwc','クラブ世界選手権','globe'],['national','代表戦','flag']]],
 ['獲得','gacha',[['gacha','ガチャ','gacha'],['market','選手市場','swap']]]];
 const game=document.getElementById('game'),dock=document.createElement('nav'),sheet=document.createElement('div');dock.id='dock';sheet.id='sheet';sheet.hidden=true;game.append(sheet,dock);
 const orig=id=>document.querySelector(`#mainNav button[data-page="${id}"]`);let open=-1;
 const close=()=>{sheet.hidden=true;open=-1};
 G.forEach((g,i)=>{const b=document.createElement('button');b.type='button';if(i===2)b.className='throw';b.innerHTML=svg(g[1])+`<span>${g[0]}</span>`;dock.append(b);
-b.onclick=()=>{if(open===i)return close();open=i;sheet.innerHTML=`<h3>${g[0]}</h3>`;
- g[2].forEach(([id,name,ic])=>{const o=orig(id);if(!o)return;const c=document.createElement('button');c.type='button';c.innerHTML=svg(ic)+name;c.disabled=o.disabled;c.onclick=()=>{close();o.click();mark();scrollTo(0,document.getElementById(id)?.getBoundingClientRect().top+scrollY-8||0)};sheet.append(c)});sheet.hidden=false}});
+b.onclick=()=>{if(i===2){close();orig('match')?.click();mark();const m=document.getElementById('match');scrollTo(0,m.getBoundingClientRect().top+scrollY-8);return}if(open===i)return close();open=i;sheet.innerHTML=`<h3>${g[0]}</h3>`;
+ g[2].forEach(([id,name,ic])=>{if(!name){const h=document.createElement('h4');h.textContent=id;sheet.append(h);return}const o=orig(id);if(!o)return;const c=document.createElement('button');c.type='button';c.innerHTML=svg(ic)+name;c.disabled=o.disabled;c.onclick=async()=>{await new Promise(r=>setTimeout(r,220));close();o.click();mark();scrollTo(0,document.getElementById(id)?.getBoundingClientRect().top+scrollY-8||0)};sheet.append(c)});sheet.hidden=false}});
 function mark(){const v=[...document.querySelectorAll('.page')].find(x=>!x.classList.contains('hidden'));[...dock.children].forEach((b,i)=>b.classList.toggle('on',!!v&&G[i][2].some(a=>a[0]===v.id)))}
 document.addEventListener('click',e=>{if(!dock.contains(e.target)&&!sheet.contains(e.target))close();setTimeout(mark)},true);
 if(new Date().getMonth()===0){const y=document.createElement('div');y.id='nyBar';y.innerHTML=`<div><b>謹賀新年</b><small>今年も世界を目指して、スローオフ！</small></div><svg viewBox="0 0 64 52"><circle cx="32" cy="34" r="17" fill="#ffcf5a"/><path d="M0 46L20 26l8 8 8-12 28 24v6H0z" fill="#2a2e6b"/><path d="M30 31l6-9 7 7-4-1-3 3-2-2z" fill="#fff"/></svg>`;document.getElementById('home').prepend(y)}
 walk(document.body);mark();
 new MutationObserver(m=>m.forEach(r=>r.type==='characterData'?fix(r.target):r.addedNodes.forEach(walk))).observe(document.body,{childList:true,subtree:true,characterData:true});
 })();</script>
+<style>button{-webkit-tap-highlight-color:transparent;transition:transform .14s cubic-bezier(.3,2,.5,1),filter .14s!important}
+html body button.pressed,html body #dock button.pressed,html body #sheet button.pressed{transform:scale(.9)!important;filter:brightness(1.6)!important;box-shadow:inset 0 3px 10px #000a,0 0 0 2px #ffe7a8,0 0 16px #ffcf5a!important;transition-duration:.04s!important}
+.tapfx{position:fixed;width:80px;height:80px;margin:-40px 0 0 -40px;border-radius:50%;border:3px solid #ffe7a8;box-shadow:0 0 16px #ffcf5a;pointer-events:none;z-index:2147483600;animation:tapfx .45s ease-out forwards}@keyframes tapfx{from{transform:scale(.2);opacity:1}to{transform:scale(1.4);opacity:0}}</style>
+<script>(()=>{let b,t;const up=()=>{const x=b;b=null;if(x)setTimeout(()=>x.classList.remove('pressed'),Math.max(0,180-(Date.now()-t)))};
+addEventListener('pointerdown',e=>{up();const x=e.target.closest('button');if(x&&!x.disabled){b=x;t=Date.now();x.classList.add('pressed')}},true);
+addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);
+addEventListener('click',e=>{const x=e.target.closest('button');if(!x||!e.clientX)return;const r=document.createElement('i');r.className='tapfx';r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';document.body.append(r);setTimeout(()=>r.remove(),450)},true)})();</script>
 </body>
 </html>
