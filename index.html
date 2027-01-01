@@ -4775,59 +4775,55 @@ const RK=[['🥉 BRONZE',0,0],['🥈 SILVER',300,500],['🥇 GOLD',800,1000],['�
 const rkName=r=>r[0].slice(r[0].indexOf(' ')+1);
 const RC=['#d9904a','#cbd5e1','#ffd43b','#3ee6c4','#4cc3ff','#d46bff','#ff8a00','#1fff7a','#ff1f3d'];let badgeNo=0;
 window.rankColors=RC;
-window.rankBadge=(i,size=40)=>{
- const id='rkg'+(++badgeNo),c=RC[i],dark=['#6b3a14','#56637a','#8a5a00','#0b6b5b','#14488f','#5b1380','#8a2c00','#00562b','#3a0008'][i],g=`url(#${id})`;
- const star=(x,y,r,f)=>`<polygon fill="${f}" points="${Array.from({length:10},(_,k)=>{const a=k*Math.PI/5-Math.PI/2,d=k%2?r*.45:r;return (x+Math.cos(a)*d).toFixed(1)+','+(y+Math.sin(a)*d).toFixed(1)}).join(' ')}"/>`;
- const wing=`<path d="M24 38 2 26l6 14-7-1 10 12-7 1 20 14z" fill="${g}" stroke="#fff" stroke-width="1.5"/>`;
- const wings=i>=3?wing+`<g transform="translate(100 0) scale(-1 1)">${wing}</g>`:'';
- const laurel=`<path d="M22 62q4 22 24 29" fill="none" stroke="${c}" stroke-width="3"/>`+[[20,62],[23,73],[30,82],[39,88]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="7" ry="3" fill="${c}" transform="rotate(35 ${x} ${y})"/>`).join('');
- const leaves=i===2?laurel+`<g transform="translate(100 0) scale(-1 1)">${laurel}</g>`:'';
- const crown=i>=5?`<path d="M30 20 26 2l13 9L50-4l11 15 13-9-4 18z" fill="#ffd43b" stroke="#fff" stroke-width="1.5"/>`:'';
- const body=i===4?'M50 10 82 34 50 92 18 34z':i===3?'M50 10 80 27V65L50 90 20 65V27z':'M50 10 80 22V52Q78 78 50 92Q22 78 20 52V22z';
- const inner=i===0?'<path d="M32 50 50 38 68 50V60L50 48 32 60z" fill="#fff"/>'
-  :i===1?'<path d="M32 42 50 30 68 42V51L50 39 32 51z" fill="#fff"/><path d="M32 60 50 48 68 60V69L50 57 32 69z" fill="#fff"/>'
-  :i===2?star(50,48,22,'#fff')
-  :i===3?`<path d="M50 24 64 48 50 74 36 48z" fill="#fff"/><path d="M50 24 50 74 36 48z" fill="${c}" opacity=".55"/>`
-  :i===4?'<path d="M18 34H82M34 34 50 10 66 34 50 92z" fill="#ffffff55" stroke="#fff" stroke-width="2.5"/>'
-  :star(50,52,25,'#ffd43b')+star(50,52,12,'#fff');
- if(i===8){
-   // 最高位：赤一色の龍（口なし）＋王冠・刃の後光
+// ランクアイコン：口のない動物の紋章。上のランクほど刃と冠が増える
+const medal=(()=>{
 const pair=t=>t+`<g transform="translate(100 0) scale(-1 1)">${t}</g>`;
 const P=(d,f,e='')=>`<path d="${d}" fill="${f}" ${e}/>`;
 const K='#140003';
-const dragon=pair(P('M55 38C66 32 72 20 68 2C84 14 88 32 68 46Z','url(#'+id+'g)')+P('M66 48C80 46 88 36 89 22C98 40 90 56 69 57Z','url(#'+id+'g)')
- +P('M50 27L55 37L66 40L71 47L64 51L74 61L62 61L64 70L57 72L56 84L50 93Z','url(#'+id+'g)')
- +P('M53 53L68 45L64 55L56 57Z',K)+P('M57 54L66 48L62 54Z','#fff')+P('M50 40L54 48L50 56Z',K)+P('M52 78L55 74L54 81Z',K)+P('M56 62L60 66L55 70Z',K));
- const blade=pair([[-52,1],[-30,1.08],[-8,1.1],[14,1.05],[36,.95]].map(([a,s])=>`<g transform="rotate(${a} 50 52)"><path d="M97 44L${50+70*s} 50L97 60L103 52Z" fill="url(#${id}b)" stroke="#ff3048" stroke-width=".7"/></g>`).join(''));
- return `<svg viewBox="-14 -18 128 134" class="rk-badge" width="${size}" height="${size}" overflow="visible" aria-hidden="true"><defs>
-<radialGradient id="${id}a"><stop offset=".45" stop-color="#ff0a28" stop-opacity=".75"/><stop offset="1" stop-color="#ff0a28" stop-opacity="0"/></radialGradient>
-<radialGradient id="${id}d"><stop offset="0" stop-color="#5c0210"/><stop offset=".7" stop-color="#220005"/><stop offset="1" stop-color="#0a0002"/></radialGradient>
-<linearGradient id="${id}g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="95"><stop offset="0" stop-color="#ff1230"/><stop offset=".5" stop-color="#ff5566"/><stop offset=".7" stop-color="#ff2038"/><stop offset="1" stop-color="#c4001c"/></linearGradient>
-<linearGradient id="${id}b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff1c36"/><stop offset=".5" stop-color="#8c0014"/><stop offset="1" stop-color="#1c0004"/></linearGradient></defs>
-<circle cx="50" cy="52" r="74" fill="url(#${id}a)"/>${blade}
-<circle cx="50" cy="52" r="51" fill="#0a0002" stroke="url(#${id}b)" stroke-width="5"/>
-<circle cx="50" cy="52" r="46" fill="url(#${id}d)" stroke="#ff1c36" stroke-width="1"/>
+const eye=(x,y,w=1)=>P(`M${x} ${y}L${x+15*w} ${y-8*w}L${x+11*w} ${y+3*w}L${x+4*w} ${y+4*w}Z`,K)+P(`M${x+3*w} ${y}L${x+12*w} ${y-5*w}L${x+8*w} ${y+2*w}Z`,'#fff');
+const S=d=>P(d,'url(#g)');
+const emb={
+bat:()=>pair(S('M58 52C68 30 82 20 99 18C94 30 94 40 97 52C90 48 84 50 82 58C76 54 70 58 68 66C64 62 60 62 56 66Z')+S('M50 38L56 38L70 10L72 42L68 58L61 72L50 82Z')+P('M62 34L68 22L67 40Z',K)+eye(51,56,.85)+P('M50 66L54 66L50 72Z',K)),
+fox:()=>pair(S('M50 42L61 39L86 6L86 45L79 55L97 68L72 69L59 80L50 94Z')+P('M68 37L81 19L80 43Z',K)+eye(53,59)+P('M57 69L76 66L63 72L55 82Z','#fff')+P('M50 85H55L50 91Z',K)),
+bull:()=>pair(S('M62 35C77 37 85 27 82 6C99 20 101 46 67 51Z')+S('M50 30L64 34L68 47L84 49L70 59L63 70L66 82L59 92H50Z')+eye(53,55)+P('M50 36L55 43L50 52Z',K)+P('M54 80L61 78L59 86L55 85Z',K)),
+pegasus:()=>pair(S('M58 56C70 48 76 30 74 4C86 14 92 26 91 38L99 30C99 46 94 54 86 58L97 57C90 72 76 78 62 72Z')+S('M50 28L55 28L66 12L68 36L64 46L60 74L62 84L56 93H50Z')+eye(51,52,.65)+P('M54 82L58 80L56 88Z',K))+S('M50 12C56 20 56 28 50 36C44 28 44 20 50 12Z'),
+tiger:()=>pair(S('M50 26L62 27L77 13L85 30L81 46L95 58L82 61L91 73L72 74L63 87L50 91Z')+P('M73 28L78 22L79 33Z',K)+eye(54,53)+P('M50 29L59 33L50 36ZM50 39L56 42L50 45ZM83 55L68 61L81 59ZM80 70L66 70L76 72Z',K)+P('M50 73H58L50 81Z',K)),
+phoenix:()=>pair(S('M56 52C70 46 80 30 80 6C90 16 94 28 90 38L99 30C99 46 92 54 84 58L95 57C88 70 74 74 58 68Z')+S('M50 30C62 34 66 46 62 58L56 72L66 94L57 86L55 97L50 88Z')+eye(52,49,.65))+S('M50 34C42 24 46 14 54 4C52 14 60 18 56 32Z'),
+wolf:()=>pair(P('M50 31L58 29L77 5L76 35L82 45L95 49L81 55L90 67L73 64L74 74L63 70L57 82L50 90Z','url(#g)')
+ +P('M64 28L73 15L72 33Z',K)+P('M53 55L59 51L73 43L68 55L59 58Z',K)+P('M59 55L70 47L66 54Z','#fff')
+ +P('M50 38L53 45L50 62Z',K)+P('M57 63L70 60L63 66L55 76Z',K)+P('M50 78L56 78L50 85Z',K)),
+stag:()=>pair(P('M53 47C58 38 68 38 73 30C78 23 77 13 72 3C84 9 88 19 85 28C90 25 93 19 94 12C101 25 95 37 82 41C88 43 94 42 99 39C93 53 78 52 70 46L59 53Z','url(#g)')
+ +P('M72 32C66 27 64 20 66 11C69 19 72 22 77 24Z','url(#g)')
+ +P('M50 43L59 47L63 55L80 53L69 64L62 64L57 85L50 92Z','url(#g)')
+ +P('M53 61L62 56L60 63L55 65Z',K)+P('M55 62L60 59L58 62Z','#fff')+P('M50 48L53 54L50 70Z',K)+P('M50 80L55 80L50 86Z',K)),
+dragon:()=>pair(P('M55 38C66 32 72 20 68 2C84 14 88 32 68 46Z','url(#g)')+P('M66 48C80 46 88 36 89 22C98 40 90 56 69 57Z','url(#g)')
+ +P('M50 27L55 37L66 40L71 47L64 51L74 61L62 61L64 70L57 72L56 84L50 93Z','url(#g)')
+ +P('M53 53L68 45L64 55L56 57Z',K)+P('M57 54L66 48L62 54Z','#fff')+P('M50 40L54 48L50 56Z',K)+P('M52 78L55 74L54 81Z',K)+P('M56 62L60 66L55 70Z',K))};
+function badge(k,name,rank,size){
+ const blade=pair(({0:[],1:[[-6,.93]],2:[[-19,.93],[7,.93]],3:[[-19,1],[7,.98]],4:[[-30,.9],[-7,.97],[16,.9]],5:[[-32,.98],[-8,1.06],[16,.96]],6:[[-30,1],[-6,1.08],[18,.98]],7:[[-42,1],[-19,1.1],[4,1.1],[28,.98]],8:[[-52,1],[-30,1.08],[-8,1.1],[14,1.05],[36,.95]]})[rank].map(([a,s])=>`<g transform="rotate(${a} 50 52)"><path d="M97 44L${50+70*s} 50L97 60L103 52Z" fill="url(#b)" stroke="#ff3048" stroke-width=".7"/></g>`).join(''));
+ const out=`<svg class="rk-badge" viewBox="-14 -18 128 134" width="${size}" height="${size}" overflow="visible" aria-hidden="true"><defs>
+<radialGradient id="a"><stop offset=".45" stop-color="#ff0a28" stop-opacity=".75"/><stop offset="1" stop-color="#ff0a28" stop-opacity="0"/></radialGradient>
+<radialGradient id="d"><stop offset="0" stop-color="#5c0210"/><stop offset=".7" stop-color="#220005"/><stop offset="1" stop-color="#0a0002"/></radialGradient>
+<linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="95"><stop offset="0" stop-color="#ff1230"/><stop offset=".5" stop-color="#ff5566"/><stop offset=".7" stop-color="#ff2038"/><stop offset="1" stop-color="#c4001c"/></linearGradient>
+<linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff1c36"/><stop offset=".5" stop-color="#8c0014"/><stop offset="1" stop-color="#1c0004"/></linearGradient></defs>
+<circle cx="50" cy="52" r="74" fill="url(#a)"/>${blade}
+<circle cx="50" cy="52" r="51" fill="#0a0002" stroke="url(#b)" stroke-width="5"/>
+<circle cx="50" cy="52" r="46" fill="url(#d)" stroke="#ff1c36" stroke-width="1"/>
 <circle cx="50" cy="52" r="41" fill="none" stroke="#a30018" stroke-width="2.5" stroke-dasharray="38 7"/>
 <path d="M50 14L85 74H15Z" fill="#ff1c36" opacity=".1"/>
-<g transform="translate(50 50) scale(.86) translate(-50 -50)" style="filter:drop-shadow(0 0 2px #ff0a28) drop-shadow(0 0 6px #ff0a28)">${dragon}</g>
-<g style="filter:drop-shadow(0 0 4px #ff0a28)">${P('M30 5L23 -16L39 -5L50 -24L61 -5L77 -16L70 5L50 1Z',`url(#${id}b)`,'stroke="#ff8a96" stroke-width="1.2"')}${P('M50 -12L55 -5L50 1L45 -5Z','#fff')}</g>
-${P('M22 95L34 90H66L78 95L66 110H34Z','#0a0002','stroke="#ff1c36" stroke-width="2.5"')}${pair(P('M68 113L86 100L78 98Z',`url(#${id}b)`))}
-${size>=60?`<text x="50" y="104" text-anchor="middle" font-size="9" font-weight="900" font-style="italic" fill="#fff" font-family="sans-serif">IMMORTAL</text>`:''}</svg>`;
- }
- if(i>=6){
-  const rays=(n,r1,r2,f,o)=>`<polygon fill="${f}" opacity="${o}" points="${Array.from({length:n*2},(_,k)=>{const a=k*Math.PI/n-Math.PI/2,d=k%2?r2:r1;return (50+Math.cos(a)*d).toFixed(1)+','+(50+Math.sin(a)*d).toFixed(1)}).join(' ')}"/>`;
-  const feather=`<path d="M26 30-2 10l8 20-12-3 13 17-12 1 17 14-9 4 25 9z" fill="${g}" stroke="#fff" stroke-width="1.5"/>`;
-  const both=feather+`<g transform="translate(100 0) scale(-1 1)">${feather}</g>`;
-  const top=`<path d="M28 19 22-4l15 11L50-8l13 15L78-4l-6 23z" fill="#ffd43b" stroke="#fff" stroke-width="1.8"/><circle cx="50" cy="8" r="3.5" fill="${i===6?'#ff2b4e':'#1fff7a'}"/>`;
-  const shield='M50 9 84 24V55Q80 80 50 95Q20 80 16 55V24z';
-  const mark=i===6
-   ?'<path d="M50 24C66 40 72 50 68 63C65 74 57 79 50 79C41 79 31 72 32 60C33 52 38 48 41 43C42 50 45 53 48 54C45 43 46 34 50 24Z" fill="#fff"/>'+star(50,66,9,'#ff8a00')
-   :`<circle cx="50" cy="52" r="22" fill="#fff"/><path d="M31 41Q50 55 69 41M31 64Q50 50 69 64M50 30Q38 52 50 74" fill="none" stroke="#00a651" stroke-width="3.5"/>`+star(50,84,8,'#ffd43b');
-  const back=i===7?rays(16,62,36,'#ffd43b',.9)+rays(16,54,38,c,.9):rays(12,56,36,c,.65);
-  return `<svg class="rk-badge" width="${size}" height="${size}" viewBox="-6 -10 112 112" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="${c}"/><stop offset="1" stop-color="${dark}"/></linearGradient></defs>${back}${both}<path d="${shield}" fill="${g}" stroke="${i===7?'#ffd43b':'#fff'}" stroke-width="4" stroke-linejoin="round"/>${mark}${top}</svg>`;
- }
- return `<svg class="rk-badge" width="${size}" height="${size}" viewBox="-2 -6 104 104" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="${c}"/><stop offset="1" stop-color="${dark}"/></linearGradient></defs>${wings}<path d="${body}" fill="${g}" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/>${inner}${leaves}${crown}</svg>`;
-};
+<g transform="translate(50 50) scale(.86) translate(-50 -50)" style="filter:drop-shadow(0 0 2px #ff0a28) drop-shadow(0 0 6px #ff0a28)">${emb[k]()}</g>
+<g style="filter:drop-shadow(0 0 4px #ff0a28)">${rank>2?P({3:'M43 3L50 -6L57 3L50 0Z',4:'M41 3L50 -8L59 3L50 0Z',5:'M39 4L43 -9L50 -2L57 -9L61 4L50 0Z',6:'M36 4L50 -14L64 4L50 -1Z',7:'M32 5L29 -12L41 -3L50 -19L59 -3L71 -12L68 5L50 1Z',8:'M30 5L23 -16L39 -5L50 -24L61 -5L77 -16L70 5L50 1Z'}[rank],'url(#b)','stroke="#ff8a96" stroke-width="1.2"'):''}${rank>6?P('M50 -12L55 -5L50 1L45 -5Z','#fff'):''}</g>
+${P('M22 95L34 90H66L78 95L66 110H34Z','#0a0002','stroke="#ff1c36" stroke-width="2.5"')}${pair(P('M68 113L86 100L78 98Z','url(#b)'))}
+${size>=60?`<text x="50" y="104" text-anchor="middle" font-size="${name.length>9?7:9}" font-weight="900" font-style="italic" fill="#fff" font-family="sans-serif">${name}</text>`:''}</svg>`;
+const mix=(h,t,a)=>'#'+[1,3,5].map(i=>Math.round(parseInt(h.substr(i,2),16)*(1-a)+t*a).toString(16).padStart(2,'0')).join('');
+const base=['#d9904a','#cbd5e1','#ffd43b','#3ee6c4','#4cc3ff','#d46bff'][rank];
+const T=base?[base,base,mix(base,255,.35),base,mix(base,0,.3),mix(base,255,.55),mix(base,0,.5),mix(base,0,.4),mix(base,0,.65),mix(base,0,.85),mix(base,0,.9),mix(base,0,.95),mix(base,0,.87)]:{6:['#ff8a00','#ffa51f','#ffb24d','#ff9408','#c45f00','#ffc880','#8a4300','#a85200','#5c2c00','#220f00','#140900','#0a0400','#1c0c00'],
+7:['#1fff7a','#16f070','#6dffa8','#1fe876','#00a84c','#a8ffcb','#006b33','#00863f','#00451f','#001c0d','#001208','#000a04','#00170a']}[rank];
+const R=['#ff0a28','#ff1230','#ff5566','#ff2038','#c4001c','#ff8a96','#8c0014','#a30018','#5c0210','#220005','#140003','#0a0002','#1c0004'];
+return T?R.reduce((s,r,i)=>s.replaceAll(r,T[i]),out).replaceAll('#ff1c36',T[1]).replaceAll('#ff3048',T[2]):out;}
+return (i,name,size,id)=>badge(['bat', 'fox', 'bull', 'pegasus', 'tiger', 'phoenix', 'wolf', 'stag', 'dragon'][i],name,i,size).replaceAll('url(#','url(#'+id).replaceAll('id="','id="'+id);
+})();
+window.rankBadge=(i,size=40)=>medal(i,rkName(RK[i]),size,'rkg'+(++badgeNo));
 const rankIndex=bp=>{let i=0;while(RK[i+1]&&bp>=RK[i+1][1])i++;return i;};
 window.battle={ranks:RK,index:rankIndex,state:()=>({bp:G.bp||0,w:G.ow||0,d:G.od||0,l:G.ol||0}),
  start(){G.fp=1;put();},cancel(){G.fp=0;put();},settle(){if(G.fp)this.reward('l');},
@@ -5570,12 +5566,12 @@ nyPlay=res=>{remember(res.map(r=>({tier:r.tier,ovr:r.rating,name:`${r.flag} ${r.
 #rankBar[data-r="6"]:after,#rankBar[data-r="7"]:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 40%,#ffffff66 50%,transparent 60%) 150% 0/250% 100% no-repeat;animation:hpShine 2.2s linear infinite}
 @keyframes hpShine{to{background-position:-100% 0}}
 html body #online .panel.rankhero[data-r="6"]{background:radial-gradient(120% 80% at 50% 0%,#ff8a0088,transparent 70%),linear-gradient(0deg,#5a1500,#0b0f28 55%)!important}
-html body #online .panel.rankhero[data-r="7"]{border:3px solid #ffd43b!important;background:radial-gradient(120% 80% at 50% 0%,#1fff7a77,transparent 70%),linear-gradient(0deg,#00451f,#03140d 60%)!important;animation:hpGlow 1.6s ease-in-out infinite alternate}
+html body #online .panel.rankhero[data-r="7"]{border:3px solid #a8ffcb!important;background:radial-gradient(120% 80% at 50% 0%,#1fff7a77,transparent 70%),linear-gradient(0deg,#00451f,#03140d 60%)!important;animation:hpGlow 1.6s ease-in-out infinite alternate}
 @keyframes hpGlow{from{box-shadow:0 0 18px #1fff7a66}to{box-shadow:0 0 46px #1fff7a,0 0 80px #ffd43b66}}
 .rankhero[data-r="7"] .rk-hero{position:relative;isolation:isolate}
 .rankhero[data-r="7"] .rk-hero:before{content:"";position:absolute;left:50%;top:50%;width:420px;height:420px;margin:-210px;z-index:-1;border-radius:50%;pointer-events:none;background:repeating-conic-gradient(#1fff7a55 0 8deg,transparent 8deg 20deg);-webkit-mask:radial-gradient(#000 20%,transparent 68%);mask:radial-gradient(#000 20%,transparent 68%);animation:hpSpin 14s linear infinite}
 @keyframes hpSpin{to{transform:rotate(360deg)}}
-.rankhero[data-r="7"] .rk-name{font-size:clamp(24px,8.5vw,40px);background:linear-gradient(90deg,#1fff7a,#fff,#ffd43b,#1fff7a);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 10px #1fff7a);animation:hpFlow 2s linear infinite}
+.rankhero[data-r="7"] .rk-name{font-size:clamp(24px,8.5vw,40px);background:linear-gradient(90deg,#1fff7a,#fff,#a8ffcb,#1fff7a);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 10px #1fff7a);animation:hpFlow 2s linear infinite}
 @keyframes hpFlow{to{background-position:-200% 0}}
 #rankBar[data-r="8"]{position:relative;overflow:hidden;box-shadow:0 0 26px #ff1f3d!important}
 #rankBar[data-r="8"]:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 40%,#ff6a7c88 50%,transparent 60%) 150% 0/250% 100% no-repeat;animation:hpShine 1.5s linear infinite}
