@@ -4753,7 +4753,7 @@ draw();
 
 // ===== プレゼントボックス =====
 const psec=document.createElement('section');psec.id='present';psec.className='page hidden';
-psec.innerHTML='<div class="panel"><h2>🎁 プレゼントボックス</h2><button id="pbAll" class="gold">まとめて受け取る</button><div id="pbList"></div></div>';
+psec.innerHTML='<div class="panel"><h2>🎁 プレゼントボックス</h2><div class="pbcode"><input id="pbCode" placeholder="配布コードを貼り付け"><button id="pbUse">入手</button></div><button id="pbAll" class="gold">まとめて受け取る</button><div id="pbList"></div></div>';
 page.parentNode.insertBefore(psec,page);
 const ptab=document.createElement('button');ptab.className='nav-sponsor';ptab.dataset.page='present';ptab.onclick=()=>{deliver();showPage('present');pbDraw();};
 tab.after(ptab);
@@ -4763,16 +4763,17 @@ const GIFTS=[
  {id:'sorry2',title:'🙇 お詫び',msg:'ガチャによるジェムの不具合がありました。ご迷惑をおかけしました。',gem:5000},
  {id:'france1',title:'🙇 フランスセレクトガチャのお詫び',msg:'フランスセレクトガチャが引けなくなる・画面が止まる不具合がありました。不具合は修正しました。ご迷惑をおかけして申し訳ありません。',gem:8000}
 ];
-function pbDraw(){const list=G.box||[],c=list.filter(g=>!g.got).length;
+function pbDraw(){const list=G.box||[],c=list.filter(g=>!g.got).length,e=t=>String(t||'').replace(/[&<>"]/g,x=>`&#${x.charCodeAt(0)};`);
  ptab.textContent=c?`🎁 プレゼント (${c})`:'🎁 プレゼント';$i('pbAll').disabled=!c;
- $i('pbList').innerHTML=list.slice().reverse().map(g=>`<div class="rgm"><div style="flex:1"><b>${g.title}</b><br>${g.msg}<br><span class="small muted">${g.date}</span></div>${g.got?'<span>✅ 受取済</span>':`<button class="gold" data-id="${g.id}">${GEM}${g.gem} 受け取る</button>`}</div>`).join('')||'<p>プレゼントはありません</p>';}
+ $i('pbList').innerHTML=list.slice().reverse().map(g=>`<div class="pbc ${g.got?'got':''}"><div class="pbi">${g.gem||g.lb?'🎁':'✉️'}</div><div class="pbt"><b>${e(g.title)}</b><p>${e(g.msg)}</p><div class="pbr">${g.gem?`<span>${GEM}${g.gem.toLocaleString()}</span>`:''}${g.lb?`<span>${LBGEM}${g.lb.toLocaleString()}</span>`:''}<small>${g.date}</small></div>${g.got?'<em>受取済</em>':`<button data-id="${e(g.id)}">${g.gem||g.lb?'受け取る':'確認した'}</button>`}</div></div>`).join('')||'<p style="text-align:center;opacity:.6">プレゼントはありません</p>';}
 function deliver(){const day=new Date().toLocaleDateString('sv');G.box=G.box||[];G.sent=G.sent||{};let added=false;
  G.box.forEach(g=>{if(g.id==='france1'&&!g.got&&g.gem!==8000){g.gem=8000;added=true;}});
- const send=g=>{G.box.push({id:g.id,title:g.title,msg:g.msg,gem:g.gem,date:day,got:false});added=true;};
+ const send=g=>{G.box.push({id:g.id,title:g.title,msg:g.msg,gem:g.gem,lb:g.lb||0,date:day,got:false});added=true;};
  GIFTS.forEach(g=>{if(G.sent[g.id])return;G.sent[g.id]=1;if(!g.skip?.())send(g);});
  if(!G.day||G.day<day){G.day=day;send({id:'day-'+day,title:'📅 毎日ログインボーナス',msg:'今日もログインありがとう！',gem:300});}
  if(added){const old=G.box.filter(g=>g.got).slice(0,-30);G.box=G.box.filter(g=>!old.includes(g));put();pbDraw();}}
-const receive=g=>{if(g.got)return;g.got=true;G.gem+=g.gem;};
+const receive=g=>{if(g.got)return;g.got=true;G.gem+=g.gem||0;G.lb=(G.lb||0)+(g.lb||0);};
+window.giftApi=g=>{G.box=G.box||[];G.sent=G.sent||{};if(G.sent[g.id])return false;G.sent[g.id]=1;G.box.push({...g,date:new Date().toLocaleDateString('sv'),got:false});put();pbDraw();return true;};
 $i('pbList').onclick=e=>{const b=e.target.closest('button[data-id]');if(!b)return;const g=G.box.find(x=>x.id===b.dataset.id);if(g)receive(g);put();draw();pbDraw();};
 $i('pbAll').onclick=()=>{(G.box||[]).forEach(receive);put();draw();pbDraw();};
 pbDraw();
@@ -4837,7 +4838,9 @@ return `<svg class="rk-badge" viewBox="-18 -24 136 144" width="${size}" height="
 <g>${rays}<animateTransform attributeName="transform" type="rotate" from="0 50 52" to="360 50 52" dur="18s" repeatCount="indefinite"/></g>
 <g style="filter:drop-shadow(0 0 4px #ffd700)">${feather}<g transform="translate(100 0) scale(-1 1)">${feather}</g>
 <path d="M50 6L90 29V75L50 98L10 75V29Z" fill="#0b0716" stroke="url(#au)" stroke-width="6"/><path d="M50 16L81 34V70L50 88L19 70V34Z" fill="none" stroke="url(#w)" stroke-width="1.5"/>
-<path d="M37 40L55 25H62V70H72V80H34V70H47V43L41 48Z" fill="url(#au)" stroke="#fff" stroke-width="1"/>
+<path d="M50 20L59 29L72 27L70 39L82 45L72 53L80 66L66 66L65 80L55 76L50 86L45 76L35 80L34 66L20 66L28 53L18 45L30 39L28 27L41 29Z" fill="url(#au)" stroke="#fff" stroke-width="1"/>
+<path d="M35 37L43 41L50 39L57 41L65 37L63 55L58 68L50 74L42 68L37 55Z" fill="#0b0716" stroke="url(#au)" stroke-width="2"/>
+<path d="M39 47L48 51L42 53ZM61 47L52 51L58 53Z" fill="#5ee7ff"/><path d="M45 59H55L50 64ZM47 53H53L52 59H48Z" fill="url(#au)"/><path d="M42 65L50 63L58 65L54 69L52 66H48L46 69Z" fill="#fff"/>
 <path d="M29 10L24 -14L39 -2L50 -22L61 -2L76 -14L71 10Z" fill="url(#au)" stroke="#fff" stroke-width="1"/><circle cx="50" cy="0" r="4" fill="#5ee7ff"/></g>
 ${size>=60?`<path d="M14 98H86L78 114H22Z" fill="#0b0716" stroke="url(#au)" stroke-width="2"/><text x="50" y="110" text-anchor="middle" font-size="11" font-weight="900" font-style="italic" fill="#ffe680" font-family="sans-serif">${name}</text>`:''}</svg>`;};
  return (i,name,size,id)=>(i===9?one(name,size):badge(['bat', 'fox', 'bull', 'pegasus', 'tiger', 'phoenix', 'wolf', 'stag', 'dragon'][i],name,i,size)).replaceAll('url(#','url(#'+id).replaceAll('id="','id="'+id);
@@ -4854,7 +4857,8 @@ window.battle={ranks:RK,index:rankIndex,state:()=>({bp:G.bp||0,w:G.ow||0,d:G.od|
   put();draw();return msg;}};
 window.adminApi={best:()=>G.rank||0,gem:()=>G.gem,bp:()=>G.bp||0,
  setGem(v){G.gem=v;put();draw();},
- setRank(i){G.bp=RK[i][1];G.rank=Math.max(G.rank||0,i);put();draw();}};
+ setBP(v){G.bp=v;G.rank=Math.max(G.rank||0,rankIndex(v));put();draw();},
+  setRank(i){G.bp=RK[i][1];G.rank=Math.max(G.rank||0,i);put();draw();}};
 window.gemReset=()=>{G={gem:0,bonus:false,claimed:{},st:{}};put();draw();pbDraw();};
 })();
 </script>
@@ -5618,6 +5622,11 @@ sec.innerHTML=`<div class="panel" id="admLock"><h2>🔒 管理者パネル</h2><
 <h3>💎 レジンジェム</h3><div class="adm-row"><input id="admGem" type="number" min="0" step="1" inputmode="numeric" placeholder="ジェムの数"><button class="gold" id="admGemBtn">決定</button></div>
 <h3>${LBGEM}リミットジェム</h3><div class="adm-row"><input id="admLb" type="number" min="0" step="1" inputmode="numeric" placeholder="ジェムの数"><button class="gold" id="admLbBtn">決定</button></div>
 <h3>💰 お金（万円単位）</h3><div class="adm-row"><input id="admMoney" type="number" min="0" step="1" inputmode="numeric" placeholder="例：10000 → 1億円"><button class="gold" id="admMoneyBtn">決定</button></div>
+<h3>📈 レート（BP）</h3><div class="adm-row"><input id="admBp" type="number" min="0" inputmode="numeric" placeholder="好きなBP"><button class="gold" id="admBpBtn">決定</button></div>
+<h3>🎁 配布</h3><div class="adm-row"><select id="dsType"><option value="both">メッセージ付き配布</option><option value="msg">メッセージのみ</option><option value="item">配布のみ</option></select></div>
+<div class="adm-row"><input id="dsTitle" placeholder="タイトル"></div><div class="adm-row"><input id="dsMsg" placeholder="メッセージ"></div>
+<div class="adm-row"><input id="dsGem" type="number" min="0" placeholder="レジンジェム数"><input id="dsLb" type="number" min="0" placeholder="リミットジェム数"></div>
+<div class="adm-row"><button class="gold" id="dsAll">全員用の配布コードを作る</button></div><textarea id="dsOut" readonly rows="3" style="width:100%" placeholder="ここに出たコードをプレイヤーに送ってください"></textarea>
 <p id="admMsg" class="small"></p><button id="admClose">🔒 ロックする</button></div>`;
 $i('gacha').parentNode.insertBefore(sec,$i('gacha'));
 const tab=document.createElement('button');tab.className='nav-sponsor';tab.dataset.page='admin';tab.textContent='🛠️ 管理者';
@@ -5641,6 +5650,7 @@ $i('admClose').onclick=()=>{open=false;$i('admMsg').textContent='';view();};
 $i('admRankBtn').onclick=()=>{if(!open)return;const i=Number($i('admRank').value);adminApi.setRank(i);
  // 上の帯とオンライン画面の表示を更新
  window.rankRefresh();done(`ランクを ${battle.ranks[i][0]} にしました`);};
+$i('admBpBtn').onclick=()=>{if(!open)return;const v=read('admBp');if(v===null)return;adminApi.setBP(v);window.rankRefresh();done(`レートを ${v.toLocaleString()} BP にしました`);};
 $i('admGemBtn').onclick=()=>{if(!open)return;const v=read('admGem');if(v===null)return;adminApi.setGem(v);done(`ジェムを ${v.toLocaleString()} にしました`);};
 $i('admLbBtn').onclick=()=>{if(!open)return;const v=read('admLb');if(v===null)return;lbApi.set(v);done(`リミットジェムを ${v.toLocaleString()} 個にしました`);};
 $i('admMoneyBtn').onclick=()=>{if(!open||!S)return;const v=read('admMoney');if(v===null)return;S.money=v;save();refresh();done(`お金を ${yen(v)} にしました`);};
@@ -5997,36 +6007,78 @@ html body #online .panel.rankhero[data-r="9"]{border:3px solid #ffd700!important
 <script>(()=>{
 function goat(card,after){
  const el=document.createElement('div');el.id='goat';document.body.appendChild(el);
- const T=[],at=(ms,fn)=>T.push(setTimeout(fn,ms));let done=false;
- const add=(c,css='',txt='')=>{const x=document.createElement('div');x.className=c;x.style.cssText=css;x.textContent=txt;el.appendChild(x);return x;};
+ const T=[],at=(ms,f)=>T.push(setTimeout(f,ms));let done=false,shown=0;
+ const add=(c,css='')=>{const x=document.createElement('div');x.className=c;x.style.cssText=css;el.appendChild(x);return x;};
  const quake=()=>{el.classList.remove('q');void el.offsetWidth;el.classList.add('q');navigator.vibrate?.([200,60,200]);};
- const ring=()=>{add('ring');playTone(90,.5,'sine',.25,0,30);};
- const msg=t=>{el.innerHTML='';add('msg','',t);add('fl');quake();};
- // 心音
- for(let t=500,g=900;t<6500;t+=g,g=Math.max(250,g*.84))at(t,ring);
- at(6800,()=>msg('X、確定……'));
- at(9000,()=>{msg('……ではない');playTone(2400,.4,'sawtooth',.14,0,80);});
- at(11500,()=>{el.innerHTML='';});
- // 落雷
- for(let i=0;i<14;i++)at(12500+i*420-i*i*8,()=>{add('bolt',`left:${Math.random()*90+5}%`);quake();playTone(50,.4,'sawtooth',.2,0,25);});
- at(17500,()=>{el.innerHTML='';add('rays');playTone(80,3,'sawtooth',.15,0,1500);});
- ['歴代','最強の','一人'].forEach((t,i)=>at(20500+i*1800,()=>{msg(t);add('rays','opacity:.5');}));
- at(26500,()=>{el.innerHTML='';});
- function reveal(){if(done)return;done=true;T.forEach(clearTimeout);el.innerHTML='';add('rays');add('big','','G');
-  const info=add('info');info.style.whiteSpace='pre-line';info.textContent=`GOAT　OVR ${card.querySelector('.rating').textContent}\n${card.children[1].textContent}`;
-  for(let i=0;i<100;i++)add('bit',`left:${Math.random()*100}%;background:hsl(${i*37},95%,62%);animation-delay:${Math.random()*3}s`);
-  for(let i=0;i<5;i++)at(i*350,ring);add('fl');quake();
-  [523,659,784,1047,1319,1568,2093].forEach((f,i)=>playTone(f,1.4,'triangle',.12,i*.12));}
- at(28000,reveal);
- const start=Date.now();let shownAt=0;
- el.onclick=()=>{if(!done){if(Date.now()-start<3000)return;reveal();shownAt=Date.now();return;}
-  if(Date.now()-shownAt<800)return;T.forEach(clearTimeout);el.remove();after();};
+ const ring=h=>{add('ring',`filter:hue-rotate(${h||0}deg)`);playTone(70,.6,'sine',.25,0,30);};
+ for(let t=300,d=900;t<5000;t+=d,d=Math.max(160,d*.8))at(t,ring);
+ for(let i=0;i<70;i++)at(i*70,()=>{const a=Math.random()*6.28;add('orb',`--x:${Math.cos(a)*70}vmax;--y:${Math.sin(a)*70}vmax`);});
+ for(let i=0;i<16;i++)at(5200+i*240-i*i*5,()=>{add('bolt',`left:${Math.random()*95}%;filter:hue-rotate(${i*40}deg)`);quake();playTone(50,.3,'sawtooth',.18,0,25);});
+ at(8400,()=>{el.innerHTML='';playTone(90,2,'sawtooth',.12,0,1800);});
+ at(10400,()=>{add('fl');add('pillar');quake();for(let i=0;i<8;i++)at(i*180,()=>ring(i*45));});
+ function reveal(){if(done)return;done=true;shown=Date.now();T.forEach(clearTimeout);el.innerHTML='';add('rays');add('rays r2');
+  add('crest').innerHTML='<svg viewBox="0 0 200 200"><defs><linearGradient id="gtg" y2="1"><stop stop-color="#fffbe0"/><stop offset=".5" stop-color="#ffd23f"/><stop offset="1" stop-color="#ff3ea5"/></linearGradient></defs><g fill="url(#gtg)" stroke="#fff" stroke-width="1.5"><path d="M86 70C70 20 20 10 6 55C0 82 22 104 42 92C24 90 20 72 30 60C44 44 70 52 76 84ZM114 70C130 20 180 10 194 55C200 82 178 104 158 92C176 90 180 72 170 60C156 44 130 52 124 84Z"/><path d="M74 70L100 58L126 70L134 94L120 104L114 148L100 166L86 148L80 104L66 94ZM92 166L100 196L108 166L100 172Z"/></g><path d="M80 96L95 104L84 108ZM120 96L105 104L116 108Z" fill="#5ee7ff"/></svg>';
+  for(let i=0;i<120;i++)add('bit',`left:${Math.random()*100}%;background:hsl(${i*37},95%,62%);animation-delay:${Math.random()*3}s`);
+  add('info').textContent=`${card.querySelector('.rating').textContent}  ${card.children[1].textContent}`;
+  add('fl');quake();for(let i=0;i<6;i++)at(i*300,()=>ring(i*60));[523,659,784,1047,1319,1568,2093].forEach((f,i)=>playTone(f,1.6,'triangle',.12,i*.11));}
+ at(11800,reveal);const start=Date.now();
+ el.onclick=()=>{if(!done){if(Date.now()-start>3000)reveal();return;}if(Date.now()-shown<800)return;T.forEach(clearTimeout);el.remove();after();};
 }
 const prev=gxPlay;
 gxPlay=cards=>{const g=cards.find(c=>c.matches('.got-g'));if(!g)return prev(cards);
  ensureAudio();const rest=cards.filter(c=>c!==g);goat(g,()=>{if(rest.length)prev(rest);});};
 const body=[...document.querySelectorAll('#gacha details.gbox')].find(d=>d.textContent.includes('演出プレビュー'))?.querySelector('.gbody');
-if(body){const b=document.createElement('button');b.textContent='G（GOAT）';b.onclick=()=>{const c=document.createElement('div');c.className='gacha-card got-g';c.innerHTML='<div><span class="rating">150</span></div><div>サンプル選手</div><div>演出プレビュー</div>';gxPlay([c]);};body.appendChild(b);}
+if(body){const b=document.createElement('button');b.textContent='G ランク演出';b.onclick=()=>{const c=document.createElement('div');c.className='gacha-card got-g';c.innerHTML='<div><span class="rating">150</span></div><div>サンプル選手</div><div>演出プレビュー</div>';gxPlay([c]);};body.appendChild(b);}
+})();</script>
+<style>
+#goat .orb{width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 18px 6px #ffd700;animation:orb 1.4s ease-in forwards}@keyframes orb{from{translate:var(--x) var(--y)}to{translate:0 0;opacity:.2}}
+#goat .pillar{top:0;bottom:0;width:30vw;background:linear-gradient(90deg,transparent,#fff,#ffd700,transparent);animation:plr 1.4s forwards}@keyframes plr{to{width:200vw}}
+#goat .r2{animation-direction:reverse;filter:hue-rotate(260deg)}#goat .crest{width:min(90vw,420px);animation:gtIn .8s both;filter:drop-shadow(0 0 30px #ffd700)}#goat .info{font-size:22px}
+.pbcode{display:flex;gap:8px;margin-bottom:8px}.pbcode input{flex:1;min-width:0}
+.pbc{display:flex;gap:12px;margin:10px 0;padding:14px;border-radius:16px;border:1px solid #ffd70088;background:linear-gradient(135deg,#2a2140,#0d1224);box-shadow:0 4px 18px #0008;color:#fff}
+.pbc.got{opacity:.5;border-color:#fff2}.pbi{font-size:28px;width:52px;height:52px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(135deg,#ffd70044,#ff5ec422)}
+.pbt{flex:1;min-width:0}.pbt p{margin:4px 0;font-size:13px;opacity:.85;overflow-wrap:anywhere}.pbr{display:flex;gap:10px;align-items:center;font-weight:900}.pbr small{margin-left:auto;opacity:.6}.pbt button{width:100%;margin-top:8px;background:linear-gradient(90deg,#ffd23f,#ff9d00);color:#1a1000;font-weight:900}.pbt em{font-size:12px}
+</style><script>(()=>{
+const q=i=>document.getElementById(i),sum=t=>[...t].reduce((a,c)=>(a*31+c.codePointAt(0))%1000003,7);
+q('dsAll').onclick=()=>{const k=q('dsType').value,n=i=>k==='msg'?0:Math.max(0,Math.floor(+q(i).value||0));
+ const g={id:'adm'+Date.now(),title:q('dsTitle').value.trim()||'🎁 運営からのお届け',msg:k==='item'?'':q('dsMsg').value.trim(),gem:n('dsGem'),lb:n('dsLb')};
+ if(k!=='item'&&!g.msg)return alert('メッセージを入力してください');if(k!=='msg'&&!g.gem&&!g.lb)return alert('配布数を入力してください');
+ if(!confirm(`配布コードを作ります\nレジン ${g.gem} / リミット ${g.lb}`))return;const j=JSON.stringify(g);
+ q('dsOut').value='HR-'+sum(j)+'-'+btoa(unescape(encodeURIComponent(j)));q('dsOut').select();navigator.clipboard?.writeText(q('dsOut').value).catch(()=>{});giftApi(g);};
+q('pbUse').onclick=()=>{try{const [,h,b]=q('pbCode').value.trim().split('-'),j=decodeURIComponent(escape(atob(b))),g=JSON.parse(j);if(+h!==sum(j))throw 0;
+ alert(giftApi(g)?'プレゼントボックスに届きました！':'このコードは使用済みです');q('pbCode').value='';}catch(e){alert('コードが正しくありません');}};
+
+const FL={ES:'🇪🇸',HR:'🇭🇷',IS:'🇮🇸',SI:'🇸🇮',DK:'🇩🇰',FR:'🇫🇷',PT:'🇵🇹',NO:'🇳🇴',SE:'🇸🇪',DE:'🇩🇪'};
+const T={G:[.3,150,80000],X:[.7,140,50000],Z:[3,130,30000],UR:[6,125,20000],SSR:[12,118,10000],B:[78,0,1500]};
+const L=t=>t.split(',').map(x=>{const [name,pos,nationality]=x.split(':');return{name,pos,nationality};});
+const H={G:L('アレイクス・ゴメス:RW:ES'),X:L('イヴァン・マルティノヴィッチ:RB:HR,ギーリ・クリスチャンソン:CB:IS'),
+Z:L('ドメン・マクツ:CB:SI,ラッセ・アンダーソン:LB:DK,エロヒム・プランディ:LB:FR,マルティン・コスタ:LB:PT,サンダー・サゴセン:CB:NO'),
+UR:L('ジム・ゴットフリッドソン:CB:SE,アンドレアス・ヴォルフ:GK:DE,ルドヴィック・ファブレガス:PV:FR'),
+SSR:L('ゴンサロ・ペレス・デ・バルガス:GK:ES,アレックス・ドゥイシェバエフ:RB:ES,オマル・イングリ・マグヌソン:RB:IS,ハンパス・ワンネ:LW:SE'),
+B:L('マルク・ソレル:LW:ES,ルカ・ホルバット:PV:HR,ヨナス・ベルグ:LB:NO,ティム・クライン:GK:DE,ペドロ・シルバ:RW:PT')};
+const any=a=>a[Math.floor(Math.random()*a.length)];
+const SIZE={G:1,X:2,Z:5,UR:12,SSR:30,B:450};
+const box=()=>S.aceBox||(S.aceBox={...SIZE}),left=()=>Object.values(box()).reduce((a,n)=>a+n,0);
+const draw=sure=>{const b=box();let ks=Object.keys(b).filter(k=>b[k]>0&&(!sure||k!=='B'));if(!ks.length)ks=Object.keys(b).filter(k=>b[k]>0);
+ let r=Math.random()*ks.reduce((a,k)=>a+b[k],0);const t=ks.find(k=>(r-=b[k])<0)||ks[ks.length-1];b[t]--;return t;};
+const list=()=>{if(!S||!q('aceList'))return;const b=box(),l=left();q('aceList').innerHTML=`<p style="text-align:center">ボックス残り <b>${l}</b> / 500人</p>`+Object.keys(SIZE).map(k=>`<p class="small"><b>${k}　残り${b[k]}/${SIZE[k]}枠（${l?(b[k]/l*100).toFixed(1):0}%）・OVR${T[k][1]||'85〜95'}</b><br>${H[k].map(h=>FL[h.nationality]+h.name+' '+h.pos).join(' / ')}</p>`).join('');};
+window.resetAceBox=()=>{if(!ensureSafeState()||!confirm('ボックスを500人に戻しますか？'))return;S.aceBox=null;box();save();list();};
+function grant(t){const no=H[t].filter(h=>!S.players.some(p=>p.name===h.name&&p.club===0)),h=any(no.length?no:H[t]),[,ovr,back]=T[t],rating=ovr||rnd(85,95),had=S.players.find(p=>p.name===h.name&&p.club===0),money=S.money;
+ if(had&&had.rating>=rating){S.money+=back;return{...h,rating:had.rating,note:`被り → 還元+${yen(back)}`};}
+ const trait={GK:'wall',PV:'wall',LW:'speed',RW:'speed',CB:'leader'}[h.pos]||'finisher';
+ grantUltimatePlayer({...h,flag:FL[h.nationality],trait,age:26,rating},'COMMON');
+ const p=S.players.find(x=>x.name===h.name&&x.club===0);Object.assign(p,{pos:h.pos,trait,salary:rating*16});if(t!=='B')p.gachaTier=t;if(had)S.money=money;
+ return{...h,rating:p.rating,note:had?'能力アップ！':'加入！'};}
+window.pullAce=count=>{if(!ensureSafeState())return;const n=Math.min(count,left());if(!n)return alert('ボックスが空です。リセットしてください。');const cost=300*n;if(!gemOk(cost)||!confirm(`レジンジェムを${cost}使って引きますか？`))return;ensureAudio();if(!gemPay(cost))return;let good=false;
+ q('aceRes').innerHTML=Array.from({length:n},(_,i)=>{const t=draw(n===10&&i===9&&!good);if(t!=='B')good=true;const r=grant(t),c=t==='B'?'':t==='SSR'||t==='UR'?t.toLowerCase():'got-'+t.toLowerCase();
+ return `<div class="clubcard gacha-card ${c}"><div class="row between"><span class="pill">${t}</span><span class="rating">${r.rating}</span></div><div style="font-weight:900;margin:8px 0 4px">${FL[r.nationality]} ${r.name}</div><div class="small muted">${posPill(r.pos)} · ${r.note}</div></div>`;}).join('');
+ ensureLineup();save();refresh();list();gxPlay([...q('aceRes').children]);};
+addGacha('ace','ACE SELECT',`<div class="gx-stage"><div class="gx-ball"></div><h2 class="gx-title">ACE SELECT</h2></div><div class="gx-body"><div class="gx-pulls"><button onclick="pullAce(1)">1回引く<small>${GEM}300</small></button><button class="gx-main" onclick="pullAce(10)">10連<small>${GEM}3,000</small></button></div><p class="small muted">500人ボックス。10連はSSR以上が1人以上確定（残りがある場合）</p><div id="aceRes"></div><div id="aceList"></div><button onclick="resetAceBox()">ボックスをリセット</button></div>`);
+list();const _r=refresh;refresh=function(){_r();list();};
+
+// 通常選手の表記をBに統一
+const fix=r=>{const w=document.createTreeWalker(r,4);let n;while(n=w.nextNode()){const v=n.nodeValue,x=v.replace(/通常選手/g,'Bランク選手').replace(/^通常(?=$|\s*[\d(（])/,'B');if(x!==v)n.nodeValue=x;}};
+fix(document.body);new MutationObserver(m=>m.forEach(r=>r.type==='characterData'?fix(r.target.parentNode||document.body):r.addedNodes.forEach(n=>fix(n.nodeType===3?n.parentNode||n:n)))).observe(document.body,{childList:true,subtree:true,characterData:true});
 })();</script>
 </body>
 </html>
