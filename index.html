@@ -4689,12 +4689,12 @@ setInterval(()=>{const game=$i('game');
  if(typeof S==='undefined'||!S||!game||game.classList.contains('hidden')||document.querySelector('.rgo'))return;
  dayOpen=false;if(!G.bonus)nyShow();else daily();},700);
 // 対戦の報酬
-const RK=[['🥉 BRONZE',0,0],['🥈 SILVER',300,500],['🥇 GOLD',800,1000],['💠 PLATINUM',1500,2000],['💎 DIAMOND',2500,3000],['👑 LEGEND',4000,0],['🟠 MASTER',5000,4000],['🟢 HANDBALL PRO',6000,6000]];
+const RK=[['🥉 BRONZE',0,0],['🥈 SILVER',300,500],['🥇 GOLD',800,1000],['💠 PLATINUM',1500,2000],['💎 DIAMOND',2500,3000],['👑 LEGEND',4000,0],['🟠 MASTER',5000,4000],['🟢 HANDBALL PRO',6000,6000],['🔴 IMMORTAL',10000,10000]];
 const rkName=r=>r[0].slice(r[0].indexOf(' ')+1);
-const RC=['#d9904a','#cbd5e1','#ffd43b','#3ee6c4','#4cc3ff','#d46bff','#ff8a00','#1fff7a'];let badgeNo=0;
+const RC=['#d9904a','#cbd5e1','#ffd43b','#3ee6c4','#4cc3ff','#d46bff','#ff8a00','#1fff7a','#ff1f3d'];let badgeNo=0;
 window.rankColors=RC;
 window.rankBadge=(i,size=40)=>{
- const id='rkg'+(++badgeNo),c=RC[i],dark=['#6b3a14','#56637a','#8a5a00','#0b6b5b','#14488f','#5b1380','#8a2c00','#00562b'][i],g=`url(#${id})`;
+ const id='rkg'+(++badgeNo),c=RC[i],dark=['#6b3a14','#56637a','#8a5a00','#0b6b5b','#14488f','#5b1380','#8a2c00','#00562b','#3a0008'][i],g=`url(#${id})`;
  const star=(x,y,r,f)=>`<polygon fill="${f}" points="${Array.from({length:10},(_,k)=>{const a=k*Math.PI/5-Math.PI/2,d=k%2?r*.45:r;return (x+Math.cos(a)*d).toFixed(1)+','+(y+Math.sin(a)*d).toFixed(1)}).join(' ')}"/>`;
  const wing=`<path d="M24 38 2 26l6 14-7-1 10 12-7 1 20 14z" fill="${g}" stroke="#fff" stroke-width="1.5"/>`;
  const wings=i>=3?wing+`<g transform="translate(100 0) scale(-1 1)">${wing}</g>`:'';
@@ -4708,6 +4708,13 @@ window.rankBadge=(i,size=40)=>{
   :i===3?`<path d="M50 24 64 48 50 74 36 48z" fill="#fff"/><path d="M50 24 50 74 36 48z" fill="${c}" opacity=".55"/>`
   :i===4?'<path d="M18 34H82M34 34 50 10 66 34 50 92z" fill="#ffffff55" stroke="#fff" stroke-width="2.5"/>'
   :star(50,52,25,'#ffd43b')+star(50,52,12,'#fff');
+ if(i===8){
+  const poly=(n,r1,r2,f,o,turn=0)=>`<polygon fill="${f}" opacity="${o}" points="${Array.from({length:n*2},(_,k)=>{const a=k*Math.PI/n-Math.PI/2+turn,d=k%2?r2:r1;return (50+Math.cos(a)*d).toFixed(1)+','+(50+Math.sin(a)*d).toFixed(1)}).join(' ')}"/>`;
+  const wing=`<path d="M28 32C14 26 4 14-6-6C2 6 10 8 16 8C4 14-2 26-6 40C2 30 10 30 16 32C6 40 4 52 2 66C10 52 18 52 24 54C18 64 20 74 22 84C28 70 34 68 40 68Z" fill="#14040a" stroke="#ff1f3d" stroke-width="2.5" stroke-linejoin="round"/>`;
+  const horn=`<path d="M34 20C20 14 18 2 22-9C27 4 36 6 46 12Z" fill="url(#${id}h)" stroke="#fff" stroke-width="1.2"/>`;
+  const pair=s=>s+`<g transform="translate(100 0) scale(-1 1)">${s}</g>`;
+  return `<svg class="rk-badge" width="${size}" height="${size}" viewBox="-8 -12 116 116" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a6e"/><stop offset=".45" stop-color="#b0001c"/><stop offset="1" stop-color="#12000a"/></linearGradient><linearGradient id="${id}h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset="1" stop-color="#c98a00"/></linearGradient></defs>${poly(14,60,34,'#ff1f3d',.75)}${poly(14,52,34,'#ffd43b',.8,Math.PI/14)}${pair(wing)}<path d="M50 6 86 26 80 68 50 98 20 68 14 26Z" fill="url(#${id})" stroke="url(#${id}h)" stroke-width="4.5" stroke-linejoin="round"/>${pair(horn)}<path d="M24 50Q50 22 76 50Q50 78 24 50Z" fill="#0b0004" stroke="#ffd43b" stroke-width="2.5"/><circle cx="50" cy="50" r="13" fill="#ff1f3d"/><path d="M50 38Q55 50 50 62Q45 50 50 38Z" fill="#fff"/>${star(50,82,9,'#ffd43b')}${star(50,17,7,'#fff')}</svg>`;
+ }
  if(i>=6){
   const rays=(n,r1,r2,f,o)=>`<polygon fill="${f}" opacity="${o}" points="${Array.from({length:n*2},(_,k)=>{const a=k*Math.PI/n-Math.PI/2,d=k%2?r2:r1;return (50+Math.cos(a)*d).toFixed(1)+','+(50+Math.sin(a)*d).toFixed(1)}).join(' ')}"/>`;
   const feather=`<path d="M26 30-2 10l8 20-12-3 13 17-12 1 17 14-9 4 25 9z" fill="${g}" stroke="#fff" stroke-width="1.5"/>`;
@@ -4757,7 +4764,26 @@ function pullDanish(count){
 }
 addGacha('dk','DANISH DYNAMITE',`<div class="gx-stage"><div class="gx-ball"></div><h2 class="gx-title">DANISH DYNAMITE</h2></div><div class="gx-body"><div class="gx-pulls"><button onclick="pullDanish(1)">1回引く<small>${GEM}300</small></button><button class="gx-main" onclick="pullDanish(10)">10連<small>${GEM}3,000</small></button></div><div class="cardgrid" id="dkResults"></div><details class="gbox"><summary>📋 当たり一覧・確率</summary><div class="gbody"></div></details></div>`);
 document.querySelector('#gacha .gtab[data-g="dk"]').style.setProperty('--c','#ff3347');
-for(const [id,name] of Object.entries({ny:'HAPPY NEW YEAR 2027',god:'HANDBALL GOD',star:'STAR & LEGEND',rising:'RISING STAR',japan:'JAPAN NATIONAL TEAM',ult:'ULTIMATE FEST',dk:'DANISH DYNAMITE'})){
+// ===== GERMAN POWER（ドイツ代表ガチャ） =====
+const DE_HITS=[['Z','アンドレアス・ヴォルフ','GK'],['UR','ユリ・クノル','CB'],['UR','ヨハネス・ゴラ','PV'],['UR','レナルス・ウシュチンス','RB'],
+['SSR','ユリアン・ケスター','LB'],['SSR','ルーカス・メルテンス','LW'],['SSR','ダビド・シュペート','GK'],['SSR','ウーベ・ゲンスハイマー','LW'],['SSR','ヘニング・フリッツ','GK'],
+['SR','ヤニック・コールバッハー','PV'],['SR','クリストフ・シュタイナート','RW'],['SR','セバスティアン・ハイマン','LB'],['SR','ルカ・ビツケ','CB'],['SR','ルネ・ダームケ','LW']].map(([tier,name,pos])=>({tier,name,pos,flag:'🇩🇪'}));
+function pullGerman(count){
+ if(!ensureSafeState())return;const cost=300*count;
+ if(!gemOk(cost))return;if(!confirm(`レジンジェムを${cost}使って引きますか？`))return;
+ ensureAudio();if(!gemPay(cost))return;
+ const box=$('deResults');
+ box.innerHTML=Array.from({length:count},()=>{
+  const x=Math.random()*100,t=x<.5?'Z':x<3?'UR':x<11?'SSR':x<27?'SR':'通常';
+  const r=nyGrant(t==='通常'?null:pickNew(DE_HITS.filter(h=>h.tier===t)));
+  if(t==='Z'||t==='UR')addNews('award','GERMAN POWER',`🇩🇪 <b>${r.name}</b>（${t} / OVR${r.rating}）を獲得！`);
+  return `<div class="clubcard gacha-card ${t==='Z'?'got-z':t==='通常'?'':t.toLowerCase()}"><div class="row between"><span class="pill">${t}</span><span class="rating">${r.rating}</span></div><div style="font-size:16px;font-weight:900;margin:8px 0 4px">${r.flag} ${r.name}</div><div class="small muted">${posPill(r.pos)} · ${r.note||''}</div></div>`;
+ }).join('');
+ ensureLineup();save();refresh();gxPlay([...box.querySelectorAll('.gacha-card')]);
+}
+addGacha('de','GERMAN POWER',`<div class="gx-stage"><div class="gx-ball"></div><h2 class="gx-title">GERMAN POWER</h2></div><div class="gx-body"><div class="gx-pulls"><button onclick="pullGerman(1)">1回引く<small>${GEM}300</small></button><button class="gx-main" onclick="pullGerman(10)">10連<small>${GEM}3,000</small></button></div><div class="cardgrid" id="deResults"></div><details class="gbox"><summary>📋 当たり一覧・確率</summary><div class="gbody"></div></details></div>`);
+document.querySelector('#gacha .gtab[data-g="de"]').style.setProperty('--c','#ffce00');
+for(const [id,name] of Object.entries({ny:'HAPPY NEW YEAR 2027',god:'HANDBALL GOD',star:'STAR & LEGEND',rising:'RISING STAR',japan:'JAPAN NATIONAL TEAM',ult:'ULTIMATE FEST',dk:'DANISH DYNAMITE',de:'GERMAN POWER'})){
  const h=document.querySelector(`#gacha .gtab[data-g="${id}"] .gx-title`),b=document.querySelector(`#gacha .gtabs button[data-g="${id}"]`);
  if(h)h.textContent=name;if(b)b.textContent=name;}
 </script>
@@ -4778,6 +4804,7 @@ function lists(){
   rising:[t('SSR','0.8%',jp(GACHA_SSR),110),t('SR','8.2%',jp(GACHA_SR),103),t('通常','91%',[],'最大92')],
   japan:[t('UR','0.8%',JP_NATIONAL_UR,125),t('SSR','2.7%',JP_NATIONAL_SSR),t('SR','8.5%',JP_NATIONAL_SR),t('A','88%',[],'98〜107')],
   dk:['Z','UR','SSR','SR'].map((r,i)=>t(r,['0.5%','2.5%','8%','16%'][i],DK_HITS.filter(h=>h.tier===r),NY_T[r].r)).concat(t('通常','73%',[],'75〜90')),
+  de:['Z','UR','SSR','SR'].map((r,i)=>t(r,['0.5%','2.5%','8%','16%'][i],DE_HITS.filter(h=>h.tier===r),NY_T[r].r)).concat(t('通常','73%',[],'75〜90')),
   ult:[t('UR','3/150',ULTIMATE_BLUE,120),t('SSR','5/150',ULTIMATE_PURPLE,110),t('SR','20/150',ULTIMATE_GOLD,105),t('通常','122/150',[])]};
  document.querySelectorAll('#gacha .gtab').forEach(p=>{const d=data[p.dataset.g],body=p.querySelector('details.gbox .gbody');if(!d||!body)return;
   let u=body.querySelector(':scope>.ul');if(!u){u=document.createElement('div');u.className='ul';body.prepend(u);}
@@ -4839,7 +4866,7 @@ html body #vs .go{width:100%;margin-top:12px;padding:16px;font-size:20px;font-we
 #soCard .checks input{width:20px;height:20px;flex:none}
 html body #soCard .close{margin-top:10px;width:100%;padding:12px;font-weight:900;border:0!important;border-radius:14px!important;background:#ffd43b!important;color:#191000!important}
 /* 文字が枠に収まるように：ランク一覧は4列×2段、管理者のランク選択は横いっぱい */
-html body .pos .marks{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 2px;font-size:9px}
+html body .pos .marks{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 2px;font-size:9px}
 #admRank{flex:1 1 100%!important;font-size:15px!important}
 #admin .adm-row{flex-wrap:wrap}
 #admin input{flex:1 1 150px}
@@ -4930,7 +4957,7 @@ const _refresh=refresh;refresh=function(){const v=_refresh.apply(this,arguments)
 })();
 </script>
 <script>
-// ===== オンライン対戦（合言葉の部屋）：ふれんどまっち =====
+// ===== ランクマッチ（合言葉の部屋）：ランクマッチ =====
 // 部屋を作った側（ホスト）がリーグ戦と同じ試合エンジンを動かし、参加した側は同じ画面をそのまま映す。
 (()=>{
 const gacha=$('gacha');if(!gacha)return;
@@ -4940,12 +4967,12 @@ sec.innerHTML=`<style>html body #online button,html body #finalPanel button.fmb{
 #obCode{font-size:40px;font-weight:900;letter-spacing:8px;color:#ffd43b}
 #coinTossResult{white-space:pre-line}
 #court.fm-guest .player-token,#court.fm-guest #ball{transition:left .1s linear,top .1s linear!important}</style>
-<div class="panel rankhero"><h2>🌐 オンライン対戦（ふれんどまっち）</h2><div id="obRank"></div><p class="small muted">勝ち +100BP ／ 引き分け +50BP ／ 負け −50BP（途中で抜けると負け扱い）</p></div>
-<div class="panel" style="text-align:center"><button id="obHost">🏠 部屋を作成</button><div id="obCode"></div>
+<div class="panel rankhero"><h2>🏆 ランクマッチ</h2><div id="obRank"></div><p class="small muted">勝ち +100BP ／ 引き分け +50BP ／ 負け −50BP（途中で抜けると負け扱い）</p></div>
+<div class="panel" style="text-align:center"><button id="obAi">🤖 AI戦</button><p class="small muted" id="obAiInfo"></p><div class="ob-or">友達と対戦</div><button id="obHost">🏠 部屋を作成</button><div id="obCode"></div>
 <div class="ob-or">友達のコードを入力</div><input id="obIn" maxlength="6" inputmode="numeric" autocomplete="off"><button id="obJoin">🤝 参加する</button>
 <p id="obMsg"></p><button id="obWatch" hidden>📺 試合画面へ</button><button id="obAgain" hidden>🔁 再戦</button></div>`;
 gacha.parentNode.insertBefore(sec,gacha);
-const tab=document.createElement('button');tab.className='nav-sponsor';tab.dataset.page='online';tab.textContent='🌐 オンライン対戦';
+const tab=document.createElement('button');tab.className='nav-sponsor';tab.dataset.page='online';tab.textContent='⚔️ ランクマッチ';
 tab.onclick=()=>{showPage('online');rank();};document.querySelector('nav button[data-page="gacha"]').after(tab);
 
 const RC=window.rankColors;
@@ -4957,6 +4984,7 @@ function rank(){const x=battle.state(),R=battle.ranks,i=battle.index(x.bp),nx=R[
  // 全ランクを同じ幅で並べた中の現在地
  const here=(i+(nx?pct/100:Math.min(.9,.5+(x.bp-R[i][1])/4000)))/R.length*100,at=Math.max(1,Math.min(99,here));
  showoff.home();
+ $('obAiInfo').textContent=`今の相手：${name(R[i])}級　チーム OVR ${AI_OVR[i]}（勝つとBPアップ・ランクが上がるほど強くなる）`;
  topBar.style.setProperty('--rk',RC[i]);topBar.dataset.r=i;
  topBar.innerHTML=`${rankBadge(i,44)}<span class="nm">${name(R[i])}</span><span class="bp">${x.bp}<small>BP</small></span>`;
  const box=$('obRank');box.closest('.panel').style.setProperty('--rk',RC[i]);box.closest('.panel').dataset.r=i;
@@ -5021,6 +5049,30 @@ function hostMatch(raw){
  toGuest({type:'fm_start',a,b});
  setup(a,b,0);
  showoff.ready(a,b,0,()=>readyUp(0),leave);
+}
+
+// ---- AI戦 ----
+// ランクごとの相手の強さ（BRONZE → IMMORTAL）
+const AI_OVR=[90,95,100,105,110,115,120,125,129];
+function aiTeam(i){
+ const ovr=AI_OVR[i],rankName=battle.ranks[i][0].slice(battle.ranks[i][0].indexOf(' ')+1),name=`AI ${rankName}`,color=rankColors[i];
+ const pool=generateJapanNationalA().slice().sort(()=>Math.random()-.5);
+ const pos=[...LINEUP_SLOTS,'GK','LB','CB','RB','LW','RW','PV','CB'];
+ const players=pos.map((ps,k)=>{const rating=ovr+(k<7?[-1,0,1][k%3]:-3);
+  return{name:pool[k%pool.length]?.name||`AI選手${k+1}`,pos:ps,rating,number:k+1,trait:{GK:'wall',PV:'wall',LW:'speed',RW:'speed',CB:'leader'}[ps]||'finisher',condition:2,gachaTier:rating>126?'Z':'',nationality:'JP'};});
+ const bp=battle.ranks[i][1];
+ return{v:2,name,color,emblem:autoEmblemConfig(40+i,name,color,'AI'),players,lineup:LINEUP_SLOTS.map((s,k)=>k),bp,
+  prof:{r:i,bp,w:0,d:0,l:0,ace:'',div:`チーム OVR ${ovr}`,show:{bp:false,rec:false,rate:false,ace:false,div:true}}};
+}
+function startAi(){
+ if(!S){msg('先にクラブを作成してください');return;}
+ if(active()){showPage('match');return;}
+ if(live&&live.phase!=='finished'&&live.type!=='friend'){alert('進行中の試合が終わってから始めてください。');return;}
+ close();isHost=true;
+ const a=clean(myTeam());if(!a){msg('出場できる選手が7人必要です');return;}
+ const b=aiTeam(battle.index(battle.state().bp));
+ setup(a,b,0);live.ai=true;updateCompetitionBadge();renderMatchInfo();
+ showoff.ready(a,b,0,()=>{readyUp(1);readyUp(0);},leave);showoff.mark([false,true]);
 }
 
 // ---- 対戦前の準備OK ----
@@ -5111,13 +5163,13 @@ function finish(){
  const res=ours>theirs?'w':ours<theirs?'l':'d',prize=battle.reward(res);
  updateScore();renderBoxScore();renderTeamStats();live.dots?.forEach(d=>d.el.classList.remove('contact','shot-windup','gap-drive'));
  $('finalPanel').className=`notice ${{w:'win',l:'lose',d:'close-game'}[res]}`;
- $('finalPanel').innerHTML=`<b>${{w:'🎉 勝利！',d:'🤝 引き分け',l:'💔 敗戦…'}[res]}</b> 最終スコア：<b>${live.homeClub.name} ${live.homeScore} - ${live.awayScore} ${live.awayClub.name}</b><div style="font-weight:900;margin:6px 0">${prize}</div>${live.me===0&&paired?'<button class="fmb" id="fmAgain">🔁 再戦</button>':''}<button class="fmb" id="fmBack">ランクを見る</button>`;
+ $('finalPanel').innerHTML=`<b>${{w:'🎉 勝利！',d:'🤝 引き分け',l:'💔 敗戦…'}[res]}</b> 最終スコア：<b>${live.homeClub.name} ${live.homeScore} - ${live.awayScore} ${live.awayClub.name}</b><div style="font-weight:900;margin:6px 0">${prize}</div>${live.me===0&&(paired||live.ai)?'<button class="fmb" id="fmAgain">🔁 再戦</button>':''}<button class="fmb" id="fmBack">ランクを見る</button>`;
  $('fmBack').onclick=()=>{showPage('online');rank();};
  if($('fmAgain'))$('fmAgain').onclick=again;
  msg('試合終了');rank();$('obAgain').hidden=!(live.me===0&&paired);
  renderLiveSubPanel();renderMatchInfo();
 }
-function again(){if(!paired)return;$('obAgain').hidden=true;if($('fmAgain'))$('fmAgain').disabled=true;toGuest({type:'fm_again'});}
+function again(){if(live&&live.ai){startAi();return;}if(!paired)return;$('obAgain').hidden=true;if($('fmAgain'))$('fmAgain').disabled=true;toGuest({type:'fm_again'});}
 function abort(text){
  if(!active())return;
  showoff.close();if(!live.started)text='対戦は始まる前に中止になりました（BPは変わりません）。';
@@ -5181,7 +5233,7 @@ function buttons(){
  $('timeoutButton').disabled=live.phase!=='playing'||live.toUsed[live.me];
 }
 
-// ---- リーグ戦の画面部品をふれんどまっちに合わせる ----
+// ---- リーグ戦の画面部品をランクマッチに合わせる ----
 const _fields=fieldPlayers,_keeper=getKeeper;
 fieldPlayers=function(c){
  if(!c||!c.lineup)return _fields(c);
@@ -5194,7 +5246,7 @@ getKeeper=function(c){
 const _badge=updateCompetitionBadge;
 updateCompetitionBadge=function(){
  _badge();
- if(isFriend())$('compBadge').textContent='🤝 ふれんどまっち';
+ if(isFriend())$('compBadge').textContent=live.ai?'🤖 AIランクマッチ':'🤝 ランクマッチ';
 };
 const _header=renderMatchTeamsHeader;
 renderMatchTeamsHeader=function(h,a){
@@ -5205,16 +5257,16 @@ renderMatchTeamsHeader=function(h,a){
 const _info=renderMatchInfo;
 renderMatchInfo=function(){
  if(!active())return _info();
- $('matchInfo').textContent=`🤝 ふれんどまっち：${live.homeClub.name} vs ${live.awayClub.name}`;buttons();
+ $('matchInfo').textContent=`${live.ai?'🤖 AI':'🤝 '}ランクマッチ：${live.homeClub.name} vs ${live.awayClub.name}`;buttons();
 };
 const _finishAll=finishLiveMatch;
 finishLiveMatch=function(){
  if(!isFriend())return _finishAll();
  if(live.me===0&&active()){const last={type:'fm_end',ev:queue.splice(0),sc:[live.homeScore,live.awayScore],stats:live.matchStats,ts:live.ts};toGuest(last);finish();}
 };
-// ふれんどまっち中は他の試合を始められない
+// ランクマッチ中は他の試合を始められない
 for(const name of ['playMatch','skipMatch','playNextAllJapanMatch','playNextNational','watchCwc','playCwc']){
- const o=window[name];if(o)window[name]=function(){if(active()){alert('ふれんどまっちの試合中です。終わってから始めてください。');return;}return o.apply(this,arguments);};
+ const o=window[name];if(o)window[name]=function(){if(active()){alert('ランクマッチの試合中です。終わってから始めてください。');return;}return o.apply(this,arguments);};
 }
 // ホストの実況・効果音・演出を参加者にも送る
 const record=e=>{if(active()&&live.me===0)queue.push(e);};
@@ -5263,7 +5315,7 @@ function start(host){
   if(active()){battle.settle();abort('接続が切れたため、この試合は負けになりました。');rank();}
   msg('サーバーとの接続が切れました。もう一度試してください');};
 }
-$('obHost').onclick=()=>start(true);$('obJoin').onclick=()=>start(false);
+$('obAi').onclick=startAi;$('obHost').onclick=()=>start(true);$('obJoin').onclick=()=>start(false);
 $('obAgain').onclick=again;$('obWatch').onclick=()=>showPage('match');
 battle.settle(); // 前回、試合の途中で画面を閉じていたら負けにする
 window.rankRefresh=rank;
@@ -5296,12 +5348,12 @@ html body header .hd-btns button{font-size:18px;width:40px;height:40px;padding:0
 @keyframes rkFloat{to{transform:translateY(-6px)}}
 .pos{margin-top:16px;padding:12px 8px 8px;border-radius:16px;background:#00000055;border:1px solid #ffffff1f}
 .pos h4{margin:0 0 30px;font-size:12px;color:#dfe6ff}
-.pos .track{position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px;height:14px}
+.pos .track{position:relative;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:2px;height:14px}
 .pos .track i{background:var(--c);opacity:.28}.pos .track i.done{opacity:1}.pos .track i:first-child{border-radius:99px 0 0 99px}.pos .track i:last-of-type{border-radius:0 99px 99px 0}
 .pos .pin{position:absolute;top:-27px;transform:translateX(-50%);font-size:11px;font-weight:900;white-space:nowrap;color:#101530;background:#fff;border-radius:8px;padding:2px 8px;box-shadow:0 0 12px var(--rk)}
 .pos .pin:after{content:"";position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:#fff}
 .pos .dot{position:absolute;top:-3px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:#fff;border:4px solid var(--rk);box-shadow:0 0 14px #fff}
-.pos .marks{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));margin-top:8px;text-align:center;font:700 7.5px var(--font-num);color:#aab6e0}.pos .marks .rk-badge{max-width:100%}.pos .marks div.on{color:#fff}.pos .marks .rk-badge{display:block;margin:0 auto 2px}
+.pos .marks{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));margin-top:8px;text-align:center;font:700 7.5px var(--font-num);color:#aab6e0}.pos .marks .rk-badge{max-width:100%}.pos .marks div.on{color:#fff}.pos .marks .rk-badge{display:block;margin:0 auto 2px}
 html body .topline{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
 html body .topline .stat{min-width:0;padding:8px 12px!important;border:1px solid #ffffff1c!important;border-radius:14px!important;background:linear-gradient(135deg,#ffffff12,#ffffff05)!important}
 html body .topline .stat small{font-size:10px}
@@ -5343,7 +5395,7 @@ html body #online input#obIn{height:64px;background:#050716!important;border:2px
 #rl h3{font:900 italic 22px var(--font-num);margin:0 0 10px;color:#fff}
 #rl .g{display:grid;grid-template-columns:1fr 1fr;gap:7px;text-align:left}
 #rl .c{position:relative;min-width:0;border-radius:12px;border:2px solid var(--c);padding:6px 9px;background:linear-gradient(145deg,color-mix(in srgb,var(--c) 30%,#0b0f28),#0b0f28)}
-#rl .c b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;color:#fff}
+#rl .c b{display:block;overflow-wrap:anywhere;font-size:13px;color:#fff}
 #rl .c .t{display:flex;justify-content:space-between;font:700 12px var(--font-num);color:var(--c)}
 #rl .c small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px;color:#aab6e0}
 html body #rl button{display:block;width:100%;margin:12px 0 0;padding:14px;border:0;border-radius:14px!important;font-size:17px;font-weight:900;color:#191000!important;background:linear-gradient(100deg,#ffe96b,#ffb300)!important}
@@ -5395,6 +5447,13 @@ html body #online .panel.rankhero[data-r="7"]{border:3px solid #ffd43b!important
 @keyframes hpSpin{to{transform:rotate(360deg)}}
 .rankhero[data-r="7"] .rk-name{font-size:clamp(24px,8.5vw,40px);background:linear-gradient(90deg,#1fff7a,#fff,#ffd43b,#1fff7a);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 10px #1fff7a);animation:hpFlow 2s linear infinite}
 @keyframes hpFlow{to{background-position:-200% 0}}
+#rankBar[data-r="8"]{position:relative;overflow:hidden;box-shadow:0 0 26px #ff1f3d!important}
+#rankBar[data-r="8"]:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 40%,#ffd43b88 50%,transparent 60%) 150% 0/250% 100% no-repeat;animation:hpShine 1.5s linear infinite}
+html body #online .panel.rankhero[data-r="8"]{border:3px solid #ff1f3d!important;background:radial-gradient(120% 80% at 50% 0%,#ff1f3d88,transparent 70%),linear-gradient(0deg,#3a0008,#070004 60%)!important;animation:imGlow 1.1s ease-in-out infinite alternate}
+@keyframes imGlow{from{box-shadow:0 0 20px #ff1f3d88}to{box-shadow:0 0 52px #ff1f3d,0 0 100px #ffd43b77}}
+.rankhero[data-r="8"] .rk-hero{position:relative;isolation:isolate}
+.rankhero[data-r="8"] .rk-hero:before{content:"";position:absolute;left:50%;top:50%;width:440px;height:440px;margin:-220px;z-index:-1;border-radius:50%;pointer-events:none;background:repeating-conic-gradient(#ff1f3d77 0 6deg,transparent 6deg 14deg,#ffd43b55 14deg 16deg,transparent 16deg 30deg);-webkit-mask:radial-gradient(#000 20%,transparent 68%);mask:radial-gradient(#000 20%,transparent 68%);animation:hpSpin 9s linear infinite}
+.rankhero[data-r="8"] .rk-name{background:linear-gradient(90deg,#ff1f3d,#ffd43b,#fff,#ff1f3d);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 12px #ff1f3d);animation:hpFlow 1.4s linear infinite}
 /* 管理者パネル */
 #admin .adm-row{display:flex;gap:8px;margin:8px 0 4px}
 #admin input,#admin select{flex:1;min-width:0;font-size:18px;padding:12px}
