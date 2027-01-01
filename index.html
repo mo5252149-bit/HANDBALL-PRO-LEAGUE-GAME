@@ -1709,7 +1709,7 @@ function posPill(pos){return `<span class="pill ${pos==='GK'?'gk':'pos'}">${pos}
 function condPill(p){if((p.injury||0)>0)return `<span class="pill red">🤕 ${p.injuryTemp?'治療中':`${p.injuryName||'怪我'}(あと${p.injury}試合)`}</span>`;const c=CONDITIONS[p.condition??2]||CONDITIONS[2];return `<span class="pill ${c.cls}">${c.emoji} ${c.label}</span>`;}
 function capTag(p){return p&&S.captainId===p.id?' <span class="pill gold">©</span>':'';}
 function upgradeCost(){const lv=S?.facilities?.training||1;return Math.round(BASE_UPGRADE_COST*(1-(lv-1)*0.05));}
-function effectiveRating(p){if(!p)return 75;if((p.injury||0)>0)return 35;const c=CONDITIONS[p.condition??2]||CONDITIONS[2],tr=traitById(p.trait),capBonus=(p.club===0&&S.captainId)?3:0;return Math.max(55,Math.min(p.gachaTier==='Z'||p.gachaTier==='X'?150:126,(p.rating||75)+c.bonus+(p.pos==='GK'?tr.gk:tr.atk)+capBonus));}
+function effectiveRating(p){if(!p)return 75;if((p.injury||0)>0)return 35;const c=CONDITIONS[p.condition??2]||CONDITIONS[2],tr=traitById(p.trait),capBonus=(p.club===0&&S.captainId)?3:0;return Math.max(55,Math.min(999,(p.rating||75)+c.bonus+(p.pos==='GK'?tr.gk:tr.atk)+capBonus));}
 function addNews(type,tag,text){if(!S)return;if(!S.news)S.news=[];S.news.unshift({type,tag,text,season:S.season||1,round:S.playedMatches||0});if(S.news.length>50)S.news.length=50;}
 function renderNews(){
   if(!S)return;const list=S.news||[];
@@ -3110,7 +3110,7 @@ function matchEffectiveRating(p,club,opponentClub){
  if(club.id===0||opponentClub.id!==0)return base+leagueBoost(club);
  const ownAvg=fieldPlayers(live.homeClub?.id===0?live.homeClub:live.awayClub).reduce((a,x)=>a+effectiveRating(x),0)/6;
  const rivalAvg=fieldPlayers(club).reduce((a,x)=>a+effectiveRating(x),0)/6+leagueBoost(club);
- return base+leagueBoost(club)+3+Math.max(0,ownAvg-rivalAvg)*.28;
+ return base+leagueBoost(club)+(ownAvg-rivalAvg<50?3:0);
 }
 
 // ゴール演出は、シュートしたボールがゴールに入る瞬間まで待ってから出す（時間は animateShotBall の溜め＋到達まで）
@@ -3363,7 +3363,8 @@ function matchEvent(visual=true){
   const from=carrier,to=passTarget,fromName=from.p?.name||role,toName=to.p?.name||to.role;
   // パスカット判定：受け手にDFが近いほど失敗しやすい
   const mark=defDots.reduce((m,z)=>Math.min(m,Math.hypot((z.x-to.x)*.8,z.y-to.y)),99);
-  const passOk=matchRandom()>=(mark<9?.14:.04);tsAdd(attack,'pass',passOk);
+  const avg=(c,o)=>{const l=fieldPlayers(c).filter(Boolean);return l.reduce((a,p)=>a+matchEffectiveRating(p,c,o),0)/(l.length||1);},diff=avg(attackClub,defenseClub)-avg(defenseClub,attackClub);
+   const passOk=matchRandom()>=(mark<9?.14:.04)*Math.max(0,Math.min(3,1-diff/100));tsAdd(attack,'pass',passOk);
   if(!passOk){
    tsAdd(defender,'steal',true);live.possession=defender;live.passCount=0;live.attackAction='build';live.carrierSlot=2;live.carrierId=null;live.nextDecisionTick=(live.engineTick||0)+8;
    if(visual){drawPassLine(from.x,from.y,to.x,to.y);addLog(`${defenseClub.name} がパスカット！`,'steal');}
@@ -3377,7 +3378,7 @@ function matchEvent(visual=true){
  if(action==='dribble'||action==='gap'){
   live.attackMode='dribble';live.attackAction=action;
   const defenderNear=nearby[0]?.d,dribblePower=matchEffectiveRating(carrier.p,attackClub,defenseClub)+(attackClub.id===0?prac.atk:0)+(boosted?5:0),defPower=matchEffectiveRating(defenderNear?.p,defenseClub,attackClub);
-  const success=matchRandom()<Math.max(.22,Math.min(.82,.52+(dribblePower-defPower)*.012+(space?.12:-.12)));
+  const success=matchRandom()<(dribblePower-defPower>=100?1:Math.max(.22,Math.min(.82,.52+(dribblePower-defPower)*.012+(space?.12:-.12))));
   tsAdd(attack,'drib',success);
   const advance=success?7:2,sideShift=(carrier.y<50?2:-2);
   const driveAfterThree=(live.passCount||0)>=3;
@@ -3404,7 +3405,7 @@ function matchEvent(visual=true){
  // 能力が高い選手ほど決まりやすい
  const skill=Math.max(0,(shooter?.rating||75)-75)*.006;
  const gkSkill=Math.max(0,(keeper?.rating||75)-75)*.005;
- const chance=Math.max(.35,Math.min(.96,.65+skill-gkSkill+(shotPower-gkPower)*.005+laneBonus*.65-rangePenalty-defenseBlock+shortHandBonus*.65));
+ const chance=Math.max(Math.max(.1,Math.min(.35,.35+(shotPower-gkPower)*.002)),Math.min(.97,.65+skill-gkSkill+(shotPower-gkPower)*.005+laneBonus*.65-rangePenalty-defenseBlock+shortHandBonus*.65));
  const sx=attack===0?97:3,sy=Math.max(8,Math.min(92,carrier.y));animateShotBall(carrier,attack,shotType);
  if(visual){sfxShoot();drawPassLine(carrier.x,carrier.y,sx,sy);const labels={breakshot:'ミドルシュート',pivot:'ポストシュート',wing:'サイドシュート',gap:'🔥 DFの間を切り裂いてシュート',longshot:'ロングシュート'};addLog(`🏐 ${shooter?.name||'選手'} が ${labels[shotType]||'シュート'}！ シュートモーションに入る`,'attack');}
  const goalOk=matchRandom()<chance+styleBonus(shooter,shotType,keeper);
@@ -5160,7 +5161,7 @@ function myTeam(){ensureLineup();
   lineup:LINEUP_SLOTS.map(s=>list.findIndex(p=>p.id===S.lineup[s]))};}
 function clean(t){
  if(!t||t.v!==2||!Array.isArray(t.players)||t.players.length<7||!Array.isArray(t.lineup))return null;
- const players=t.players.slice(0,15).map(p=>({name:txt(p&&p.name),pos:POS.includes(p&&p.pos)?p.pos:'CB',rating:num(p&&p.rating,1,160,75),number:num(p&&p.number,1,99,1),
+ const players=t.players.slice(0,15).map(p=>({name:txt(p&&p.name),pos:POS.includes(p&&p.pos)?p.pos:'CB',rating:num(p&&p.rating,1,999,75),number:num(p&&p.number,1,99,1),
   trait:txt(p&&p.trait,12)||'normal',condition:Math.round(num(p&&p.condition,0,4,2)),gachaTier:p&&(p.gachaTier==='Z'||p.gachaTier==='X')?p.gachaTier:'',nationality:txt(p&&p.nationality,4)}));
  const used=new Set();
  const lineup=LINEUP_SLOTS.map((s,k)=>{let i=t.lineup[k];
