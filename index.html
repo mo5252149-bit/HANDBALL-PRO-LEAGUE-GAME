@@ -4751,31 +4751,32 @@ showChampionBanner=function(title,team){ban.apply(this,arguments);
 const sp=showPage;showPage=function(id){sp.apply(this,arguments);if(id==='gacha'||id==='mission')draw();};
 draw();
 
-// 毎日ログインボーナス
-let dayOpen=false;
-function daily(){const day=new Date().toLocaleDateString('sv');
- if(dayOpen||(G.day&&G.day>=day))return;dayOpen=true;
- const o=over('',`<div style="font-size:60px">📅</div><h1>毎日ログインボーナス</h1><p style="font-size:30px;font-weight:900">${GEM}300ジェム</p><button class="y">受け取る</button>`);
- if(!G.bonus)o.style.zIndex=99998;
- o.querySelector('button').onclick=()=>{G.day=day;G.gem+=300;put();draw();o.remove();dayOpen=false;};}
-
-// お正月ログインボーナス
-function nyShow(){if(G.bonus)return;
- const o=over('ny',`<div class="rgsun">🌅</div><h1>明けまして<br>おめでとう！</h1>
- <p style="font-size:18px;font-weight:900;text-shadow:0 2px 6px #000">今年も<br><span style="color:#ffe45c;font-size:22px">HANDBALL ROAD TO WORLD</span><br>をよろしくお願いします！</p>
- <div style="font-size:42px">🎍🐑🤾🎍</div>
- <p style="background:#fff;color:#b00320;border-radius:16px;padding:12px 24px;font-weight:900">🎁 ログインボーナス<br><span style="font-size:30px">${GEM}3000ジェム</span></p>
- <button class="y">受け取る 🎉</button>`+Array.from({length:18},(_,i)=>`<span class="rgf" style="left:${i*5.6}%;animation-delay:-${(i*.7)%4}s">${['🌸','✨','🎊','💛'][i%4]}</span>`).join(''));
- o.querySelector('button').onclick=()=>{if(!G.bonus){G.bonus=true;G.gem+=3000;put();draw();}o.remove();};
-}
-// ガチャ不具合のお詫び（1回だけ5000ジェム）
-function sorryShow(){
- const o=over('',`<div style="font-size:60px">🙇</div><h1>お詫び</h1><p style="font-weight:900">ガチャによるジェムの修正を行いました。<br>ご迷惑をおかけしました。</p><p style="font-size:30px;font-weight:900">${GEM}5000ジェム</p><button class="y">受け取る</button>`);
- o.querySelector('button').onclick=()=>{if(!G.sorryGacha){G.sorryGacha=true;G.gem+=5000;put();draw();}o.remove();};
-}
-setInterval(()=>{const game=$i('game');
- if(typeof S==='undefined'||!S||!game||game.classList.contains('hidden')||document.querySelector('.rgo'))return;
- dayOpen=false;if(!G.bonus)nyShow();else if(!G.sorryGacha)sorryShow();else daily();},700);
+// ===== プレゼントボックス =====
+const psec=document.createElement('section');psec.id='present';psec.className='page hidden';
+psec.innerHTML='<div class="panel"><h2>🎁 プレゼントボックス</h2><button id="pbAll" class="gold">まとめて受け取る</button><div id="pbList"></div></div>';
+page.parentNode.insertBefore(psec,page);
+const ptab=document.createElement('button');ptab.className='nav-sponsor';ptab.dataset.page='present';ptab.onclick=()=>{deliver();showPage('present');pbDraw();};
+tab.after(ptab);
+// 配布物はここに足していく（idが同じものは1回だけ届く）
+const GIFTS=[
+ {id:'ny2027',title:'🎍 明けましておめでとう！',msg:'今年もHANDBALL ROAD TO WORLDをよろしくお願いします！',gem:3000,skip:()=>G.bonus},
+ {id:'sorry2',title:'🙇 お詫び',msg:'ガチャによるジェムの不具合がありました。ご迷惑をおかけしました。',gem:5000},
+ {id:'france1',title:'🙇 フランスセレクトガチャのお詫び',msg:'フランスセレクトガチャが引けなくなる・画面が止まる不具合がありました。不具合は修正しました。ご迷惑をおかけして申し訳ありません。',gem:8000}
+];
+function pbDraw(){const list=G.box||[],c=list.filter(g=>!g.got).length;
+ ptab.textContent=c?`🎁 プレゼント (${c})`:'🎁 プレゼント';$i('pbAll').disabled=!c;
+ $i('pbList').innerHTML=list.slice().reverse().map(g=>`<div class="rgm"><div style="flex:1"><b>${g.title}</b><br>${g.msg}<br><span class="small muted">${g.date}</span></div>${g.got?'<span>✅ 受取済</span>':`<button class="gold" data-id="${g.id}">${GEM}${g.gem} 受け取る</button>`}</div>`).join('')||'<p>プレゼントはありません</p>';}
+function deliver(){const day=new Date().toLocaleDateString('sv');G.box=G.box||[];G.sent=G.sent||{};let added=false;
+ G.box.forEach(g=>{if(g.id==='france1'&&!g.got&&g.gem!==8000){g.gem=8000;added=true;}});
+ const send=g=>{G.box.push({id:g.id,title:g.title,msg:g.msg,gem:g.gem,date:day,got:false});added=true;};
+ GIFTS.forEach(g=>{if(G.sent[g.id])return;G.sent[g.id]=1;if(!g.skip?.())send(g);});
+ if(!G.day||G.day<day){G.day=day;send({id:'day-'+day,title:'📅 毎日ログインボーナス',msg:'今日もログインありがとう！',gem:300});}
+ if(added){const old=G.box.filter(g=>g.got).slice(0,-30);G.box=G.box.filter(g=>!old.includes(g));put();pbDraw();}}
+const receive=g=>{if(g.got)return;g.got=true;G.gem+=g.gem;};
+$i('pbList').onclick=e=>{const b=e.target.closest('button[data-id]');if(!b)return;const g=G.box.find(x=>x.id===b.dataset.id);if(g)receive(g);put();draw();pbDraw();};
+$i('pbAll').onclick=()=>{(G.box||[]).forEach(receive);put();draw();pbDraw();};
+pbDraw();
+setInterval(()=>{const game=$i('game');if(typeof S==='undefined'||!S||!game||game.classList.contains('hidden'))return;deliver();},700);
 // 対戦の報酬
 const RK=[['🥉 BRONZE',0,0],['🥈 SILVER',300,500],['🥇 GOLD',800,1000],['💠 PLATINUM',1500,2000],['💎 DIAMOND',2500,3000],['👑 LEGEND',4000,0],['🟠 MASTER',5000,4000],['🟢 HANDBALL PRO',6000,6000],['🔴 IMMORTAL',10000,10000]];
 const rkName=r=>r[0].slice(r[0].indexOf(' ')+1);
@@ -4842,7 +4843,7 @@ window.battle={ranks:RK,index:rankIndex,state:()=>({bp:G.bp||0,w:G.ow||0,d:G.od|
 window.adminApi={best:()=>G.rank||0,gem:()=>G.gem,bp:()=>G.bp||0,
  setGem(v){G.gem=v;put();draw();},
  setRank(i){G.bp=RK[i][1];G.rank=Math.max(G.rank||0,i);put();draw();}};
-window.gemReset=()=>{G={gem:0,bonus:false,claimed:{},st:{}};put();draw();};
+window.gemReset=()=>{G={gem:0,bonus:false,claimed:{},st:{}};put();draw();pbDraw();};
 })();
 </script>
 <script>
