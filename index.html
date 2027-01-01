@@ -2850,10 +2850,18 @@ function setupCourt(){
  updateSuspensionUI();renderBall(50,50,false);
 }
 
+// 画面で今ボールが見えている位置（%）
+function ballPos(){const c=$('court'),b=$('ball');if(!c||!b||!c.clientWidth)return null;
+ const cr=c.getBoundingClientRect(),br=b.getBoundingClientRect();
+ return{x:(br.left+br.width/2-cr.left-c.clientLeft)/c.clientWidth*100,y:(br.top+br.height/2-cr.top-c.clientTop)/c.clientHeight*100};}
+function glideBall(old,x,y,ms=160){const b=$('ball');try{live.ballGlide?.cancel();
+ live.ballGlide=b.animate([{left:old.x+'%',top:old.y+'%'},{left:x+'%',top:y+'%'}],{duration:ms,easing:'ease-out'});}catch(e){}}
 function renderBall(x,y,isShoot=false){
+ const old=live.ballAnimation||Date.now()<(live.ballFlightUntil||0)?null:ballPos();
  const court=$('court'),ballEl=$('ball'),prevX=live.ballX??50,prevY=live.ballY??50;
  if(court&&Math.hypot(x-prevX,y-prevY)>0.12){const tr=document.createElement('div');tr.className='ball-trail'+(isShoot?' shoot':'');tr.style.left=prevX+'%';tr.style.top=prevY+'%';court.appendChild(tr);setTimeout(()=>tr.remove(),190);}
- live.ballX=x;live.ballY=y;if(ballEl){ballEl.classList.toggle('shoot',isShoot);ballEl.style.transform='translate(-50%,-50%)';ballEl.style.left=x+'%';ballEl.style.top=y+'%';}
+ live.ballX=x;live.ballY=y;if(ballEl){ballEl.classList.toggle('shoot',isShoot);ballEl.style.transform='translate(-50%,-50%)';ballEl.style.left=x+'%';ballEl.style.top=y+'%';
+  if(old&&(live.ballGlide?.playState==='running'||Math.hypot(x-old.x,y-old.y)>6))glideBall(old,x,y);}
 }
 function updateScore(flashSide=null){const h=live.homeScore,a=live.awayScore;const hCls=(h>a?'lead':h<a?'trail':'tied')+(flashSide===0?' score-flash':'');const aCls=(a>h?'lead':a<h?'trail':'tied')+(flashSide===1?' score-flash':'');$('scoreLine').innerHTML=`<span class="score-num ${hCls}">${h}</span><span>-</span><span class="score-num ${aCls}">${a}</span>`;}
 function updateCompetitionBadge(){
@@ -2941,6 +2949,7 @@ function movePlayers(){
 }
 function animateShotBall(from,attack,shotType='normal'){
  const ballEl=$('ball');if(!ballEl||!from){renderBall(attack===0?97:3,50,true);return;}
+ const held=ballPos();
  if(live.ballAnimation){try{live.ballAnimation.cancel();}catch(e){}live.ballAnimation=null;}
  // オレンジの切り込み演出は「攻撃側の gap シュート」のときだけ
  const isGap=shotType==='gap';
@@ -2977,8 +2986,10 @@ function animateShotBall(from,attack,shotType='normal'){
   requestAnimationFrame(driveAnim);
  }
  ballEl.classList.add('shoot');
+ if(held){live.ballX=from.x;live.ballY=from.y;ballEl.style.left=from.x+'%';ballEl.style.top=from.y+'%';glideBall(held,from.x,from.y,200);}
  setTimeout(()=>{
   if(live!==matchRef||!ballEl.isConnected)return;
+  live.ballGlide?.cancel();
   const realX=from.x, realY=from.y;
   const res=from.shot||'goal',side=realY<50?-1:1;
   const ex=res==='goal'?(attack===0?98:2):res==='wide'?(attack===0?99.5:.5):(attack===0?94:6);
@@ -3001,8 +3012,9 @@ function animateShotBall(from,attack,shotType='normal'){
 function animatePassBall(from,to){
  const ballEl=$('ball');
  if(!ballEl||!from||!to){renderBall(to?.x??50,to?.y??50,false);return;}
+ const now=ballPos();live.ballGlide?.cancel();
  if(live.ballAnimation){try{live.ballAnimation.cancel();}catch(e){}live.ballAnimation=null;}
- const sx=from.x,sy=from.y,ex=to.x,ey=to.y;
+ const sx=now?now.x:from.x,sy=now?now.y:from.y,ex=to.x,ey=to.y;
  live.ballFlightUntil=Date.now()+320;
  live.ballX=ex;live.ballY=ey;
  ballEl.classList.remove('shoot');
@@ -3214,8 +3226,6 @@ function matchEvent(visual=true){
    }
    live.possession=defender;live.passCount=0;live.carrierSlot=2;live.carrierId=null;live.attackAction='build';live.nextDecisionTick=(live.engineTick||0)+1;
    movePlayers();
-   const restartCarrier=live.dots.find(d=>!d.isGK&&d.side===defender&&!isSuspendedPlayer(d)&&d.slot===2)||live.dots.find(d=>!d.isGK&&d.side===defender&&!isSuspendedPlayer(d));
-   renderBall(restartCarrier?.x??(defender===0?32:68),restartCarrier?.y??50,false);
    return;
  }
  const targetGoalX=attack===0?96:4,goalDistance=Math.abs(targetGoalX-carrier.x),freeWing=role!=='LW'&&role!=='RW'?(byRole('LW')&&byRole('RW')):null;
@@ -3334,7 +3344,7 @@ function matchEvent(visual=true){
   if(keeper){keeper.saves=(keeper.saves||0)+1;keeper.points=(keeper.points||0)+4;recordMatchStat(keeper,defender,'saves');}
   if(visual){sfxSave();addLog(`GK ${keeper?.name||''} がセーブ！`,'save');}
  }
- live.possession=defender;live.passCount=0;live.carrierSlot=2;live.carrierId=null;live.attackMode='pass';live.attackAction='build';live.nextDecisionTick=(live.engineTick||0)+48;movePlayers();const restartCarrier=live.dots.find(d=>!d.isGK&&d.side===defender&&d.slot===2);renderBall(restartCarrier?.x??(defender===0?32:68),restartCarrier?.y??50,false);
+ live.possession=defender;live.passCount=0;live.carrierSlot=2;live.carrierId=null;live.attackMode='pass';live.attackAction='build';live.nextDecisionTick=(live.engineTick||0)+48;movePlayers();
 }
 function setMatchTeams(homeId,awayId,type){
   let home=clubById(homeId),away=clubById(awayId);
