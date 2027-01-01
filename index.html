@@ -5829,9 +5829,19 @@ function play(i,t){const bar=(i>>4)%4,k=i%16;
  if(k%2===0)tone(t,roots[bar]+(k%4===2?12:0),STEP*1.6,'triangle',0.22);
  tone(t,chords[bar][k%3]+12,STEP*0.9,'square',0.025);
  const m=melody[bar][k];if(m)tone(t,m,STEP*3,'sawtooth',0.05);}
+// 試合中の曲（150BPM・Em→C→D→B）
+const inMatch=()=>{try{return !!live&&(live.phase!=='finished'&&live.phase!=='halftime')}catch(e){return false}};
+const mRoots=[40,36,38,35],mChords=[[64,67,71],[60,64,67],[62,66,69],[59,63,66]];
+const mLead=[[76,,76,79,,,83,,81,,79,,76,,,],[72,,72,76,,,79,,76,,,,72,,74,],[74,,74,78,,,81,,83,,81,,78,,,],[75,,,,78,,,,83,,,,87,,86,83]];
+function playMatch(i,t){const bar=(i>>4)%4,k=i%16;
+ if(k%4===0||k===10)tone(t,38,0.18,'sine',0.7,30);
+ if(k===4||k===12){hat(t,0.5);tone(t,55,0.12,'triangle',0.3,40);}else if(k%2===0)hat(t,0.12);
+ if(k%2===0)tone(t,mRoots[bar]+(k%4===2?12:0),0.11,'sawtooth',0.16);
+ if(k===0||k===3||k===6||k===11)mChords[bar].forEach(n=>tone(t,n,0.16,'sawtooth',0.035));
+ const m=mLead[bar][k];if(m)tone(t,m,0.22,'square',0.07);}
 function tick(){if(!ac||ac.state!=='running')return;
  if(next<ac.currentTime)next=ac.currentTime+0.05;
- while(next<ac.currentTime+0.25){play(step,next);next+=STEP;step=(step+1)%64;}}
+ while(next<ac.currentTime+0.25){if(inMatch()){playMatch(step,next);next+=60/150/4}else{play(step,next);next+=STEP}step=(step+1)%64;}}
 function start(){if(document.hidden)return;
  if(!ac){ac=new AC();out=ac.createGain();out.gain.value=0.35;out.connect(ac.destination);
   noise=ac.createBuffer(1,ac.sampleRate*0.1,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
