@@ -922,12 +922,12 @@ html,body,body *{touch-action:manipulation}
     <h2 style="margin:0" class="got-rainbow-text god-font">🌈 HANDBALL GOD</h2>
     <span class="pill got-rainbow god-font">300 BOX · 新レア Z</span>
   </div>
-  <div class="notice"><b>1回 5億円</b>。全300人から1人ずつ引きます。引いても中身は減りません。<br>
+  <div class="notice"><b>1回 5億円</b>。全300人のボックスから1人ずつ引き、引いた分は中身が減ります。<br>
   当たりは30人（Z 1人・UR 3人・SSR 6人・SR 8人・A 12人）、残り270人は通常選手（OVR 75〜90）です。<br>
   持っている当たり選手が被った場合は資金を還元します。</div>
   <div class="row" style="margin:12px 0">
     <button class="got-btn got-rainbow god-font" onclick="pullGot()">🌈 HANDBALL GODを引く（5億円）</button>
-<button class="got-btn" onclick="pullGot(10)">10連（50億円）</button>
+<button class="got-btn" onclick="pullGot(10)">10連（50億円）</button><button id="gotReset" onclick="resetGotBox()">🔄 ボックスをリセット</button>
     
   </div>
   <div id="gotRemain" class="small" style="margin-bottom:8px"></div>
@@ -1822,9 +1822,19 @@ function rollRisingTier(forceSR=false){
   if(forceSR||r<9)return 'SR';
   return 'R';
 }
+const BOX_RATES={star:[['SSR',1.2],['SR',7],['R',91.8]],rising:[['SSR',.8],['SR',8.2],['R',91]],japan:[['UR',.8],['SSR',2.7],['SR',8.5],['A',88]],ult:[['ULTIMATE',2],['SUPER',10/3],['RARE',40/3],['COMMON',0]],dk:[['Z',.5],['UR',2.5],['SSR',8],['SR',16],['通常',73]],de:[['Z',.5],['UR',2.5],['SSR',8],['SR',16],['通常',73]],lh:[['Z',.5],['UR',1],['SSR',5],['SR',14],['通常',79.5]]};
+function boxNew(id){const b={},list=BOX_RATES[id];let used=0;list.slice(0,-1).forEach(([t,r])=>{b[t]=Math.max(1,t==='Z'?Math.floor(r*3):Math.round(r*3));used+=b[t];});b[list[list.length-1][0]]=300-used;return b;}
+function boxOf(id){S.boxes=S.boxes||{};return S.boxes[id]=S.boxes[id]||boxNew(id);}
+function boxLeft(id){return Object.values(boxOf(id)).reduce((a,n)=>a+n,0);}
+function boxCap(id,count){const n=Math.min(count,boxLeft(id));if(!n)alert('ボックスが空です。リセットしてください。');return n;}
+function boxDraw(id,only){const b=boxOf(id);let keys=Object.keys(b).filter(k=>b[k]>0&&(!only||only.includes(k)));if(!keys.length)keys=Object.keys(b).filter(k=>b[k]>0);let x=Math.random()*keys.reduce((a,k)=>a+b[k],0),t=keys[keys.length-1];for(const k of keys){x-=b[k];if(x<0){t=k;break;}}b[t]--;return t;}
+function boxReset(id){if(!ensureSafeState()||!confirm('ボックスを300に戻しますか？'))return;S.boxes[id]=boxNew(id);save();renderBoxes();}
+function renderBoxes(){if(!S)return;Object.keys(BOX_RATES).forEach(id=>{const body=document.querySelector(`#gacha .gtab[data-g="${id}"] .gx-body`)||document.querySelector(`#gacha .gtab[data-g="${id}"]`);if(!body)return;let d=body.querySelector('.boxinfo');if(!d){d=document.createElement('div');d.className='boxinfo notice';d.innerHTML=`<p class="small"></p><button onclick="boxReset('${id}')">🔄 ボックスをリセット</button>`;const a=body.querySelector('.gx-pulls');a?a.after(d):body.appendChild(d);}const b=boxOf(id),names={R:'通常',COMMON:'通常',RARE:'SR',SUPER:'SSR',ULTIMATE:'UR'};d.querySelector('p').textContent=`ボックス残り ${boxLeft(id)}/300　`+Object.entries(b).map(([t,n])=>`${names[t]||t}:${n}`).join('　');});}
+document.addEventListener('click',()=>setTimeout(()=>{if(!$('gacha').classList.contains('hidden'))renderBoxes();}),true);
 function pullRisingGacha(count){
   if(!ensureSafeState())return;
-  const cost=300*count;
+  count=boxCap('rising',count);if(!count)return;
+const cost=300*count;
   if(!gemOk(cost))return;
   if(!confirm(`レジンジェムを${cost}使って引きますか？`))return;
   ensureAudio();
@@ -1836,7 +1846,7 @@ function pullRisingGacha(count){
   const youngPool=S.players.filter(p=>p.nationality==='JP'&&p.age>=18&&p.age<=24&&p.club!==0);
   for(let i=0;i<count;i++){
     const forceSR=(count===10&&i===9&&!results.some(x=>x.tier==='SSR'||x.tier==='SR'));
-    const tier=rollRisingTier(forceSR);
+    const tier=boxDraw('rising',forceSR?['SSR','SR']:null);
     let tpl;
     if(tier==='SSR'){
       tpl=pickNew(GACHA_SSR.filter(p=>p.nationality==='JP'))||pickNew(GACHA_SSR);
@@ -1916,7 +1926,8 @@ function renderJapanNationalLineup(){
 }
 function pullJapanNationalGacha(count){
   if(!ensureSafeState())return;
-  const cost=300*count; // 5億 / 50億 (単位は万円)
+  count=boxCap('japan',count);if(!count)return;
+const cost=300*count; // 5億 / 50億 (単位は万円)
   if(!gemOk(cost))return;
   if(!confirm(`レジンジェムを${cost}使って引きますか？`))return;
   ensureAudio();
@@ -1926,7 +1937,7 @@ function pullJapanNationalGacha(count){
   let bestTier='A',bestItem=null;
   const ownClub=own();
   for(let i=0;i<count;i++){
-    const tier=rollJapanNationalTier();
+    const tier=boxDraw('japan');
     let tpl;
     if(tier==='UR')tpl=pickNew(JP_NATIONAL_UR);
     else if(tier==='SSR')tpl=pickNew(JP_NATIONAL_SSR);
@@ -1971,12 +1982,13 @@ function pullJapanNationalGacha(count){
 }
 function pullUltimateGacha(count){
   if(!ensureSafeState())return;
-  const cost=300*count;
+  count=boxCap('ult',count);if(!count)return;
+const cost=300*count;
   if(!gemOk(cost))return;
   if(!confirm(`レジンジェムを${cost}使って引きますか？`))return;
   ensureAudio();ensureUltimateBox();if(!gemPay(cost))return;
-  const rolls=Array.from({length:count},()=>rollUltimateBox());
-  if(count===10&&!rolls.some(r=>r.tier!=='COMMON'))rolls[9]=rollUltimateBoxSpecial();
+  const ultRoll=only=>{const tier=boxDraw('ult',only),list={ULTIMATE:ULTIMATE_BLUE,SUPER:ULTIMATE_PURPLE,RARE:ULTIMATE_GOLD}[tier];if(list)return {tier,tpl:pickNew(list)};const base=playerById(pick(ensureUltimateBox()))||pick(S.players.filter(p=>p&&p.club!==0));return {tier,tpl:{name:base.name,pos:base.pos,nationality:base.nationality||'JP',flag:base.nationality==='JP'?'🇯🇵':'🌍',trait:base.trait||'normal',rating:base.rating||70,age:base.age||25}};};
+const rolls=[];for(let i=0;i<count;i++)rolls.push(ultRoll(count===10&&i===9&&!rolls.some(r=>r.tier!=='COMMON')?['ULTIMATE','SUPER','RARE']:null));
   const results=[];let best=null;const rank={COMMON:0,RARE:1,SUPER:2,ULTIMATE:3};
   for(const roll of rolls){
     const item=grantUltimatePlayer(roll.tpl,roll.tier);results.push(item);S.ultimateHistory.unshift(item);
@@ -2003,7 +2015,8 @@ function rollGachaTier(forceSR=false){
 }
 function pullGacha(count){
   if(!ensureSafeState())return;
-  const cost=300*count;
+  count=boxCap('star',count);if(!count)return;
+const cost=300*count;
   if(!gemOk(cost))return;
   if(!confirm(`レジンジェムを${cost}使って引きますか？`))return;
   ensureAudio();
@@ -2013,7 +2026,7 @@ function pullGacha(count){
   const ownClub=own();
   for(let i=0;i<count;i++){
     const forceSR=(count===10&&i===9&&!results.some(x=>x.tier==='SSR'||x.tier==='SR'));
-    const tier=rollGachaTier(forceSR);
+    const tier=boxDraw('star',forceSR?['SSR','SR']:null);
     let tpl;
     if(tier==='SSR'){tpl=pickNew(GACHA_SSR);}
     else if(tier==='SR'){tpl=pickNew(GACHA_SR);}
@@ -4296,12 +4309,13 @@ const GOT_TIERS=[
 // 0〜29番が当たり、30〜299番が通常選手
 const GOT_HITS=GOT_TIERS.flatMap(t=>t.list.map(p=>({...p,tier:t.tier,rating:t.rating,refund:t.refund})));
 function gotBox(){
-return Array.from({length:GOT_SIZE},(_,i)=>i);
+ if(!Array.isArray(S.gotBox)||!S.gotBox.length)S.gotBox=Array.from({length:GOT_SIZE},(_,i)=>i);
+ return S.gotBox;
 }
 function renderGot(){
  if(!S||!$('gotLineup'))return;
  const box=gotBox(),left=new Set(box),zOut=!left.has(0);
- $('gotRemain').innerHTML=`全 <b>${GOT_SIZE}</b>人（引いても中身は減りません）　当たり <b>${GOT_HITS.length}</b>人`;
+ $('gotRemain').innerHTML=`ボックス残り <b>${box.length}</b> / ${GOT_SIZE}人　当たり残り <b>${box.filter(i=>i<GOT_HITS.length).length}</b> / ${GOT_HITS.length}人`;
  $('gotLineup').innerHTML=GOT_TIERS.map(t=>`<div style="margin-bottom:10px"><b class="god-font ${t.tier==='Z'?'got-rainbow-text':''}" style="font-size:20px;${t.tier==='A'?'color:#22c55e':''}">${t.tier}（OVR ${t.rating}・${t.list.length}人）</b>${GOT_HITS.map((p,i)=>p.tier!==t.tier?'':`<div style="padding:5px 0;border-bottom:1px solid #233754;${left.has(i)?'':'opacity:.45'}">${p.flag} <b>${p.name}</b> ${posPill(p.pos)}${p.tier==='Z'?' <span class="small muted">196cm・右利き・LB/CB</span>':''}${left.has(i)?'':' <span class="pill">獲得済み</span>'}</div>`).join('')}</div>`).join('');
 }
 function grantGot(slot){
@@ -4328,7 +4342,7 @@ function pullGot(count=1){
  if(!confirm(`レジンジェムを${cost}使って引きますか？`))return;
  ensureAudio();if(!gemPay(cost))return;
  $('gotResults').innerHTML=Array.from({length:n},()=>{
-  const r=grantGot(box[Math.floor(Math.random()*box.length)]);
+  const r=grantGot(box.splice(Math.floor(Math.random()*box.length),1)[0]);
   const cls=r.tier==='Z'?'got-z':r.tier==='通常'?'':r.tier.toLowerCase();
   if(r.tier==='Z'||r.tier==='UR')addNews('award','HANDBALL GOD',`🌈 HANDBALL GODで <b>${r.flag} ${r.name}</b>（${r.tier} / OVR${r.rating}）を獲得！`);
   return `<div class="clubcard gacha-card ${cls}"><div class="row between"><span class="pill ${r.tier==='Z'?'got-rainbow':r.tier==='UR'?'gold':r.tier==='SSR'?'purple':r.tier==='SR'?'cyan':r.tier==='A'?'a-green':''}">${r.tier}</span><span class="rating">${r.rating}</span></div><div style="font-size:16px;font-weight:900;margin:8px 0 4px">${r.flag} ${r.name}</div><div class="small muted">${posPill(r.pos)} · ${r.note}</div></div>`;
@@ -4336,7 +4350,7 @@ function pullGot(count=1){
  ensureLineup();save();refresh();renderGot();
 }
 function resetGotBox(){
- if(!ensureSafeState()||gotBox().includes(0))return;
+ if(!ensureSafeState())return;
  if(!confirm('ボックスを300人に戻しますか？'))return;
  S.gotBox=null;gotBox();save();renderGot();
 }
@@ -4394,10 +4408,10 @@ function nyGrant(h){
   if(had)S.money=before;
   return{...h,rating:p.rating,note:had?'能力アップ！':r.note};
 }
-function nyBox(){return Array.from({length:300},(_,i)=>i);}
+function nyBox(){if(!Array.isArray(S.nyBox)||!S.nyBox.length)S.nyBox=Array.from({length:300},(_,i)=>i);return S.nyBox;}
 function nyRender(){
   if(!S||!$('nyInfo'))return;const box=nyBox();
-  $('nyInfo').textContent=`全300人（引いても中身は減りません）　当たり41人`;
+  $('nyInfo').textContent=`ボックス残り ${box.length}/300　当たり残り ${box.filter(i=>i<41).length}/41`;
   $('nyFree').disabled=!!S.nyFreeUsed;$('nyFree').textContent=S.nyFreeUsed?'無料ガチャは受け取り済み':'🎁 無料ガチャ（1回限り・OVR125確定）';
   
   const left=new Set(box);
@@ -4410,9 +4424,9 @@ function nyPull(n){
   if(!gemOk(cost))return;
   if(!confirm(`レジンジェムを${cost}使って引きますか？`))return;
   ensureAudio();if(!gemPay(cost))return;
-  nyDone(Array.from({length:n},()=>nyGrant(NY_HITS[box[Math.floor(Math.random()*box.length)]])));
+  nyDone(Array.from({length:n},()=>nyGrant(NY_HITS[box.splice(Math.floor(Math.random()*box.length),1)[0]])));
 }
-function nyReset(){if(!ensureSafeState()||nyBox().includes(0)||!confirm('ボックスを300に戻しますか？'))return;S.nyBox=null;nyBox();save();nyRender();}
+function nyReset(){if(!ensureSafeState()||!confirm('ボックスを300に戻しますか？'))return;S.nyBox=null;nyBox();save();nyRender();}
 function nyPlay(res){
   $('ny')?.remove();const el=document.createElement('div');el.id='ny';document.body.appendChild(el);
   let i=0,timers=[],done=false,t0=0;
@@ -4466,7 +4480,7 @@ function nyPlay(res){
 @keyframes nySp{to{transform:translate(var(--x),var(--y));opacity:0}}@keyframes nyFall{to{transform:translateY(120vh) rotate(540deg)}}`;document.head.appendChild(c);
 const tabs=document.querySelector('#gacha button[data-g="god"]');
 tabs.insertAdjacentHTML('beforebegin','<button data-g="ny" onclick="showGacha(\'ny\')">🎍 2027 ニューイヤー</button>');
-document.querySelector('#gacha .gtab[data-g="god"]').insertAdjacentHTML('beforebegin',`<div class="panel gtab" data-g="ny" style="border-color:#ffd54a"><div><h2 style="color:#ffd54a">🎍 ハッピーニューイヤー 2027</h2><button id="nyFree" class="gold" onclick="nyFree()"></button><h3>ピックアップ（全300人）</h3><p id="nyInfo"></p><button class="danger" onclick="nyPull(1)">1回（5億円）</button> <button class="gold" onclick="nyPull(10)">10連（50億円）</button> <details class="gbox"><summary>ラインナップ</summary><div class="gbody" id="nyList"></div></details></div></div>`);})();
+document.querySelector('#gacha .gtab[data-g="god"]').insertAdjacentHTML('beforebegin',`<div class="panel gtab" data-g="ny" style="border-color:#ffd54a"><div><h2 style="color:#ffd54a">🎍 ハッピーニューイヤー 2027</h2><button id="nyFree" class="gold" onclick="nyFree()"></button><h3>ピックアップ（300ボックス）</h3><p id="nyInfo"></p><button class="danger" onclick="nyPull(1)">1回（5億円）</button> <button class="gold" onclick="nyPull(10)">10連（50億円）</button><button id="nyReset" onclick="nyReset()">ボックスを戻す</button> <details class="gbox"><summary>ラインナップ</summary><div class="gbody" id="nyList"></div></details></div></div>`);})();
 const _refNY=refresh;refresh=function(){_refNY();nyRender();};
 const _pageNY=showPage;showPage=function(id){_pageNY(id);if(id==='gacha')nyRender();};
 
@@ -4816,12 +4830,13 @@ const DK_HITS=[['Z','ヨアキム・ボルドセン','CB'],['UR','カスパー�
 ['SSR','カスパー・セナゴー','RB'],['SSR','マグヌス・サウストルプ','PV'],['SSR','トーマス・アーノルドセン','CB'],['SSR','マッズ・メンサー','CB'],['SSR','ミカエル・ダムゴー','LB'],
 ['SR','ヤニック・グリーン','GK'],['SR','マグヌス・ランディン','LW'],['SR','ニクラス・キルケロッケ','RW'],['SR','ラッセ・アンデション','LB'],['SR','モルテン・オルセン','CB']].map(([tier,name,pos])=>({tier,name,pos,flag:'🇩🇰'}));
 function pullDanish(count){
- if(!ensureSafeState())return;const cost=300*count;
+ if(!ensureSafeState())return;count=boxCap('dk',count);if(!count)return;
+const cost=300*count;
  if(!gemOk(cost))return;if(!confirm(`レジンジェムを${cost}使って引きますか？`))return;
  ensureAudio();if(!gemPay(cost))return;
  const box=$('dkResults');
  box.innerHTML=Array.from({length:count},()=>{
-  const x=Math.random()*100,t=x<.5?'Z':x<3?'UR':x<11?'SSR':x<27?'SR':'通常';
+  const t=boxDraw('dk');
   const r=nyGrant(t==='通常'?null:pickNew(DK_HITS.filter(h=>h.tier===t)));
   if(t==='Z'||t==='UR')addNews('award','DANISH DYNAMITE',`🇩🇰 <b>${r.name}</b>（${t} / OVR${r.rating}）を獲得！`);
   return `<div class="clubcard gacha-card ${t==='Z'?'got-z':t==='通常'?'':t.toLowerCase()}"><div class="row between"><span class="pill">${t}</span><span class="rating">${r.rating}</span></div><div style="font-size:16px;font-weight:900;margin:8px 0 4px">${r.flag} ${r.name}</div><div class="small muted">${posPill(r.pos)} · ${r.note||''}</div></div>`;
@@ -4835,12 +4850,13 @@ const DE_HITS=[['Z','アンドレアス・ヴォルフ','GK'],['UR','ユリ・�
 ['SSR','ユリアン・ケスター','LB'],['SSR','ルーカス・メルテンス','LW'],['SSR','ダビド・シュペート','GK'],['SSR','ウーベ・ゲンスハイマー','LW'],['SSR','ヘニング・フリッツ','GK'],
 ['SR','ヤニック・コールバッハー','PV'],['SR','クリストフ・シュタイナート','RW'],['SR','セバスティアン・ハイマン','LB'],['SR','ルカ・ビツケ','CB'],['SR','ルネ・ダームケ','LW']].map(([tier,name,pos])=>({tier,name,pos,flag:'🇩🇪'}));
 function pullGerman(count){
- if(!ensureSafeState())return;const cost=300*count;
+ if(!ensureSafeState())return;count=boxCap('de',count);if(!count)return;
+const cost=300*count;
  if(!gemOk(cost))return;if(!confirm(`レジンジェムを${cost}使って引きますか？`))return;
  ensureAudio();if(!gemPay(cost))return;
  const box=$('deResults');
  box.innerHTML=Array.from({length:count},()=>{
-  const x=Math.random()*100,t=x<.5?'Z':x<3?'UR':x<11?'SSR':x<27?'SR':'通常';
+  const t=boxDraw('de');
   const r=nyGrant(t==='通常'?null:pickNew(DE_HITS.filter(h=>h.tier===t)));
   if(t==='Z'||t==='UR')addNews('award','GERMAN POWER',`🇩🇪 <b>${r.name}</b>（${t} / OVR${r.rating}）を獲得！`);
   return `<div class="clubcard gacha-card ${t==='Z'?'got-z':t==='通常'?'':t.toLowerCase()}"><div class="row between"><span class="pill">${t}</span><span class="rating">${r.rating}</span></div><div style="font-size:16px;font-weight:900;margin:8px 0 4px">${r.flag} ${r.name}</div><div class="small muted">${posPill(r.pos)} · ${r.note||''}</div></div>`;
@@ -4860,13 +4876,14 @@ const r=grantUltimatePlayer({...h,nationality:'JP',trait,age:25,rating},'COMMON'
 const p=S.players.find(x=>x.name===h.name&&x.club===0);Object.assign(p,{pos:h.pos,trait,salary:rating*16});if(h.tier!=='通常')p.gachaTier=h.tier;
 if(had)S.money=before;return{...h,rating:p.rating,note:had?'能力アップ！':r.note};}
 function pullLeagueH(count){
-if(!ensureSafeState())return;const cost=300*count;
+if(!ensureSafeState())return;count=boxCap('lh',count);if(!count)return;
+const cost=300*count;
 if(!gemOk(cost))return;if(!confirm(`レジンジェムを${cost}使って引きますか？`))return;
 ensureAudio();if(!gemPay(cost))return;
 const box=$('lhResults');let good=false;
 box.innerHTML=Array.from({length:count},(_,i)=>{
-const x=Math.random()*100;let t=x<.5?'Z':x<1.5?'UR':x<6.5?'SSR':x<20.5?'SR':'通常';
-if(count===10&&i===9&&!good&&t==='通常')t='SR';if(t!=='通常')good=true;
+const t=boxDraw('lh',count===10&&i===9&&!good?['Z','UR','SSR','SR']:null);
+if(t!=='通常')good=true;
 const r=lhGrant(pickNew(LH_HITS.filter(h=>h.tier===t)));
 if(t==='Z'||t==='UR')addNews('award','LEAGUE H SELECT',`🇯🇵 <b>${r.name}</b>（${t} / OVR${r.rating}）を獲得！`);
 return `<div class="clubcard gacha-card ${t==='Z'?'got-z':t==='通常'?'':t.toLowerCase()}"><div class="row between"><span class="pill">${t}</span><span class="rating">${r.rating}</span></div><div style="font-size:16px;font-weight:900;margin:8px 0 4px">${r.flag} ${r.name}</div><div class="small muted">${posPill(r.pos)} · ${r.note||''}</div></div>`;
@@ -4891,7 +4908,7 @@ function lists(){
  // [レア度, 確率や人数, 選手, OVR]
  const t=(r,note,list,ovr)=>({r,note,list,ovr});
  const data={
-  ny:['Z','UR','SSR','SR','A'].map(r=>{const l=NY_HITS.filter(h=>h.tier===r);return t(r,l.length+'人',l,NY_T[r].r)}).concat(t('通常','当たり以外',[],'75〜90')),
+  ny:['Z','UR','SSR','SR','A'].map(r=>{const l=NY_HITS.filter(h=>h.tier===r);return t(r,l.length+'人',l,NY_T[r].r)}).concat(t('通常','ボックスの残り',[],'75〜90')),
   god:GOT_TIERS.map(x=>t(x.tier,x.list.length+'人',x.list,x.rating)).concat(t('通常','270人',[],'75〜90')),
   star:[t('SSR','1.2%',GACHA_SSR,110),t('SR','7%',GACHA_SR,103),t('通常','91.8%',[],'70〜86')],
   rising:[t('SSR','0.8%',jp(GACHA_SSR),110),t('SR','8.2%',jp(GACHA_SR),103),t('通常','91%',[],'最大92')],
