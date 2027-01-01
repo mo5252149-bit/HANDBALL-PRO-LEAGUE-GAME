@@ -4774,6 +4774,7 @@ function deliver(){const day=new Date().toLocaleDateString('sv');G.box=G.box||[]
  if(added){const old=G.box.filter(g=>g.got).slice(0,-30);G.box=G.box.filter(g=>!old.includes(g));put();pbDraw();}}
 const receive=g=>{if(g.got)return;g.got=true;G.gem+=g.gem||0;G.lb=(G.lb||0)+(g.lb||0);};
 window.giftApi=g=>{G.box=G.box||[];G.sent=G.sent||{};if(G.sent[g.id])return false;G.sent[g.id]=1;G.box.push({...g,date:new Date().toLocaleDateString('sv'),got:false});put();pbDraw();return true;};
+window.giftSync=ids=>{let changed=false;G.box=(G.box||[]).filter(g=>{if(ids.includes(g.id))g.srv=1;else if(g.srv&&!g.got){changed=true;return false;}return true;});if(changed){put();pbDraw();}};
 $i('pbList').onclick=e=>{const b=e.target.closest('button[data-id]');if(!b)return;const g=G.box.find(x=>x.id===b.dataset.id);if(g)receive(g);put();draw();pbDraw();};
 $i('pbAll').onclick=()=>{(G.box||[]).forEach(receive);put();draw();pbDraw();};
 pbDraw();
@@ -5628,6 +5629,7 @@ sec.innerHTML=`<div class="panel" id="admLock"><h2>🔒 管理者パネル</h2><
 <div class="adm-row"><input id="dsGem" type="number" min="0" placeholder="レジンジェム数"><input id="dsLb" type="number" min="0" placeholder="リミットジェム数"></div>
 <div class="adm-row"><input id="dsMail" type="email" placeholder="管理者メールアドレス" autocomplete="username"><input id="dsPass" type="password" placeholder="パスワード" autocomplete="current-password"></div>
 <div class="adm-row"><button class="gold" id="dsAll">📨 全員に送る</button></div>
+<div class="adm-row"><button id="dsShow">📋 送ったものを見る・取り消す</button></div><div id="dsList"></div>
 <p id="admMsg" class="small"></p><button id="admClose">🔒 ロックする</button></div>`;
 $i('gacha').parentNode.insertBefore(sec,$i('gacha'));
 const tab=document.createElement('button');tab.className='nav-sponsor';tab.dataset.page='admin';tab.textContent='🛠️ 管理者';
@@ -6047,6 +6049,21 @@ const GIFT_KEY='AIzaSyApm6pJuRahw5zk69eoRKOrfMV7shpXNvI'; // ウェブAPIキー
 // ▲▲ ここまで ▲▲
 const ready=()=>GIFT_DB&&GIFT_KEY,base=GIFT_DB.replace(/\/+$/,''),num=v=>Math.max(0,Math.floor(Number(v))||0);
 let busy=false;
+async function login(email,password){const a=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+GIFT_KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password,returnSecureToken:true})});
+ if(!a.ok)throw new Error('ログインできません。メールアドレスとパスワードを確認してください');return (await a.json()).idToken;}
+const safe=v=>String(v??'').replace(/[<>&"]/g,c=>'&#'+c.charCodeAt(0)+';');
+async function showSent(){if(!ready())return;try{const r=await fetch(base+'/gifts.json',{cache:'no-store'});if(!r.ok)throw 0;
+ const list=Object.values(await r.json()||{}).reverse();
+ q('dsList').innerHTML=list.map(g=>`<div class="adm-row"><span style="flex:1;min-width:0">${safe(g.title)}<br><small>${safe(g.msg)} レジン${num(g.gem)} / リミット${num(g.lb)}</small></span><button data-del="${safe(g.id)}">取り消す</button></div>`).join('')||'<p class="small">送ったものはありません</p>';
+ }catch(e){q('admMsg').textContent='⚠️ 一覧を読み込めませんでした';}}
+q('dsShow').onclick=showSent;
+q('dsList').onclick=async e=>{const b=e.target.closest('button[data-del]');if(!b||busy)return;
+ const email=q('dsMail').value.trim(),password=q('dsPass').value;if(!email||!password)return alert('管理者メールアドレスとパスワードを入力してください');
+ if(!confirm('この配布を取り消します。受け取り済みの分は戻りません'))return;busy=true;
+ try{const t=await login(email,password),r=await fetch(`${base}/gifts/${encodeURIComponent(b.dataset.del)}.json?auth=${t}`,{method:'DELETE'});
+  if(!r.ok)throw new Error('取り消せませんでした');await pull();await showSent();q('admMsg').textContent='✅ 取り消しました';
+ }catch(x){q('admMsg').textContent='⚠️ '+(x instanceof TypeError?'通信できませんでした':x.message);}
+ busy=false;};
 q('dsAll').onclick=async()=>{if(busy)return;const k=q('dsType').value,n=i=>k==='msg'?0:num(q(i).value);
  const g={id:'adm'+Date.now(),title:q('dsTitle').value.trim()||'🎁 運営からのお届け',msg:k==='item'?'':q('dsMsg').value.trim(),gem:n('dsGem'),lb:n('dsLb')};
  if(k!=='item'&&!g.msg)return alert('メッセージを入力してください');if(k!=='msg'&&!g.gem&&!g.lb)return alert('配布数を入力してください');
@@ -6054,17 +6071,17 @@ q('dsAll').onclick=async()=>{if(busy)return;const k=q('dsType').value,n=i=>k==='
  const email=q('dsMail').value.trim(),password=q('dsPass').value;if(!email||!password)return alert('管理者メールアドレスとパスワードを入力してください');
  if(!confirm(`全員に送ります\n${g.title}\nレジン ${g.gem} / リミット ${g.lb}`))return;
  busy=true;q('dsAll').disabled=true;q('admMsg').textContent='送信中…';
- try{const a=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+GIFT_KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password,returnSecureToken:true})});
-  if(!a.ok)throw new Error('ログインできません。メールアドレスとパスワードを確認してください');
-  const {idToken}=await a.json();
+ try{const idToken=await login(email,password);
   const r=await fetch(`${base}/gifts/${g.id}.json?auth=${idToken}`,{method:'PUT',body:JSON.stringify(g)});
   if(!r.ok)throw new Error('送れませんでした。Firebaseのルールを確認してください');
-  giftApi(g);q('admMsg').textContent='✅ 全員に送りました';q('dsTitle').value=q('dsMsg').value=q('dsGem').value=q('dsLb').value='';
+  giftApi({...g,srv:1});q('admMsg').textContent='✅ 全員に送りました';q('dsTitle').value=q('dsMsg').value=q('dsGem').value=q('dsLb').value='';
  }catch(e){q('admMsg').textContent='⚠️ '+(e instanceof TypeError?'通信できませんでした':e.message);}
  busy=false;q('dsAll').disabled=false;};
 // みんなの端末：起動時と1分ごと、画面に戻ったときに新しい配布を取りに行く
 async function pull(){if(!ready())return;try{const r=await fetch(base+'/gifts.json',{cache:'no-store'});if(!r.ok)return;
- for(const g of Object.values(await r.json()||{}))if(g&&g.id)giftApi({id:String(g.id),title:String(g.title||''),msg:String(g.msg||''),gem:num(g.gem),lb:num(g.lb)});}catch(e){}}
+ const list=Object.values(await r.json()||{}).filter(g=>g&&g.id);
+ for(const g of list)giftApi({id:String(g.id),title:String(g.title||''),msg:String(g.msg||''),gem:num(g.gem),lb:num(g.lb),srv:1});
+ giftSync(list.map(g=>String(g.id)));}catch(e){}}
 pull();setInterval(pull,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull();});
 q('pbUse').onclick=()=>{try{const [,h,b]=q('pbCode').value.trim().split('-'),j=decodeURIComponent(escape(atob(b))),g=JSON.parse(j);if(+h!==sum(j))throw 0;
  alert(giftApi(g)?'プレゼントボックスに届きました！':'このコードは使用済みです');q('pbCode').value='';}catch(e){alert('コードが正しくありません');}};
