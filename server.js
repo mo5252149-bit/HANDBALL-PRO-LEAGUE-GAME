@@ -1,278 +1,226 @@
-
 const http = require("http");
 const WebSocket = require("ws");
 
 const PORT = process.env.PORT || 3000;
-
 const server = http.createServer((req, res) => {
-  if (req.url === "/") {
+  if (req.url === "/" || req.url === "/health") {
     res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" });
-    res.end("HANDBALL ROAD TO WORLD ONLINE SERVER");
-    return;
+    return res.end("HANDBALL ROAD TO WORLD ONLINE SERVER");
   }
-
   res.writeHead(404);
   res.end("Not Found");
 });
 
-const wss = new WebSocket.Server({
-  server,
-  maxPayload: 16 * 1024
-});
-
+const wss = new WebSocket.Server({ server, maxPayload: 1024 * 1024 });
 const rooms = new Map();
 
-function createRoomCode() {
-  let code;
+function send(ws, data) {
+  if (ws.readyState === WebSocket.OPEN) {
+    ws.send(JSON.stringify(data));
+  }
+}
 
+function broadcast(room, data, except = null) {
+  for (const client of room.clients) {
+    if (client !== except) send(client, data);
+  }
+}
+
+function makeCode() {
+  let code;
   do {
     code = String(Math.floor(100000 + Math.random() * 900000));
   } while (rooms.has(code));
-
   return code;
 }
 
-function send(ws, type, data = {}) {
-  if (ws.readyState === WebSocket.OPEN) {
-    ws.send(JSON.stringify({ type, ...data }));
-  }
-}
+function removeClient(ws) {
+  const code = ws.roomCode;
+  if (!code) return;
 
-function broadcast(room, type, data = {}) {
-  room.players.forEach(player => {
-    send(player.ws, type, data);
-  });
-}
-
-function getPlayerRoom(ws) {
-  if (!ws.roomCode) return null;
-  return rooms.get(ws.roomCode) || null;
-}
-
-function removePlayer(ws) {
-  const room = getPlayerRoom(ws);
+  const room = rooms.get(code);
   if (!room) return;
 
-  room.players = room.players.filter(player => player.ws !== ws);
+  room.clients.delete(ws);
+  if (ws.role === "host") room.host = null;
+  if (ws.role === "guest") room.guest = null;
 
-  if (room.players.length === 0) {
-    rooms.delete(ws.roomCode);
-  } else {
-    broadcast(room, "PLAYER_DISCONNECTED", {
-      message: "相手の監督が切断しました。"
-    });
-  }
+  broadcast(room, {
+    type: "PLAYER_DISCONNECTED",
+    role: ws.role
+  });
 
+  if (room.clients.size === 0) rooms.delete(code);
   ws.roomCode = null;
 }
 
-function handleMessage(ws, message) {
-  let data;
+wss.on("connection", (ws) => {
+  ws.isAlive = true;
+  ws.roomCode = null;
+  ws.role = null;
 
-  try {
-    data = JSON.parse(message.toString());
-  } catch {
-    send(ws, "ERROR", { message: "メッセージ形式が正しくありません。" });
-    return;
-  }
+  ws.on("pong", () => {
+    ws.isAlive = true;
+  });
 
-  if (!data || typeof data.type !== "string") {
-    send(ws, "ERROR", { message: "不正なリクエストです。" });
-    return;
-  }
+  ws.on("message", (raw) => {
+    let msg;
 
-  // ルーム作成
-  if (data.type === "CREATE_ROOM") {
-    if (ws.roomCode) {
-      send(ws, "ERROR", { message: "すでにルームに参加しています。" });
-      return;
+    try {
+      msg = JSON.parse(raw.toString());
+    } catch {
+      return send(ws, { type: "ERROR", message: "Invalid JSON" });
     }
 
-    const code = createRoomCode();
+    if (!msg || typeof msg.type !== "string") return;
 
-    const room = {
-      code,
-      players: [
-        {
-          ws,
-          role: "host",
-          ready: false
-        }
-      ],
-      started: false,
-      tactics: {}
-    };
+    if (msg.type === "CREATE_ROOM") {
+      if (ws.roomCode) removeClient(ws);
 
-    rooms.set(code, room);
-    ws.roomCode = code;
+      const code = makeCode();
+      const room = {
+        code,
+        host: ws,
+        guest: null,
+        clients: new Set([ws]),
+        ready: { host: false, guest: false },
+        started: false
+      };
 
-    send(ws, "ROOM_CREATED", {
-      roomCode: code,
-      role: "host"
-    });
+      rooms.set(code, room);
+      ws.roomCode = code;
+      ws.role = "host";
 
-    return;
-  }
-
-  // ルーム参加
-  if (data.type === "JOIN_ROOM") {
-    if (ws.roomCode) {
-      send(ws, "ERROR", { message: "すでにルームに参加しています。" });
-      return;
-    }
-
-    const code = String(data.roomCode || "");
-    const room = rooms.get(code);
-
-    if (!room) {
-      send(ws, "ERROR", { message: "ルームが見つかりません。" });
-      return;
-    }
-
-    if (room.players.length >= 2) {
-      send(ws, "ERROR", { message: "このルームは満員です。" });
-      return;
-    }
-
-    if (room.started) {
-      send(ws, "ERROR", { message: "この試合はすでに開始されています。" });
-      return;
-    }
-
-    const player = {
-      ws,
-      role: "guest",
-      ready: false
-    };
-
-    room.players.push(player);
-    ws.roomCode = code;
-
-    send(ws, "ROOM_JOINED", {
-      roomCode: code,
-      role: "guest"
-    });
-
-    broadcast(room, "PLAYER_JOINED", {
-      playerCount: room.players.length
-    });
-
-    return;
-  }
-
-  const room = getPlayerRoom(ws);
-
-  if (!room) {
-    send(ws, "ERROR", { message: "先にルームへ参加してください。" });
-    return;
-  }
-
-  const player = room.players.find(p => p.ws === ws);
-
-  if (!player) return;
-
-  // 準備完了
-  if (data.type === "READY") {
-    if (room.started) return;
-
-    player.ready = true;
-
-    broadcast(room, "READY_STATUS", {
-      players: room.players.map(p => ({
-        role: p.role,
-        ready: p.ready
-      }))
-    });
-
-    if (
-      room.players.length === 2 &&
-      room.players.every(p => p.ready)
-    ) {
-      room.started = true;
-
-      broadcast(room, "MATCH_START", {
-        message: "オンライン対戦を開始します。"
+      return send(ws, {
+        type: "ROOM_CREATED",
+        code,
+        role: "host"
       });
     }
 
-    return;
-  }
+    if (msg.type === "JOIN_ROOM") {
+      const code = String(msg.code || "").trim();
+      const room = rooms.get(code);
 
-  // 監督の戦術変更
-  if (data.type === "TACTICS_UPDATE") {
-    if (!room.started) {
-      send(ws, "ERROR", { message: "試合開始前は戦術を同期できません。" });
+      if (!room) {
+        return send(ws, {
+          type: "ERROR",
+          message: "ROOM_NOT_FOUND"
+        });
+      }
+
+      if (room.guest) {
+        return send(ws, {
+          type: "ERROR",
+          message: "ROOM_FULL"
+        });
+      }
+
+      if (ws.roomCode) removeClient(ws);
+
+      room.guest = ws;
+      room.clients.add(ws);
+      ws.roomCode = code;
+      ws.role = "guest";
+
+      send(ws, {
+        type: "ROOM_JOINED",
+        code,
+        role: "guest"
+      });
+
+      broadcast(room, {
+        type: "PLAYER_JOINED",
+        role: "guest"
+      }, ws);
+
       return;
     }
 
-    const allowed = [
-      "attackFormation",
-      "defenseFormation",
-      "attackTempo",
-      "defenseIntensity"
-    ];
-
-    const tactics = {};
-
-    for (const key of allowed) {
-      if (
-        data.tactics &&
-        typeof data.tactics[key] === "string" &&
-        data.tactics[key].length <= 30
-      ) {
-        tactics[key] = data.tactics[key];
-      }
+    const room = rooms.get(ws.roomCode);
+    if (!room || !room.clients.has(ws)) {
+      return send(ws, {
+        type: "ERROR",
+        message: "NOT_IN_ROOM"
+      });
     }
 
-    room.tactics[player.role] = {
-      ...room.tactics[player.role],
-      ...tactics
-    };
+    if (msg.type === "READY") {
+      room.ready[ws.role] = !!msg.ready;
 
-    room.players.forEach(other => {
-      if (other.ws !== ws) {
-        send(other.ws, "OPPONENT_TACTICS_UPDATE", {
-          role: player.role,
-          tactics
+      broadcast(room, {
+        type: "READY_UPDATE",
+        ready: room.ready
+      });
+
+      if (
+        room.host &&
+        room.guest &&
+        room.ready.host &&
+        room.ready.guest &&
+        !room.started
+      ) {
+        room.started = true;
+        broadcast(room, {
+          type: "MATCH_START"
         });
       }
-    });
 
-    return;
-  }
+      return;
+    }
 
-  // ルーム退出
-  if (data.type === "LEAVE_ROOM") {
-    removePlayer(ws);
-    send(ws, "ROOM_LEFT");
-    return;
-  }
+    if (msg.type === "TACTICS") {
+      return broadcast(room, {
+        type: "OPPONENT_TACTICS",
+        role: ws.role,
+        tactics: msg.tactics
+      }, ws);
+    }
 
-  send(ws, "ERROR", { message: "未対応の操作です。" });
-}
+    if (msg.type === "MATCH_STATE") {
+      if (ws.role !== "host") {
+        return send(ws, {
+          type: "ERROR",
+          message: "HOST_ONLY"
+        });
+      }
 
-wss.on("connection", ws => {
-  ws.roomCode = null;
+      return broadcast(room, {
+        type: "MATCH_STATE",
+        state: msg.state
+      }, ws);
+    }
 
-  send(ws, "CONNECTED", {
-    message: "オンラインサーバーに接続しました。"
+    if (msg.type === "LEAVE_ROOM") {
+      removeClient(ws);
+      return send(ws, { type: "LEFT_ROOM" });
+    }
   });
 
-  ws.on("message", message => {
-    handleMessage(ws, message);
-  });
-
-  ws.on("close", () => {
-    removePlayer(ws);
-  });
-
-  ws.on("error", () => {
-    removePlayer(ws);
-  });
+  ws.on("close", () => removeClient(ws));
+  ws.on("error", () => removeClient(ws));
 });
 
-server.listen(PORT, "0.0.0.0", () => {
-  console.log(
-    `HANDBALL ROAD TO WORLD server running on port ${PORT}`
-  );
+const heartbeat = setInterval(() => {
+  for (const ws of wss.clients) {
+    if (!ws.isAlive) {
+      ws.terminate();
+      continue;
+    }
+
+    ws.isAlive = false;
+    ws.ping();
+  }
+}, 30000);
+
+wss.on("close", () => clearInterval(heartbeat));
+
+setInterval(() => {
+  for (const [code, room] of rooms) {
+    if (room.clients.size === 0) rooms.delete(code);
+  }
+}, 60000);
+
+server.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
 });
