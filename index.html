@@ -5653,7 +5653,7 @@ function draw(only){const b=box(),ks=Object.keys(b).filter(k=>b[k]>0&&(!only||on
  let r=Math.random()*ks.reduce((a,k)=>a+b[k],0);const t=ks.find(k=>(r-=b[k])<0)||ks[ks.length-1];b[t]--;return t;}
 function grant(t){
  let h=HITS[t]&&any(HITS[t]);
- if(!h){let name;do{name=any(FIRST)+'・'+any(LAST);}while(S.players.some(p=>p.name===name)&&S.players.length<2000);h={name,pos:any(['GK','LW','LB','CB','RB','RW','PV'])};}
+ if(!h){const used=new Set(S.players.map(p=>p.name)),all=FIRST.flatMap(f=>LAST.map(l=>f+'・'+l)),free=all.filter(n=>!used.has(n)),name=any(free.length?free:all);h={name,pos:any(['GK','LW','LB','CB','RB','RW','PV'])};}
  const rating=T[t].r||rnd(75,90),had=S.players.find(p=>p.name===h.name&&p.club===0),before=S.money;
  if(had&&had.rating>=rating){S.money+=T[t].back;return{...h,tier:t,rating:had.rating,note:`被り → 還元+${yen(T[t].back)}`};}
  const trait={GK:'wall',PV:'wall',LW:'speed',RW:'speed',CB:'leader'}[h.pos]||'finisher';
