@@ -1,13 +1,10 @@
-
 {
   "name": "handball-road-to-world-online",
-  "version": "1.0.0",
-  "description": "HANDBALL ROAD TO WORLD online match server",
+  "version": "1.1.0",
+  "private": true,
+  "description": "HANDBALL ROAD TO WORLD online room and match-state relay server",
   "main": "server.js",
-  "scripts": {
-    "start": "node server.js"
-  },
-  "dependencies": {
-    "ws": "^8.18.0"
-  }
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "ws": "^8.18.0" }
 }
