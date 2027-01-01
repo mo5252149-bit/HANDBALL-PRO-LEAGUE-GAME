@@ -5899,7 +5899,7 @@ function fix(n){const p=n.parentElement,t=n.nodeValue;re.lastIndex=0;if(!p||!re.
  const h=t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(re,(m,c)=>[...c].length===2?flag(code(c)):svg(M[c]||'dia'));
  const x=document.createElement('template');x.innerHTML=h;n.replaceWith(x.content)}
 const walk=n=>{if(n.nodeType===3)return fix(n);if(n.nodeType!==1)return;const w=document.createTreeWalker(n,4),a=[];while(w.nextNode())a.push(w.currentNode);a.forEach(fix)};
-const G=[['クラブ','home',[['home','ホーム','home'],['mission','ミッション','target'],['history','歴史','scroll'],['admin','管理者','tool']]],
+const G=[['クラブ','home',[['home','ホーム','home'],['mission','ミッション','target'],['present','プレゼント','gacha'],['history','歴史','scroll'],['admin','管理者','tool']]],
 ['チーム','shirt',[['選手'],['players','選手一覧','users'],['team','チーム編成','shirt'],['クラブ運営'],['facility','施設','hall'],['sponsor','スポンサー','case']]],
 ['スローオフ','ball',[['match']]],
 ['試合詳細','cup',[['リーグ・ランク'],['league','リーグ戦','chart'],['online','ランクマッチ','sword'],['大会'],['cup','全日本選手権','cup'],['cwc','クラブ世界選手権','globe'],['national','代表戦','flag']]],
@@ -5909,7 +5909,7 @@ const orig=id=>document.querySelector(`#mainNav button[data-page="${id}"]`);let 
 const close=()=>{sheet.hidden=true;open=-1};
 G.forEach((g,i)=>{const b=document.createElement('button');b.type='button';if(i===2)b.className='throw';b.innerHTML=svg(g[1])+`<span>${g[0]}</span>`;dock.append(b);
 b.onclick=()=>{if(i===2){close();orig('match')?.click();mark();const m=document.getElementById('match');scrollTo(0,m.getBoundingClientRect().top+scrollY-8);return}if(open===i)return close();open=i;sheet.innerHTML=`<h3>${g[0]}</h3>`;
- g[2].forEach(([id,name,ic])=>{if(!name){const h=document.createElement('h4');h.textContent=id;sheet.append(h);return}const o=orig(id);if(!o)return;const c=document.createElement('button');c.type='button';c.innerHTML=svg(ic)+name;c.disabled=o.disabled;c.onclick=async()=>{await new Promise(r=>setTimeout(r,220));close();o.click();mark();scrollTo(0,document.getElementById(id)?.getBoundingClientRect().top+scrollY-8||0)};sheet.append(c)});sheet.hidden=false}});
+ g[2].forEach(([id,name,ic])=>{if(!name){const h=document.createElement('h4');h.textContent=id;sheet.append(h);return}const o=orig(id);if(!o)return;const c=document.createElement('button');c.type='button';c.innerHTML=svg(ic)+(id==='present'?o.textContent.trim():name);c.disabled=o.disabled;c.onclick=async()=>{await new Promise(r=>setTimeout(r,220));close();o.click();mark();scrollTo(0,document.getElementById(id)?.getBoundingClientRect().top+scrollY-8||0)};sheet.append(c)});sheet.hidden=false}});
 function mark(){const v=[...document.querySelectorAll('.page')].find(x=>!x.classList.contains('hidden'));[...dock.children].forEach((b,i)=>b.classList.toggle('on',!!v&&G[i][2].some(a=>a[0]===v.id)))}
 document.addEventListener('click',e=>{if(!dock.contains(e.target)&&!sheet.contains(e.target))close();setTimeout(mark)},true);
 walk(document.body);mark();
