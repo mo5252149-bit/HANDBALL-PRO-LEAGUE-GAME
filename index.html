@@ -4149,7 +4149,7 @@ function gxPlay(cards){
   flash();info(item);
   if(item.lv>=2)party(item.lv);
   if(item.lv>=4){quake();playTone(70,1,'sawtooth',.14,0,30);for(let i=0;i<24;i++)add('shard',`--a:${i*15}deg`);}
-  if(item.lv===5)add('info','top:8vh;bottom:auto','<div class="big got-rainbow-text">HANDBALL GOD</div>').querySelector('div').style.fontSize='9vw';
+  if(item.lv===5)add('info','top:8vh;bottom:auto','<div class="big got-rainbow-text">'+gxName()+'</div>').querySelector('div').style.fontSize='9vw';
   if(item.lv>=4)encore(item.lv);
   [523,659,784,1047,1319,1568,2093].slice(0,item.lv+2).forEach((n,i)=>playTone(n,.35,'triangle',.12,i*.1));
  };
@@ -4358,7 +4358,7 @@ function resetGotBox(){
 // Z専用の超豪華演出
 function gotZShow(el,st){
  const colors=['#ff3b3b','#ff9f1c','#ffe600','#2ee66b','#22d3ee','#4f7cff','#c04bff'];
- st.insertAdjacentHTML('afterbegin','<div class="got-bigz got-rainbow-text">Z</div><div class="got-title got-rainbow-text">HANDBALL GOD</div>');
+ st.insertAdjacentHTML('afterbegin','<div class="got-bigz got-rainbow-text">Z</div><div class="got-title got-rainbow-text">'+gxName()+'</div>');
  for(let i=0;i<8;i++){const x=document.createElement('div');x.className='ring';x.style.animationDelay=(.5+i*.2)+'s';x.style.borderColor=colors[i%7];el.insertBefore(x,st);}
  for(let k=0;k<6;k++){const cx=10+Math.random()*80,cy=10+Math.random()*80,delay=k*.28;
   for(let i=0;i<18;i++){const d=document.createElement('i'),a=i/18*Math.PI*2,c=colors[(i+k)%7];d.className='got-spark';d.style.cssText=`left:${cx}%;top:${cy}%;background:${c};box-shadow:0 0 12px ${c};animation-delay:${delay}s;--dx:${Math.cos(a)*130}px;--dy:${Math.sin(a)*130}px`;el.appendChild(d);}}
@@ -5498,7 +5498,7 @@ html body header .hd-btns button{font-size:18px;width:40px;height:40px;padding:0
 @keyframes rkFloat{to{transform:translateY(-6px)}}
 .pos{margin-top:16px;padding:12px 8px 8px;border-radius:16px;background:#00000055;border:1px solid #ffffff1f}
 .pos h4{margin:0 0 30px;font-size:12px;color:#dfe6ff}
-.pos .track{position:relative;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:2px;height:14px}
+.pos .track{position:relative;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px;height:14px}
 .pos .track i{background:var(--c);opacity:.28}.pos .track i.done{opacity:1}.pos .track i:first-child{border-radius:99px 0 0 99px}.pos .track i:last-of-type{border-radius:0 99px 99px 0}
 .pos .pin{position:absolute;top:-27px;transform:translateX(-50%);font-size:11px;font-weight:900;white-space:nowrap;color:#101530;background:#fff;border-radius:8px;padding:2px 8px;box-shadow:0 0 12px var(--rk)}
 .pos .pin:after{content:"";position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:#fff}
@@ -5561,7 +5561,7 @@ function icons(){nav.querySelectorAll('button').forEach(b=>{
 icons();new MutationObserver(icons).observe(nav,{childList:true,subtree:true});
 
 // 演出が閉じたら、引いた選手を全員まとめて表示する
-const COLOR={'通常':'#94a3b8',A:'#22c55e',SR:'#a855f7',SSR:'#facc15',UR:'#ff2b4e',Z:'#ff5bd6'},TIER=['通常','A','SR','SSR','UR','Z'];
+const COLOR={'通常':'#94a3b8',A:'#22c55e',SR:'#a855f7',SSR:'#facc15',UR:'#ff2b4e',Z:'#ff5bd6',G:'#ffd700',X:'#4cc3ff',B:'#94a3b8'},TIER=['通常','A','SR','SSR','UR','Z'];
 let last=null,waiting=false;
 const esc=t=>String(t??'').replace(/[<>&"]/g,c=>'&#'+c.charCodeAt(0)+';');
 function showList(){
@@ -5577,9 +5577,10 @@ function remember(list){
 }
 new MutationObserver(()=>{if(waiting&&!document.querySelector('#gx,#ny,#omen')){waiting=false;showList();}}).observe(document.body,{childList:true});
 const gx=gxPlay;
-gxPlay=cards=>{remember(cards.map(c=>{
+gxPlay=cards=>{remember((window.gxAll||cards).map(c=>{
   let lv=0;for(let i=5;i>0;i--)if(GX[i].sel.split(',').some(q=>c.matches(q))){lv=i;break;}
-  return{tier:TIER[lv],ovr:c.querySelector('.rating')?.textContent||'',name:c.children[1]?.textContent.trim()||'',sub:c.children[2]?.textContent.trim()||''};}));gx(cards);};
+  const p=c.querySelector('.pill')?.textContent.trim();
+  return{tier:c.matches('.got-g')?'G':c.matches('.got-x')?'X':['Z','UR','SSR','B'].includes(p)?p:TIER[lv],ovr:c.querySelector('.rating')?.textContent||'',name:c.children[1]?.textContent.trim()||'',sub:c.children[2]?.textContent.trim()||''};}));gx(cards);};
 const ny=nyPlay;
 nyPlay=res=>{remember(res.map(r=>({tier:r.tier,ovr:r.rating,name:`${r.flag} ${r.name}`,sub:`${r.pos}　${r.note||''}`})));ny(res);};
 })();
@@ -5724,7 +5725,7 @@ function xShow(card,after,skip){
   [440,554,659,880,1109,1319,1760].forEach((f,i)=>{playTone(f,1.2,'triangle',.11,i*.07);playTone(f*2,.6,'sine',.05,i*.07);});};
  const reveal=()=>{if(shown)return;shown=true;explode();
   const info=el.querySelector('.frx-info');
-  info.innerHTML='<div class="frx-x">X</div><div class="frx-ovr">OVR '+card.querySelector('.rating').textContent+'</div><div class="frx-name"></div><div class="frx-sub">CB · FRANCE SELECT GACHA</div><div class="frx-hint">タップで閉じる</div>';
+  info.innerHTML='<div class="frx-x">X</div><div class="frx-ovr">OVR '+card.querySelector('.rating').textContent+'</div><div class="frx-name"></div><div class="frx-sub">'+gxName()+'</div><div class="frx-hint">タップで閉じる</div>';
   info.querySelector('.frx-name').textContent=card.children[1].textContent;};
  const line=(pts,w,c,blur)=>{g.strokeStyle=c;g.lineWidth=w;g.shadowColor=c;g.shadowBlur=blur;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.stroke();g.shadowBlur=0;};
  const frame=now=>{
@@ -6099,7 +6100,7 @@ const SIZE={G:1,X:2,Z:5,UR:12,SSR:30,B:450};
 const box=()=>S.aceBox||(S.aceBox={...SIZE}),left=()=>Object.values(box()).reduce((a,n)=>a+n,0);
 const draw=sure=>{const b=box();let ks=Object.keys(b).filter(k=>b[k]>0&&(!sure||k!=='B'));if(!ks.length)ks=Object.keys(b).filter(k=>b[k]>0);
  let r=Math.random()*ks.reduce((a,k)=>a+b[k],0);const t=ks.find(k=>(r-=b[k])<0)||ks[ks.length-1];b[t]--;return t;};
-const list=()=>{if(!S||!q('aceList'))return;const b=box(),l=left();q('aceList').innerHTML=`<p style="text-align:center">ボックス残り <b>${l}</b> / 500人</p>`+Object.keys(SIZE).map(k=>`<p class="small"><b>${k}　残り${b[k]}/${SIZE[k]}枠（${l?(b[k]/l*100).toFixed(1):0}%）・OVR${T[k][1]||'85〜95'}</b><br>${H[k].map(h=>FL[h.nationality]+h.name+' '+h.pos).join(' / ')}</p>`).join('');};
+const list=()=>{if(!S||!q('aceList'))return;const b=box(),l=left();q('aceList').innerHTML=`<div class="ul"><p style="text-align:center">ボックス残り <b>${l}</b> / 500人</p>`+Object.keys(SIZE).map(k=>`<p class="small"><b>${k}　残り${b[k]}/${SIZE[k]}枠（${l?(b[k]/l*100).toFixed(1):0}%）・OVR${T[k][1]||'85〜95'}</b><br>${H[k].map(h=>FL[h.nationality]+h.name+' '+h.pos).join(' / ')}</p>`).join('')+'</div>';};
 window.resetAceBox=()=>{if(!ensureSafeState()||!confirm('ボックスを500人に戻しますか？'))return;S.aceBox=null;box();save();list();};
 function grant(t){const no=H[t].filter(h=>!S.players.some(p=>p.name===h.name&&p.club===0)),h=any(no.length?no:H[t]),[,ovr,back]=T[t],rating=ovr||rnd(85,95),had=S.players.find(p=>p.name===h.name&&p.club===0),money=S.money;
  if(had&&had.rating>=rating){S.money+=back;return{...h,rating:had.rating,note:`被り → 還元+${yen(back)}`};}
@@ -6111,12 +6112,25 @@ window.pullAce=count=>{if(!ensureSafeState())return;const n=Math.min(count,left(
  q('aceRes').innerHTML=Array.from({length:n},(_,i)=>{const t=draw(n===10&&i===9&&!good);if(t!=='B')good=true;const r=grant(t),c=t==='B'?'':t==='SSR'||t==='UR'?t.toLowerCase():'got-'+t.toLowerCase();
  return `<div class="clubcard gacha-card ${c}"><div class="row between"><span class="pill">${t}</span><span class="rating">${r.rating}</span></div><div style="font-weight:900;margin:8px 0 4px">${FL[r.nationality]} ${r.name}</div><div class="small muted">${posPill(r.pos)} · ${r.note}</div></div>`;}).join('');
  ensureLineup();save();refresh();list();gxPlay([...q('aceRes').children]);};
-addGacha('ace','ACE SELECT',`<div class="gx-stage"><div class="gx-ball"></div><h2 class="gx-title">ACE SELECT</h2></div><div class="gx-body"><div class="gx-pulls"><button onclick="pullAce(1)">1回引く<small>${GEM}300</small></button><button class="gx-main" onclick="pullAce(10)">10連<small>${GEM}3,000</small></button></div><p class="small muted">500人ボックス。10連はSSR以上が1人以上確定（残りがある場合）</p><div id="aceRes"></div><div id="aceList"></div><button onclick="resetAceBox()">ボックスをリセット</button></div>`);
+addGacha('ace','ACE SELECT',`<div class="gx-stage"><div class="gx-ball"></div><h2 class="gx-title">ACE SELECT</h2></div><div class="gx-body"><div class="gx-pulls"><button onclick="pullAce(1)">1回引く<small>${GEM}300</small></button><button class="gx-main" onclick="pullAce(10)">10連<small>${GEM}3,000</small></button></div><p class="small muted">500人ボックス。10連はSSR以上が1人以上確定（残りがある場合）</p><div id="aceRes"></div><details class="gbox"><summary>📋 当たり一覧・確率</summary><div class="gbody" id="aceList"></div></details><button onclick="resetAceBox()">ボックスをリセット</button></div>`);
 list();const _r=refresh;refresh=function(){_r();list();};
 
 // 通常選手の表記をBに統一
 const fix=r=>{const w=document.createTreeWalker(r,4);let n;while(n=w.nextNode()){const v=n.nodeValue,x=v.replace(/通常選手/g,'Bランク選手').replace(/^通常(?=$|\s*[\d(（])/,'B');if(x!==v)n.nodeValue=x;}};
 fix(document.body);new MutationObserver(m=>m.forEach(r=>r.type==='characterData'?fix(r.target.parentNode||document.body):r.addedNodes.forEach(n=>fix(n.nodeType===3?n.parentNode||n:n)))).observe(document.body,{childList:true,subtree:true,characterData:true});
 })();</script>
+<style>
+#gacha .gtab[data-g="ace"] .gx-stage:after{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20300%20200%27%20preserveAspectRatio%3D%27xMidYMid%20slice%27%3E%3Crect%20width%3D%27300%27%20height%3D%27200%27%20fill%3D%27%23170b2e%27/%3E%3Cg%20fill%3D%27%23ffd700%27%20opacity%3D%27.18%27%3E%3Cpath%20d%3D%27M150%20100L0%200h45zM150%20100L105%200h30zM150%20100L195%200h45zM150%20100L300%2040v40zM150%20100L300%20160v40h-40zM150%20100L170%20200h-40zM150%20100L40%20200H0v-40zM150%20100L0%2080V40z%27/%3E%3C/g%3E%3Ctext%20x%3D%27150%27%20y%3D%27165%27%20font-size%3D%27190%27%20text-anchor%3D%27middle%27%20fill%3D%27%23ffd700%27%20opacity%3D%27.3%27%3E%26%239824%3B%3C/text%3E%3Cg%20fill%3D%27%23fff3b0%27%3E%3Cpath%20d%3D%27M40%2035l4%2011%2011%204-11%204-4%2011-4-11-11-4%2011-4zM255%2028l3%208%208%203-8%203-3%208-3-8-8-3%208-3zM270%20140l4%2011%2011%204-11%204-4%2011-4-11-11-4%2011-4zM28%20150l3%208%208%203-8%203-3%208-3-8-8-3%208-3z%27/%3E%3C/g%3E%3C/svg%3E")!important}
+/* THE ONE：光る金色 */
+@keyframes oneShine{from{background-position:200% 0}to{background-position:0 0}}
+@keyframes oneGlow{50%{filter:brightness(1.6) drop-shadow(0 0 10px #ffe566)}}
+html body .pos .track i:nth-child(10){background:linear-gradient(110deg,#b8860b,#ffd700 35%,#fff 50%,#ffd700 65%,#b8860b)!important;background-size:200% 100%!important;opacity:1!important;box-shadow:0 0 10px #ffd700;animation:oneShine 1.4s linear infinite}
+html body .pos .marks>:nth-child(10){color:#ffe566;text-shadow:0 0 8px #ffd700;animation:oneGlow 1.4s ease-in-out infinite}
+</style>
+<script>{const f=gxPlay;gxPlay=c=>{window.gxAll=c;f(c);};}</script>
+<script>
+// 演出の文字は、いま引いているガチャの名前にする
+function gxName(){return document.querySelector('#gacha .gtab.on .gx-title')?.textContent.trim()||'GACHA';}
+</script>
 </body>
 </html>
