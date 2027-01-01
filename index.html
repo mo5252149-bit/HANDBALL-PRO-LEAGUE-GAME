@@ -5940,7 +5940,8 @@ const close=()=>{sheet.hidden=true;open=-1};
 G.forEach((g,i)=>{const b=document.createElement('button');b.type='button';if(i===2)b.className='throw';b.innerHTML=svg(g[1])+`<span>${g[0]}</span>`;dock.append(b);
 b.onclick=()=>{if(i===2){close();orig('match')?.click();mark();const m=document.getElementById('match');scrollTo(0,m.getBoundingClientRect().top+scrollY-8);return}if(open===i)return close();open=i;sheet.innerHTML=`<h3>${g[0]}</h3>`;
  g[2].forEach(([id,name,ic])=>{if(!name){const h=document.createElement('h4');h.textContent=id;sheet.append(h);return}const o=orig(id);if(!o)return;const c=document.createElement('button');c.type='button';c.innerHTML=svg(ic)+(id==='present'?o.textContent.trim():name);c.disabled=o.disabled;c.onclick=async()=>{await new Promise(r=>setTimeout(r,220));close();o.click();mark();scrollTo(0,document.getElementById(id)?.getBoundingClientRect().top+scrollY-8||0)};sheet.append(c)});sheet.hidden=false}});
-function mark(){const v=[...document.querySelectorAll('.page')].find(x=>!x.classList.contains('hidden'));[...dock.children].forEach((b,i)=>b.classList.toggle('on',!!v&&G[i][2].some(a=>a[0]===v.id)))}
+{const f=document.createElement('button');f.type='button';f.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#6ee7a8" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6M16 4.8a3.5 3.5 0 010 6.4M18 14.5c2.2.8 3.5 2.7 3.5 5.5"/></svg><span>フレンド</span>';f.onclick=()=>{close();window.openFriends?.();};dock.append(f);}
+function mark(){const v=[...document.querySelectorAll('.page')].find(x=>!x.classList.contains('hidden'));[...dock.children].forEach((b,i)=>b.classList.toggle('on',!!v&&!!G[i]&&G[i][2].some(a=>a[0]===v.id)))}
 document.addEventListener('click',e=>{if(!dock.contains(e.target)&&!sheet.contains(e.target))close();setTimeout(mark)},true);
 walk(document.body);mark();
 new MutationObserver(m=>m.forEach(r=>r.type==='characterData'?fix(r.target):r.addedNodes.forEach(walk))).observe(document.body,{childList:true,subtree:true,characterData:true});
@@ -6206,8 +6207,10 @@ async function draw(){box.style.display='block';box.innerHTML='<p>読み込み�
    const other=list.find(x=>x[0]===u)[1];
    try{await db('','PATCH',{[`friends/${me.uid}/${u}`]:ok?{s:'ok',name:other.name}:null,[`friends/${u}/${me.uid}`]:ok?{s:'ok',name:me.name}:null});draw();}catch(e){fail();}});
  }catch(e){fail();}}
+window.openFriends=draw;
 const btn=document.createElement('button');btn.className='gold';btn.textContent='👥 フレンド';btn.style.cssText='display:block;width:100%;margin:8px 0';btn.onclick=draw;q('online')?.prepend(btn);
 })();
 </script>
+<style>html body #dock{grid-template-columns:repeat(6,minmax(0,1fr))!important}html body #dock button{min-width:0;padding-left:1px;padding-right:1px}html body #dock button span{font-size:10px;white-space:nowrap}</style>
 </body>
 </html>
