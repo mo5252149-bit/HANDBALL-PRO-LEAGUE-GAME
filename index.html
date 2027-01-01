@@ -4778,9 +4778,9 @@ $i('pbAll').onclick=()=>{(G.box||[]).forEach(receive);put();draw();pbDraw();};
 pbDraw();
 setInterval(()=>{const game=$i('game');if(typeof S==='undefined'||!S||!game||game.classList.contains('hidden'))return;deliver();},700);
 // 対戦の報酬
-const RK=[['🥉 BRONZE',0,0],['🥈 SILVER',300,500],['🥇 GOLD',800,1000],['💠 PLATINUM',1500,2000],['💎 DIAMOND',2500,3000],['👑 LEGEND',4000,0],['🟠 MASTER',5000,4000],['🟢 HANDBALL PRO',6000,6000],['🔴 IMMORTAL',10000,10000]];
+const RK=[['🥉 BRONZE',0,0],['🥈 SILVER',300,500],['🥇 GOLD',800,1000],['💠 PLATINUM',1500,2000],['💎 DIAMOND',2500,3000],['👑 LEGEND',4000,0],['🟠 MASTER',5000,4000],['🟢 HANDBALL PRO',6000,6000],['🔴 IMMORTAL',10000,10000],['🌟 THE ONE',15000,15000]];
 const rkName=r=>r[0].slice(r[0].indexOf(' ')+1);
-const RC=['#d9904a','#cbd5e1','#ffd43b','#3ee6c4','#4cc3ff','#d46bff','#ff8a00','#1fff7a','#ff1f3d'];let badgeNo=0;
+const RC=['#d9904a','#cbd5e1','#ffd43b','#3ee6c4','#4cc3ff','#d46bff','#ff8a00','#1fff7a','#ff1f3d','#ffd700'];let badgeNo=0;
 window.rankColors=RC;
 // ランクアイコン：口のない動物の紋章。上のランクほど刃と冠が増える
 const medal=(()=>{
@@ -4828,7 +4828,19 @@ const T=base?[base,base,mix(base,255,.35),base,mix(base,0,.3),mix(base,255,.55),
 7:['#1fff7a','#16f070','#6dffa8','#1fe876','#00a84c','#a8ffcb','#006b33','#00863f','#00451f','#001c0d','#001208','#000a04','#00170a']}[rank];
 const R=['#ff0a28','#ff1230','#ff5566','#ff2038','#c4001c','#ff8a96','#8c0014','#a30018','#5c0210','#220005','#140003','#0a0002','#1c0004'];
 return T?R.reduce((s,r,i)=>s.replaceAll(r,T[i]),out).replaceAll('#ff1c36',T[1]).replaceAll('#ff3048',T[2]):out;}
-return (i,name,size,id)=>badge(['bat', 'fox', 'bull', 'pegasus', 'tiger', 'phoenix', 'wolf', 'stag', 'dragon'][i],name,i,size).replaceAll('url(#','url(#'+id).replaceAll('id="','id="'+id);
+const one=(name,size)=>{
+const feather=[0,1,2,3,4].map(k=>`<path transform="rotate(${-k*17} 30 58)" d="M30 58Q6 ${50-k} ${-14+k} ${40}Q8 66 30 66Z" fill="url(#w)" stroke="#fff" stroke-width=".6"/>`).join('');
+const rays=Array.from({length:16},(_,k)=>`<path transform="rotate(${k*22.5} 50 52)" d="M50 ${k%2?-6:-18}L54 30H46Z" fill="url(#w)" opacity="${k%2?.45:.85}"/>`).join('');
+return `<svg class="rk-badge" viewBox="-18 -24 136 144" width="${size}" height="${size}" overflow="visible" aria-hidden="true"><defs>
+<linearGradient id="w" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6b0"/><stop offset=".3" stop-color="#ffd700"/><stop offset=".55" stop-color="#ff5ec4"/><stop offset=".75" stop-color="#5ee7ff"/><stop offset="1" stop-color="#ffd700"/></linearGradient>
+<linearGradient id="au" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe0"/><stop offset=".45" stop-color="#ffd23f"/><stop offset=".55" stop-color="#a86b00"/><stop offset="1" stop-color="#ffe680"/></linearGradient></defs>
+<g>${rays}<animateTransform attributeName="transform" type="rotate" from="0 50 52" to="360 50 52" dur="18s" repeatCount="indefinite"/></g>
+<g style="filter:drop-shadow(0 0 4px #ffd700)">${feather}<g transform="translate(100 0) scale(-1 1)">${feather}</g>
+<path d="M50 6L90 29V75L50 98L10 75V29Z" fill="#0b0716" stroke="url(#au)" stroke-width="6"/><path d="M50 16L81 34V70L50 88L19 70V34Z" fill="none" stroke="url(#w)" stroke-width="1.5"/>
+<path d="M37 40L55 25H62V70H72V80H34V70H47V43L41 48Z" fill="url(#au)" stroke="#fff" stroke-width="1"/>
+<path d="M29 10L24 -14L39 -2L50 -22L61 -2L76 -14L71 10Z" fill="url(#au)" stroke="#fff" stroke-width="1"/><circle cx="50" cy="0" r="4" fill="#5ee7ff"/></g>
+${size>=60?`<path d="M14 98H86L78 114H22Z" fill="#0b0716" stroke="url(#au)" stroke-width="2"/><text x="50" y="110" text-anchor="middle" font-size="11" font-weight="900" font-style="italic" fill="#ffe680" font-family="sans-serif">${name}</text>`:''}</svg>`;};
+ return (i,name,size,id)=>(i===9?one(name,size):badge(['bat', 'fox', 'bull', 'pegasus', 'tiger', 'phoenix', 'wolf', 'stag', 'dragon'][i],name,i,size)).replaceAll('url(#','url(#'+id).replaceAll('id="','id="'+id);
 })();
 window.rankBadge=(i,size=40)=>medal(i,rkName(RK[i]),size,'rkg'+(++badgeNo));
 const rankIndex=bp=>{let i=0;while(RK[i+1]&&bp>=RK[i+1][1])i++;return i;};
@@ -5186,7 +5198,7 @@ function hostMatch(raw){
 
 // ---- AI戦 ----
 // ランクごとの相手の強さ（BRONZE → IMMORTAL）
-const AI_OVR=[90,95,100,105,110,115,120,125,129];
+const AI_OVR=[90,95,100,105,110,115,120,125,129,135];
 function aiTeam(i){
  const ovr=AI_OVR[i],rankName=battle.ranks[i][0].slice(battle.ranks[i][0].indexOf(' ')+1),name=`AI ${rankName}`,color=rankColors[i];
  const pool=generateJapanNationalA().slice().sort(()=>Math.random()-.5);
@@ -5963,5 +5975,58 @@ html body #sheet button:nth-of-type(4n+3){background:linear-gradient(135deg,#db2
 html body #sheet button:nth-of-type(4n){background:linear-gradient(135deg,#d97706,#ea580c)!important}
 html body #sheet button .ic{color:#fff}
 </style>
+<style>
+#rankBar[data-r="9"]{box-shadow:0 0 24px #ffd700!important;border-color:#ffd700!important}
+html body #online .panel.rankhero[data-r="9"]{border:3px solid #ffd700!important;background:radial-gradient(120% 80% at 50% 0%,#ffd70099,transparent 70%),linear-gradient(#241640,#07040f)!important}
+.gacha-card.got-g{border:3px solid #ffd700!important;box-shadow:0 0 28px #ffd700;background:linear-gradient(160deg,#3a2a00,#0b0716)!important}
+#goat{position:fixed;inset:0;z-index:100002;background:#000;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;font-weight:900;touch-action:none}
+#goat div,#goat i{position:absolute}
+#goat .rays{width:300vmax;height:300vmax;border-radius:50%;background:repeating-conic-gradient(#ffd70055 0 4deg,transparent 4deg 15deg);animation:gtSpin 12s linear infinite}
+#goat .ring{width:40px;height:40px;border-radius:50%;border:4px solid #ffd700;box-shadow:0 0 30px #ffd700;animation:gtRing 1s ease-out forwards}
+#goat .bolt{top:-5%;width:6px;height:110%;background:#fff;box-shadow:0 0 30px 10px #ffd700;clip-path:polygon(0 0,100% 0,30% 45%,100% 45%,20% 100%,50% 55%,0 55%);transform:scaleX(5);animation:gtFade .5s forwards}
+#goat .bit{top:-20px;width:9px;height:16px;animation:gtFall 3s linear infinite}
+#goat .msg{left:0;right:0;font-size:min(11vw,64px);font-style:italic;text-shadow:0 0 20px #ffd700;animation:gtIn .5s both}
+#goat .fl{inset:0;background:#fff;animation:gtFade .7s forwards}
+#goat.q{animation:gtQ .12s linear 8}
+#goat .big{font-size:min(70vw,340px);font-style:italic;background:linear-gradient(120deg,#fff6b0,#ffd700,#ff5ec4,#5ee7ff,#ffd700);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 0 24px #ffd700);animation:gtIn .7s both}
+#goat .info{bottom:12%;left:0;right:0;font-size:24px;line-height:1.6;animation:gtIn .6s .6s both}
+@keyframes gtSpin{to{transform:rotate(360deg)}}@keyframes gtRing{to{transform:scale(22);opacity:0}}@keyframes gtFade{to{opacity:0}}
+@keyframes gtFall{to{transform:translateY(110vh) rotate(720deg)}}@keyframes gtIn{from{opacity:0;transform:scale(3)}}
+@keyframes gtQ{25%{translate:-12px 8px}75%{translate:12px -8px}}
+</style>
+<script>(()=>{
+function goat(card,after){
+ const el=document.createElement('div');el.id='goat';document.body.appendChild(el);
+ const T=[],at=(ms,fn)=>T.push(setTimeout(fn,ms));let done=false;
+ const add=(c,css='',txt='')=>{const x=document.createElement('div');x.className=c;x.style.cssText=css;x.textContent=txt;el.appendChild(x);return x;};
+ const quake=()=>{el.classList.remove('q');void el.offsetWidth;el.classList.add('q');navigator.vibrate?.([200,60,200]);};
+ const ring=()=>{add('ring');playTone(90,.5,'sine',.25,0,30);};
+ const msg=t=>{el.innerHTML='';add('msg','',t);add('fl');quake();};
+ // 心音
+ for(let t=500,g=900;t<6500;t+=g,g=Math.max(250,g*.84))at(t,ring);
+ at(6800,()=>msg('X、確定……'));
+ at(9000,()=>{msg('……ではない');playTone(2400,.4,'sawtooth',.14,0,80);});
+ at(11500,()=>{el.innerHTML='';});
+ // 落雷
+ for(let i=0;i<14;i++)at(12500+i*420-i*i*8,()=>{add('bolt',`left:${Math.random()*90+5}%`);quake();playTone(50,.4,'sawtooth',.2,0,25);});
+ at(17500,()=>{el.innerHTML='';add('rays');playTone(80,3,'sawtooth',.15,0,1500);});
+ ['歴代','最強の','一人'].forEach((t,i)=>at(20500+i*1800,()=>{msg(t);add('rays','opacity:.5');}));
+ at(26500,()=>{el.innerHTML='';});
+ function reveal(){if(done)return;done=true;T.forEach(clearTimeout);el.innerHTML='';add('rays');add('big','','G');
+  const info=add('info');info.style.whiteSpace='pre-line';info.textContent=`GOAT　OVR ${card.querySelector('.rating').textContent}\n${card.children[1].textContent}`;
+  for(let i=0;i<100;i++)add('bit',`left:${Math.random()*100}%;background:hsl(${i*37},95%,62%);animation-delay:${Math.random()*3}s`);
+  for(let i=0;i<5;i++)at(i*350,ring);add('fl');quake();
+  [523,659,784,1047,1319,1568,2093].forEach((f,i)=>playTone(f,1.4,'triangle',.12,i*.12));}
+ at(28000,reveal);
+ const start=Date.now();let shownAt=0;
+ el.onclick=()=>{if(!done){if(Date.now()-start<3000)return;reveal();shownAt=Date.now();return;}
+  if(Date.now()-shownAt<800)return;T.forEach(clearTimeout);el.remove();after();};
+}
+const prev=gxPlay;
+gxPlay=cards=>{const g=cards.find(c=>c.matches('.got-g'));if(!g)return prev(cards);
+ ensureAudio();const rest=cards.filter(c=>c!==g);goat(g,()=>{if(rest.length)prev(rest);});};
+const body=[...document.querySelectorAll('#gacha details.gbox')].find(d=>d.textContent.includes('演出プレビュー'))?.querySelector('.gbody');
+if(body){const b=document.createElement('button');b.textContent='G（GOAT）';b.onclick=()=>{const c=document.createElement('div');c.className='gacha-card got-g';c.innerHTML='<div><span class="rating">150</span></div><div>サンプル選手</div><div>演出プレビュー</div>';gxPlay([c]);};body.appendChild(b);}
+})();</script>
 </body>
 </html>
