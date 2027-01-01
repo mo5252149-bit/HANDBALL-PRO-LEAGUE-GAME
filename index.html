@@ -6071,7 +6071,9 @@ q('dsList').onclick=async e=>{const b=e.target.closest('button[data-del]');if(!b
  }catch(x){q('admMsg').textContent='⚠️ '+(x instanceof TypeError?'通信できませんでした':x.message);}
  busy=false;};
 q('dsAll').onclick=async()=>{if(busy)return;const k=q('dsType').value,n=i=>k==='msg'?0:num(q(i).value);
- const g={id:'adm'+Date.now(),title:q('dsTitle').value.trim()||'🎁 運営からのお届け',msg:k==='item'?'':q('dsMsg').value.trim(),gem:n('dsGem'),lb:n('dsLb')};const to=q('apTo')?.value;if(to)g.to=to;
+ const g={id:'adm'+Date.now(),title:q('dsTitle').value.trim()||'🎁 運営からのお届け',msg:k==='item'?'':q('dsMsg').value.trim(),gem:n('dsGem'),lb:n('dsLb')};const to=q('apTo')?.value;
+ if(to==='self'){if(k!=='item'&&!g.msg)return alert('メッセージを入力してください');giftApi({...g,id:'me'+Date.now()});q('admMsg').textContent='✅ 自分に届けました';return;}
+ if(to)g.to=to;
  if(k!=='item'&&!g.msg)return alert('メッセージを入力してください');if(k!=='msg'&&!g.gem&&!g.lb)return alert('配布数を入力してください');
  if(!ready())return alert('Firebaseの設定がまだです');
  const email=q('dsMail').value.trim(),password=q('dsPass').value;if(!email||!password)return alert('管理者メールアドレスとパスワードを入力してください');
@@ -6176,11 +6178,12 @@ window.giveAdminPlayer=p=>{if(typeof S==='undefined'||!S||!S.players){alert('ク
  const x=find();if(!x)return false;Object.assign(x,{pos:p.pos,rating:Math.max(rating,x.rating||0),gachaTier:p.tier,trait});ensureLineup();save();refresh();return true;};
 // 管理者パネル
 const row=q('dsType')?.closest('.adm-row'),opt=a=>a.map(v=>`<option value="${v}">${FLAG[v]||''}${v}</option>`).join('');
-if(row){const d=document.createElement('div');d.innerHTML=`<h3>📮 送り先（下の配布すべてに反映）</h3><div class="adm-row"><select id="apTo"><option value="">全員</option></select><button id="apLoad">フレンドを読み込む</button></div><h3>🧑 選手を作って配布</h3><div class="adm-row"><input id="apName" maxlength="20" placeholder="選手名"><input id="apOvr" type="number" min="1" max="999" placeholder="OVR"></div><div class="adm-row"><select id="apTier">${opt(['G','X','Z','UR','SSR','SR','A','B'])}</select><select id="apPos">${opt(['GK','LW','LB','CB','RB','RW','PV'])}</select><select id="apNat">${opt(Object.keys(FLAG))}</select></div><div class="adm-row"><button class="gold" id="apSend">この選手を配布</button></div><p class="small">下の管理者メールアドレスとパスワードを使います</p>`;row.before(d);
- q('apLoad').onclick=async()=>{try{await login();const l=Object.entries(await db('friends/'+me.uid)||{}).filter(([,f])=>f.s==='ok');q('apTo').innerHTML='<option value="">全員</option>'+l.map(([u,f])=>`<option value="${esc(u)}">${esc(f.name)||'名無し'}</option>`).join('');alert(`フレンド${l.length}人を読み込みました`);}catch(e){alert('フレンドを読み込めませんでした');}};
+if(row){const d=document.createElement('div');d.innerHTML=`<h3>📮 送り先（下の配布すべてに反映）</h3><div class="adm-row"><select id="apTo"><option value="">全員</option><option value="self">自分だけ</option></select><button id="apLoad">フレンドを読み込む</button></div><h3>🧑 選手を作って配布</h3><div class="adm-row"><input id="apName" maxlength="20" placeholder="選手名"><input id="apOvr" type="number" min="1" max="999" placeholder="OVR"></div><div class="adm-row"><select id="apTier">${opt(['G','X','Z','UR','SSR','SR','A','B'])}</select><select id="apPos">${opt(['GK','LW','LB','CB','RB','RW','PV'])}</select><select id="apNat">${opt(Object.keys(FLAG))}</select></div><div class="adm-row"><button class="gold" id="apSend">この選手を配布</button></div><p class="small">下の管理者メールアドレスとパスワードを使います</p>`;row.before(d);
+ q('apLoad').onclick=async()=>{try{await login();const l=Object.entries(await db('friends/'+me.uid)||{}).filter(([,f])=>f.s==='ok');q('apTo').innerHTML='<option value="">全員</option><option value="self">自分だけ</option>'+l.map(([u,f])=>`<option value="${esc(u)}">${esc(f.name)||'名無し'}</option>`).join('');alert(`フレンド${l.length}人を読み込みました`);}catch(e){alert('フレンドを読み込めませんでした');}};
  q('apSend').onclick=async()=>{const to=q('apTo').value,who=q('apTo').selectedOptions[0].text;const p={name:esc(q('apName').value).trim(),rating:Math.floor(+q('apOvr').value),tier:q('apTier').value,pos:q('apPos').value,nat:q('apNat').value};
   if(!p.name||!(p.rating>0&&p.rating<1000))return alert('選手名とOVRを入力してください');
   if(!confirm(`${who} に配布します\n${p.tier} ${p.name} ${p.pos} OVR${p.rating}`))return;
+  if(to==='self'){giftApi({id:'me'+Date.now(),title:'🧑 選手プレゼント',msg:`${p.tier} ${p.name}（${p.pos}・OVR${p.rating}）`,gem:0,lb:0,p});return alert('自分のプレゼントボックスに届けました');}
   try{const a=await post('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+KEY,{email:q('dsMail').value.trim(),password:q('dsPass').value,returnSecureToken:true});
    const g={id:'adm'+Date.now(),title:'🧑 選手プレゼント',msg:`${p.tier} ${p.name}（${p.pos}・OVR${p.rating}）`,gem:0,lb:0,p,...(to&&{to})};
    const r=await fetch(`${DB}/gifts/${g.id}.json?auth=${a.idToken}`,{method:'PUT',body:JSON.stringify(g)});if(!r.ok)throw 0;
