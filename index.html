@@ -4679,17 +4679,18 @@ setInterval(()=>{const game=$i('game');
  if(typeof S==='undefined'||!S||!game||game.classList.contains('hidden')||document.querySelector('.rgo'))return;
  dayOpen=false;if(!G.bonus)nyShow();else daily();},700);
 // 対戦の報酬
-const RK=[['🥉 BRONZE',0,0],['🥈 SILVER',300,500],['🥇 GOLD',800,1000],['💠 PLATINUM',1500,2000],['💎 DIAMOND',2500,3000],['👑 LEGEND',4000,0]];
-const RC=['#d9904a','#cbd5e1','#ffd43b','#3ee6c4','#4cc3ff','#d46bff'];let badgeNo=0;
+const RK=[['🥉 BRONZE',0,0],['🥈 SILVER',300,500],['🥇 GOLD',800,1000],['💠 PLATINUM',1500,2000],['💎 DIAMOND',2500,3000],['👑 LEGEND',4000,0],['🟠 MASTER',5000,4000],['🟢 HANDBALL PRO',6000,6000]];
+const rkName=r=>r[0].slice(r[0].indexOf(' ')+1);
+const RC=['#d9904a','#cbd5e1','#ffd43b','#3ee6c4','#4cc3ff','#d46bff','#ff8a00','#1fff7a'];let badgeNo=0;
 window.rankColors=RC;
 window.rankBadge=(i,size=40)=>{
- const id='rkg'+(++badgeNo),c=RC[i],dark=['#6b3a14','#56637a','#8a5a00','#0b6b5b','#14488f','#5b1380'][i],g=`url(#${id})`;
+ const id='rkg'+(++badgeNo),c=RC[i],dark=['#6b3a14','#56637a','#8a5a00','#0b6b5b','#14488f','#5b1380','#8a2c00','#00562b'][i],g=`url(#${id})`;
  const star=(x,y,r,f)=>`<polygon fill="${f}" points="${Array.from({length:10},(_,k)=>{const a=k*Math.PI/5-Math.PI/2,d=k%2?r*.45:r;return (x+Math.cos(a)*d).toFixed(1)+','+(y+Math.sin(a)*d).toFixed(1)}).join(' ')}"/>`;
  const wing=`<path d="M24 38 2 26l6 14-7-1 10 12-7 1 20 14z" fill="${g}" stroke="#fff" stroke-width="1.5"/>`;
  const wings=i>=3?wing+`<g transform="translate(100 0) scale(-1 1)">${wing}</g>`:'';
  const laurel=`<path d="M22 62q4 22 24 29" fill="none" stroke="${c}" stroke-width="3"/>`+[[20,62],[23,73],[30,82],[39,88]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="7" ry="3" fill="${c}" transform="rotate(35 ${x} ${y})"/>`).join('');
  const leaves=i===2?laurel+`<g transform="translate(100 0) scale(-1 1)">${laurel}</g>`:'';
- const crown=i===5?`<path d="M30 20 26 2l13 9L50-4l11 15 13-9-4 18z" fill="#ffd43b" stroke="#fff" stroke-width="1.5"/>`:'';
+ const crown=i>=5?`<path d="M30 20 26 2l13 9L50-4l11 15 13-9-4 18z" fill="#ffd43b" stroke="#fff" stroke-width="1.5"/>`:'';
  const body=i===4?'M50 10 82 34 50 92 18 34z':i===3?'M50 10 80 27V65L50 90 20 65V27z':'M50 10 80 22V52Q78 78 50 92Q22 78 20 52V22z';
  const inner=i===0?'<path d="M32 50 50 38 68 50V60L50 48 32 60z" fill="#fff"/>'
   :i===1?'<path d="M32 42 50 30 68 42V51L50 39 32 51z" fill="#fff"/><path d="M32 60 50 48 68 60V69L50 57 32 69z" fill="#fff"/>'
@@ -4697,6 +4698,18 @@ window.rankBadge=(i,size=40)=>{
   :i===3?`<path d="M50 24 64 48 50 74 36 48z" fill="#fff"/><path d="M50 24 50 74 36 48z" fill="${c}" opacity=".55"/>`
   :i===4?'<path d="M18 34H82M34 34 50 10 66 34 50 92z" fill="#ffffff55" stroke="#fff" stroke-width="2.5"/>'
   :star(50,52,25,'#ffd43b')+star(50,52,12,'#fff');
+ if(i>=6){
+  const rays=(n,r1,r2,f,o)=>`<polygon fill="${f}" opacity="${o}" points="${Array.from({length:n*2},(_,k)=>{const a=k*Math.PI/n-Math.PI/2,d=k%2?r2:r1;return (50+Math.cos(a)*d).toFixed(1)+','+(50+Math.sin(a)*d).toFixed(1)}).join(' ')}"/>`;
+  const feather=`<path d="M26 30-2 10l8 20-12-3 13 17-12 1 17 14-9 4 25 9z" fill="${g}" stroke="#fff" stroke-width="1.5"/>`;
+  const both=feather+`<g transform="translate(100 0) scale(-1 1)">${feather}</g>`;
+  const top=`<path d="M28 19 22-4l15 11L50-8l13 15L78-4l-6 23z" fill="#ffd43b" stroke="#fff" stroke-width="1.8"/><circle cx="50" cy="8" r="3.5" fill="${i===6?'#ff2b4e':'#1fff7a'}"/>`;
+  const shield='M50 9 84 24V55Q80 80 50 95Q20 80 16 55V24z';
+  const mark=i===6
+   ?'<path d="M50 24C66 40 72 50 68 63C65 74 57 79 50 79C41 79 31 72 32 60C33 52 38 48 41 43C42 50 45 53 48 54C45 43 46 34 50 24Z" fill="#fff"/>'+star(50,66,9,'#ff8a00')
+   :`<circle cx="50" cy="52" r="22" fill="#fff"/><path d="M31 41Q50 55 69 41M31 64Q50 50 69 64M50 30Q38 52 50 74" fill="none" stroke="#00a651" stroke-width="3.5"/>`+star(50,84,8,'#ffd43b');
+  const back=i===7?rays(16,62,36,'#ffd43b',.9)+rays(16,54,38,c,.9):rays(12,56,36,c,.65);
+  return `<svg class="rk-badge" width="${size}" height="${size}" viewBox="-6 -10 112 112" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="${c}"/><stop offset="1" stop-color="${dark}"/></linearGradient></defs>${back}${both}<path d="${shield}" fill="${g}" stroke="${i===7?'#ffd43b':'#fff'}" stroke-width="4" stroke-linejoin="round"/>${mark}${top}</svg>`;
+ }
  return `<svg class="rk-badge" width="${size}" height="${size}" viewBox="-2 -6 104 104" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="${c}"/><stop offset="1" stop-color="${dark}"/></linearGradient></defs>${wings}<path d="${body}" fill="${g}" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/>${inner}${leaves}${crown}</svg>`;
 };
 const rankIndex=bp=>{let i=0;while(RK[i+1]&&bp>=RK[i+1][1])i++;return i;};
@@ -4704,10 +4717,13 @@ window.battle={ranks:RK,index:rankIndex,state:()=>({bp:G.bp||0,w:G.ow||0,d:G.od|
  start(){G.fp=1;put();},cancel(){G.fp=0;put();},settle(){if(G.fp)this.reward('l');},
  reward(res){G.fp=0;const before=G.bp||0,was=rankIndex(before);G.bp=Math.max(0,before+{w:100,d:50,l:-50}[res]);G['o'+res]=(G['o'+res]||0)+1;
   const diff=G.bp-before,now=rankIndex(G.bp);let msg=`${diff>0?'+':diff<0?'−':'±'}${Math.abs(diff)} BP`;
-  if(now<was)msg+=`<br>⬇️ ${rankBadge(now,30)} ${RK[now][0].split(' ')[1]}に降格…`;else if(now>was&&now<=(G.rank||0))msg+=`<br>${rankBadge(now,30)} ${RK[now][0].split(' ')[1]}に復帰！`;
-  RK.forEach((r,i)=>{if(i&&G.bp>=r[1]&&i>(G.rank||0)){G.rank=i;if(r[2]){G.gem+=r[2];msg+=`<br>${rankBadge(i,30)} ${r[0].split(' ')[1]}に昇格！ ${GEM}+${r[2]}`;}
-   else{const h=nyGrant({tier:'Z',name:'覇王 蓮司',pos:'CB',flag:'🇯🇵'});ensureLineup();save();refresh();msg+=`<br>${rankBadge(i,30)} ${r[0].split(' ')[1]}に昇格！ 限定選手 ${h.name}（OVR${h.rating}）加入`;}}});
+  if(now<was)msg+=`<br>⬇️ ${rankBadge(now,30)} ${rkName(RK[now])}に降格…`;else if(now>was&&now<=(G.rank||0))msg+=`<br>${rankBadge(now,30)} ${rkName(RK[now])}に復帰！`;
+  RK.forEach((r,i)=>{if(i&&G.bp>=r[1]&&i>(G.rank||0)){G.rank=i;if(r[2]){G.gem+=r[2];msg+=`<br>${rankBadge(i,30)} ${rkName(r)}に昇格！ ${GEM}+${r[2]}`;}
+   else{const h=nyGrant({tier:'Z',name:'覇王 蓮司',pos:'CB',flag:'🇯🇵'});ensureLineup();save();refresh();msg+=`<br>${rankBadge(i,30)} ${rkName(r)}に昇格！ 限定選手 ${h.name}（OVR${h.rating}）加入`;}}});
   put();draw();return msg;}};
+window.adminApi={gem:()=>G.gem,bp:()=>G.bp||0,
+ setGem(v){G.gem=v;put();draw();},
+ setRank(i){G.bp=RK[i][1];G.rank=Math.max(G.rank||0,i);put();draw();}};
 window.gemReset=()=>{G={gem:0,bonus:false,claimed:{},st:{}};put();draw();};
 })();
 </script>
@@ -4800,15 +4816,15 @@ const RC=window.rankColors;
 const topBar=document.createElement('button');topBar.id='rankBar';
 topBar.onclick=()=>{showPage('online');rank();window.scrollTo(0,document.querySelector('#online').getBoundingClientRect().top+window.scrollY-8);};
 document.querySelector('.topline').after(topBar);
-function rank(){const x=battle.state(),R=battle.ranks,i=battle.index(x.bp),nx=R[i+1],name=r=>r[0].split(' ')[1];
+function rank(){const x=battle.state(),R=battle.ranks,i=battle.index(x.bp),nx=R[i+1],name=r=>r[0].slice(r[0].indexOf(' ')+1);
  const pct=nx?Math.max(0,Math.min(100,(x.bp-R[i][1])/(nx[1]-R[i][1])*100)):100;
- // 6つのランクを同じ幅で並べた中の現在地
- const here=(i+(nx?pct/100:Math.min(.9,.5+(x.bp-R[i][1])/4000)))/6*100,at=Math.max(1,Math.min(99,here));
- topBar.style.setProperty('--rk',RC[i]);
+ // 全ランクを同じ幅で並べた中の現在地
+ const here=(i+(nx?pct/100:Math.min(.9,.5+(x.bp-R[i][1])/4000)))/R.length*100,at=Math.max(1,Math.min(99,here));
+ topBar.style.setProperty('--rk',RC[i]);topBar.dataset.r=i;
  topBar.innerHTML=`${rankBadge(i,44)}<span class="nm">${name(R[i])}</span><span class="bp">${x.bp}<small>BP</small></span>`;
- const box=$('obRank');box.closest('.panel').style.setProperty('--rk',RC[i]);
+ const box=$('obRank');box.closest('.panel').style.setProperty('--rk',RC[i]);box.closest('.panel').dataset.r=i;
  box.innerHTML=`<div class="rk-hero">${rankBadge(i,140)}</div><div class="rk-name">${name(R[i])}</div><div class="rk-bp">${x.bp}<small>BP</small></div><div class="rk-bar"><i style="width:${pct}%"></i></div><div class="small muted">${nx?`次の ${name(nx)} まで ${nx[1]-x.bp} BP`:'最高ランク到達！'}</div><div class="rk-wdl"><div><b>${x.w}</b>勝ち</div><div><b>${x.d}</b>引き分け</div><div><b>${x.l}</b>負け</div></div>
- <div class="pos"><h4>📍 自分の位置（全6ランク中 下から${i+1}番目）</h4><div class="track">${R.map((r,k)=>`<i class="${k<i?'done':''}" style="--c:${RC[k]}${k===i?`;opacity:1;background:linear-gradient(90deg,${RC[k]} ${pct}%,${RC[k]}44 ${pct}%)`:''}"></i>`).join('')}<span class="dot" style="left:${at}%"></span><span class="pin" style="left:clamp(34px,${at}%,calc(100% - 34px))">自分 ${x.bp}BP</span></div><div class="marks">${R.map((r,k)=>`<div class="${k===i?'on':''}">${rankBadge(k,34)}${name(r)}<br>${r[1]}</div>`).join('')}</div></div>`;}
+ <div class="pos"><h4>📍 自分の位置（全${R.length}ランク中 下から${i+1}番目）</h4><div class="track">${R.map((r,k)=>`<i class="${k<i?'done':''}" style="--c:${RC[k]}${k===i?`;opacity:1;background:linear-gradient(90deg,${RC[k]} ${pct}%,${RC[k]}44 ${pct}%)`:''}"></i>`).join('')}<span class="dot" style="left:${at}%"></span><span class="pin" style="left:clamp(34px,${at}%,calc(100% - 34px))">自分 ${x.bp}BP</span></div><div class="marks">${R.map((r,k)=>`<div class="${k===i?'on':''}">${rankBadge(k,34)}${name(r)}<br>${r[1]}</div>`).join('')}</div></div>`;}
 const msg=t=>$('obMsg').textContent=t;
 
 // ---- チームデータ ----
@@ -5097,6 +5113,7 @@ function start(host){
 $('obHost').onclick=()=>start(true);$('obJoin').onclick=()=>start(false);
 $('obAgain').onclick=again;$('obWatch').onclick=()=>showPage('match');
 battle.settle(); // 前回、試合の途中で画面を閉じていたら負けにする
+window.rankRefresh=rank;
 rank();
 })();
 </script>
@@ -5126,12 +5143,12 @@ html body header .hd-btns button{font-size:18px;width:40px;height:40px;padding:0
 @keyframes rkFloat{to{transform:translateY(-6px)}}
 .pos{margin-top:16px;padding:12px 8px 8px;border-radius:16px;background:#00000055;border:1px solid #ffffff1f}
 .pos h4{margin:0 0 30px;font-size:12px;color:#dfe6ff}
-.pos .track{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:2px;height:14px}
+.pos .track{position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px;height:14px}
 .pos .track i{background:var(--c);opacity:.28}.pos .track i.done{opacity:1}.pos .track i:first-child{border-radius:99px 0 0 99px}.pos .track i:last-of-type{border-radius:0 99px 99px 0}
 .pos .pin{position:absolute;top:-27px;transform:translateX(-50%);font-size:11px;font-weight:900;white-space:nowrap;color:#101530;background:#fff;border-radius:8px;padding:2px 8px;box-shadow:0 0 12px var(--rk)}
 .pos .pin:after{content:"";position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:#fff}
 .pos .dot{position:absolute;top:-3px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:#fff;border:4px solid var(--rk);box-shadow:0 0 14px #fff}
-.pos .marks{display:grid;grid-template-columns:repeat(6,1fr);margin-top:8px;text-align:center;font:700 9px var(--font-num);color:#aab6e0}.pos .marks div.on{color:#fff}.pos .marks .rk-badge{display:block;margin:0 auto 2px}
+.pos .marks{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));margin-top:8px;text-align:center;font:700 7.5px var(--font-num);color:#aab6e0}.pos .marks .rk-badge{max-width:100%}.pos .marks div.on{color:#fff}.pos .marks .rk-badge{display:block;margin:0 auto 2px}
 html body .topline{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
 html body .topline .stat{min-width:0;padding:8px 12px!important;border:1px solid #ffffff1c!important;border-radius:14px!important;background:linear-gradient(135deg,#ffffff12,#ffffff05)!important}
 html body .topline .stat small{font-size:10px}
@@ -5210,6 +5227,64 @@ gxPlay=cards=>{remember(cards.map(c=>{
   return{tier:TIER[lv],ovr:c.querySelector('.rating')?.textContent||'',name:c.children[1]?.textContent.trim()||'',sub:c.children[2]?.textContent.trim()||''};}));gx(cards);};
 const ny=nyPlay;
 nyPlay=res=>{remember(res.map(r=>({tier:r.tier,ovr:r.rating,name:`${r.flag} ${r.name}`,sub:`${r.pos}　${r.note||''}`})));ny(res);};
+})();
+</script>
+<style>
+/* MASTER / HANDBALL PRO の演出 */
+#rankBar[data-r="6"],#rankBar[data-r="7"]{position:relative;overflow:hidden;box-shadow:0 0 22px var(--rk)!important}
+#rankBar[data-r="6"]:after,#rankBar[data-r="7"]:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 40%,#ffffff66 50%,transparent 60%) 150% 0/250% 100% no-repeat;animation:hpShine 2.2s linear infinite}
+@keyframes hpShine{to{background-position:-100% 0}}
+html body #online .panel.rankhero[data-r="6"]{background:radial-gradient(120% 80% at 50% 0%,#ff8a0088,transparent 70%),linear-gradient(0deg,#5a1500,#0b0f28 55%)!important}
+html body #online .panel.rankhero[data-r="7"]{border:3px solid #ffd43b!important;background:radial-gradient(120% 80% at 50% 0%,#1fff7a77,transparent 70%),linear-gradient(0deg,#00451f,#03140d 60%)!important;animation:hpGlow 1.6s ease-in-out infinite alternate}
+@keyframes hpGlow{from{box-shadow:0 0 18px #1fff7a66}to{box-shadow:0 0 46px #1fff7a,0 0 80px #ffd43b66}}
+.rankhero[data-r="7"] .rk-hero{position:relative;isolation:isolate}
+.rankhero[data-r="7"] .rk-hero:before{content:"";position:absolute;left:50%;top:50%;width:420px;height:420px;margin:-210px;z-index:-1;border-radius:50%;pointer-events:none;background:repeating-conic-gradient(#1fff7a55 0 8deg,transparent 8deg 20deg);-webkit-mask:radial-gradient(#000 20%,transparent 68%);mask:radial-gradient(#000 20%,transparent 68%);animation:hpSpin 14s linear infinite}
+@keyframes hpSpin{to{transform:rotate(360deg)}}
+.rankhero[data-r="7"] .rk-name{font-size:clamp(24px,8.5vw,40px);background:linear-gradient(90deg,#1fff7a,#fff,#ffd43b,#1fff7a);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 10px #1fff7a);animation:hpFlow 2s linear infinite}
+@keyframes hpFlow{to{background-position:-200% 0}}
+/* 管理者パネル */
+#admin .adm-row{display:flex;gap:8px;margin:8px 0 4px}
+#admin input,#admin select{flex:1;min-width:0;font-size:18px;padding:12px}
+#admin button{padding:12px 18px;font-weight:900}
+#admin h3{margin:18px 0 0}
+@media(prefers-reduced-motion:reduce){#rankBar:after,.rankhero,.rankhero *{animation:none!important}}
+</style>
+<script>
+// ===== 管理者パネル =====
+(()=>{
+const CODE='293100',$i=id=>document.getElementById(id);
+const sec=document.createElement('section');sec.id='admin';sec.className='page hidden';
+sec.innerHTML=`<div class="panel" id="admLock"><h2>🔒 管理者パネル</h2><p class="small muted">管理者コードを入力してください</p>
+<div class="adm-row"><input id="admCode" type="password" inputmode="numeric" maxlength="6" autocomplete="off"><button class="gold" id="admOpen">解除</button></div><p id="admErr" class="small"></p></div>
+<div class="panel hidden" id="admMain"><h2>🛠️ 管理者パネル</h2><p id="admNow" class="small"></p>
+<h3>🏅 ランク</h3><div class="adm-row"><select id="admRank"></select><button class="gold" id="admRankBtn">変更</button></div>
+<h3>💎 レジンジェム</h3><div class="adm-row"><input id="admGem" type="number" min="0" step="1" inputmode="numeric" placeholder="ジェムの数"><button class="gold" id="admGemBtn">決定</button></div>
+<h3>💰 お金（万円単位）</h3><div class="adm-row"><input id="admMoney" type="number" min="0" step="1" inputmode="numeric" placeholder="例：10000 → 1億円"><button class="gold" id="admMoneyBtn">決定</button></div>
+<p id="admMsg" class="small"></p><button id="admClose">🔒 ロックする</button></div>`;
+$i('gacha').parentNode.insertBefore(sec,$i('gacha'));
+const tab=document.createElement('button');tab.className='nav-sponsor';tab.dataset.page='admin';tab.textContent='🛠️ 管理者';
+document.getElementById('mainNav').appendChild(tab);
+let open=false;
+const now=()=>{const R=battle.ranks,i=battle.index(adminApi.bp());
+ $i('admNow').innerHTML=`現在：<b>${R[i][0]}</b>（${adminApi.bp()}BP）／ ジェム <b>${adminApi.gem().toLocaleString()}</b> ／ お金 <b>${S?yen(S.money||0):'-'}</b>`;};
+const view=()=>{$i('admLock').classList.toggle('hidden',open);$i('admMain').classList.toggle('hidden',!open);
+ if(!open)return;
+ $i('admRank').innerHTML=battle.ranks.map((r,i)=>`<option value="${i}">${r[0]}（${r[1]}BP）</option>`).join('');
+ $i('admRank').value=battle.index(adminApi.bp());now();};
+const done=t=>{now();$i('admMsg').textContent='✅ '+t;};
+// 0以上の整数だけ受け付ける
+const read=id=>{const raw=$i(id).value.trim(),v=Math.floor(Number(raw));
+ if(!raw||!Number.isFinite(v)||v<0||v>Number.MAX_SAFE_INTEGER){$i('admMsg').textContent='⚠️ 0以上の数字を入力してください';return null;}return v;};
+tab.onclick=()=>{showPage('admin');view();};
+const unlock=()=>{if($i('admCode').value===CODE){open=true;$i('admErr').textContent='';}else $i('admErr').textContent='❌ コードが違います';$i('admCode').value='';view();};
+$i('admOpen').onclick=unlock;
+$i('admCode').onkeydown=e=>{if(e.key==='Enter')unlock();};
+$i('admClose').onclick=()=>{open=false;$i('admMsg').textContent='';view();};
+$i('admRankBtn').onclick=()=>{if(!open)return;const i=Number($i('admRank').value);adminApi.setRank(i);
+ // 上の帯とオンライン画面の表示を更新
+ window.rankRefresh();done(`ランクを ${battle.ranks[i][0]} にしました`);};
+$i('admGemBtn').onclick=()=>{if(!open)return;const v=read('admGem');if(v===null)return;adminApi.setGem(v);done(`ジェムを ${v.toLocaleString()} にしました`);};
+$i('admMoneyBtn').onclick=()=>{if(!open||!S)return;const v=read('admMoney');if(v===null)return;S.money=v;save();refresh();done(`お金を ${yen(v)} にしました`);};
 })();
 </script>
 </body>
