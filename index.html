@@ -5644,7 +5644,8 @@ function grant(t){
 const cls=t=>t==='X'?'got-x':t==='Z'?'got-z':t==='通常'?'':t.toLowerCase();
 function render(){if(!S||!$('frRemain'))return;const b=box();
  $('frRemain').innerHTML=`ボックス残り <b>${left()}</b> / ${TOTAL}人<br>`+Object.keys(SIZE).map(k=>`${k} ${b[k]}`).join(' · ');
- $('frLineup').innerHTML=Object.keys(HITS).map(k=>`<div style="margin-bottom:10px"><b style="font-size:20px" class="${k==='X'?'fr-silver':''}">${k}</b> <span class="small muted">OVR ${T[k].r}・残り${b[k]}枠・${(left()?b[k]/left()*100:0).toFixed(1)}%</span>${HITS[k].map(h=>`<div style="padding:5px 0;border-bottom:1px solid #233754;${b[k]?'':'opacity:.45'}">🇫🇷 <b class="${k==='X'?'fr-silver':''}">${h.name}</b> ${posPill(h.pos)}</div>`).join('')}</div>`).join('');}
+ const col={X:'#e8eef7',Z:'#c04bff',UR:'#ff2b4e',SSR:'#facc15',SR:'#a855f7','通常':'#94a3b8'},sv=k=>k==='X'?'fr-silver':'';
+ $('frLineup').innerHTML='<div class="ul">'+Object.keys(SIZE).map(k=>`<div class="ulh" style="--r:${col[k]}"><span class="${sv(k)}" style="white-space:nowrap">${k}</span><span style="text-align:right;font-size:14px">残り${b[k]}枠・${(left()?b[k]/left()*100:0).toFixed(1)}%・OVR ${T[k].r||'75〜90'}</span></div>`+(HITS[k]||[]).map(h=>`<div class="ulr" style="--r:${col[k]}"><span>🇫🇷 <span class="${sv(k)}">${h.name}</span></span><span>${h.pos}・${T[k].r}</span></div>`).join('')).join('')+'</div>';}
 window.pullFrance=count=>{
  if(!ensureSafeState())return;const n=Math.min(count,left());if(!n)return alert('ボックスが空です。リセットしてください。');
  const cost=300*n;if(!gemOk(cost))return;if(!confirm(`レジンジェムを${cost}使って引きますか？`))return;
