@@ -5626,7 +5626,8 @@ sec.innerHTML=`<div class="panel" id="admLock"><h2>🔒 管理者パネル</h2><
 <h3>🎁 配布</h3><div class="adm-row"><select id="dsType"><option value="both">メッセージ付き配布</option><option value="msg">メッセージのみ</option><option value="item">配布のみ</option></select></div>
 <div class="adm-row"><input id="dsTitle" placeholder="タイトル"></div><div class="adm-row"><input id="dsMsg" placeholder="メッセージ"></div>
 <div class="adm-row"><input id="dsGem" type="number" min="0" placeholder="レジンジェム数"><input id="dsLb" type="number" min="0" placeholder="リミットジェム数"></div>
-<div class="adm-row"><button class="gold" id="dsAll">全員用の配布コードを作る</button></div><textarea id="dsOut" readonly rows="3" style="width:100%" placeholder="ここに出たコードをプレイヤーに送ってください"></textarea>
+<div class="adm-row"><input id="dsMail" type="email" placeholder="管理者メールアドレス" autocomplete="username"><input id="dsPass" type="password" placeholder="パスワード" autocomplete="current-password"></div>
+<div class="adm-row"><button class="gold" id="dsAll">📨 全員に送る</button></div>
 <p id="admMsg" class="small"></p><button id="admClose">🔒 ロックする</button></div>`;
 $i('gacha').parentNode.insertBefore(sec,$i('gacha'));
 const tab=document.createElement('button');tab.className='nav-sponsor';tab.dataset.page='admin';tab.textContent='🛠️ 管理者';
@@ -6040,11 +6041,31 @@ if(body){const b=document.createElement('button');b.textContent='G ランク演�
 .pbt{flex:1;min-width:0}.pbt p{margin:4px 0;font-size:13px;opacity:.85;overflow-wrap:anywhere}.pbr{display:flex;gap:10px;align-items:center;font-weight:900}.pbr small{margin-left:auto;opacity:.6}.pbt button{width:100%;margin-top:8px;background:linear-gradient(90deg,#ffd23f,#ff9d00);color:#1a1000;font-weight:900}.pbt em{font-size:12px}
 </style><script>(()=>{
 const q=i=>document.getElementById(i),sum=t=>[...t].reduce((a,c)=>(a*31+c.codePointAt(0))%1000003,7);
-q('dsAll').onclick=()=>{const k=q('dsType').value,n=i=>k==='msg'?0:Math.max(0,Math.floor(+q(i).value||0));
+// ▼▼ Firebaseの設定（ここに2つ貼り付ける） ▼▼
+const GIFT_DB='https://handball-9f855-default-rtdb.asia-southeast1.firebasedatabase.app'; // 例：https://xxxx-default-rtdb.firebaseio.com
+const GIFT_KEY='AIzaSyApm6pJuRahw5zk69eoRKOrfMV7shpXNvI'; // ウェブAPIキー
+// ▲▲ ここまで ▲▲
+const ready=()=>GIFT_DB&&GIFT_KEY,base=GIFT_DB.replace(/\/+$/,''),num=v=>Math.max(0,Math.floor(Number(v))||0);
+let busy=false;
+q('dsAll').onclick=async()=>{if(busy)return;const k=q('dsType').value,n=i=>k==='msg'?0:num(q(i).value);
  const g={id:'adm'+Date.now(),title:q('dsTitle').value.trim()||'🎁 運営からのお届け',msg:k==='item'?'':q('dsMsg').value.trim(),gem:n('dsGem'),lb:n('dsLb')};
  if(k!=='item'&&!g.msg)return alert('メッセージを入力してください');if(k!=='msg'&&!g.gem&&!g.lb)return alert('配布数を入力してください');
- if(!confirm(`配布コードを作ります\nレジン ${g.gem} / リミット ${g.lb}`))return;const j=JSON.stringify(g);
- q('dsOut').value='HR-'+sum(j)+'-'+btoa(unescape(encodeURIComponent(j)));q('dsOut').select();navigator.clipboard?.writeText(q('dsOut').value).catch(()=>{});giftApi(g);};
+ if(!ready())return alert('Firebaseの設定がまだです');
+ const email=q('dsMail').value.trim(),password=q('dsPass').value;if(!email||!password)return alert('管理者メールアドレスとパスワードを入力してください');
+ if(!confirm(`全員に送ります\n${g.title}\nレジン ${g.gem} / リミット ${g.lb}`))return;
+ busy=true;q('dsAll').disabled=true;q('admMsg').textContent='送信中…';
+ try{const a=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+GIFT_KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password,returnSecureToken:true})});
+  if(!a.ok)throw new Error('ログインできません。メールアドレスとパスワードを確認してください');
+  const {idToken}=await a.json();
+  const r=await fetch(`${base}/gifts/${g.id}.json?auth=${idToken}`,{method:'PUT',body:JSON.stringify(g)});
+  if(!r.ok)throw new Error('送れませんでした。Firebaseのルールを確認してください');
+  giftApi(g);q('admMsg').textContent='✅ 全員に送りました';q('dsTitle').value=q('dsMsg').value=q('dsGem').value=q('dsLb').value='';
+ }catch(e){q('admMsg').textContent='⚠️ '+(e instanceof TypeError?'通信できませんでした':e.message);}
+ busy=false;q('dsAll').disabled=false;};
+// みんなの端末：起動時と1分ごと、画面に戻ったときに新しい配布を取りに行く
+async function pull(){if(!ready())return;try{const r=await fetch(base+'/gifts.json',{cache:'no-store'});if(!r.ok)return;
+ for(const g of Object.values(await r.json()||{}))if(g&&g.id)giftApi({id:String(g.id),title:String(g.title||''),msg:String(g.msg||''),gem:num(g.gem),lb:num(g.lb)});}catch(e){}}
+pull();setInterval(pull,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull();});
 q('pbUse').onclick=()=>{try{const [,h,b]=q('pbCode').value.trim().split('-'),j=decodeURIComponent(escape(atob(b))),g=JSON.parse(j);if(+h!==sum(j))throw 0;
  alert(giftApi(g)?'プレゼントボックスに届きました！':'このコードは使用済みです');q('pbCode').value='';}catch(e){alert('コードが正しくありません');}};
 
