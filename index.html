@@ -6156,5 +6156,11 @@ html body .pos .marks>:nth-child(n+7) .rk-badge{filter:drop-shadow(0 0 7px var(-
 html body .pos .marks>:nth-child(5) .rk-badge,html body .pos .marks>:nth-child(6) .rk-badge{filter:drop-shadow(0 0 5px var(--m))}
 @keyframes markGlow{50%{filter:drop-shadow(0 0 14px var(--m)) brightness(1.4)}}
 </style>
+<style>
+/* 全ランクのプロフィールカードをランク色に */
+html body .pf:not(.pf9){border:3px solid var(--c);background:linear-gradient(150deg,color-mix(in srgb,var(--c) 75%,#0b0f28),color-mix(in srgb,var(--c) 30%,#0b0f28) 45%,color-mix(in srgb,var(--c) 55%,#0b0f28));text-shadow:0 1px 3px #000}
+html body .pf:not(.pf9) .rn{color:#fff;text-shadow:0 0 8px var(--c),0 0 16px var(--c),0 2px 3px #000}
+.pf0:after,.pf1:after,.pf2:after,.pf3:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 40%,#ffffff40 50%,transparent 60%) 150% 0/250% 100% no-repeat;animation:pfShine 4s linear infinite}
+</style>
 </body>
 </html>
