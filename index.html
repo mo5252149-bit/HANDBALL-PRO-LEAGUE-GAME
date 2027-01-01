@@ -5643,7 +5643,8 @@ function grant(t){
  if(had)S.money=before;return{...h,tier:t,rating:p.rating,note:had?'能力アップ！':r.note};}
 const cls=t=>t==='X'?'got-x':t==='Z'?'got-z':t==='通常'?'':t.toLowerCase();
 function render(){if(!S||!$('frRemain'))return;const b=box();
- $('frRemain').innerHTML=`ボックス残り <b>${left()}</b> / ${TOTAL}人<br>`+Object.keys(SIZE).map(k=>`${k} ${b[k]}`).join(' · ');}
+ $('frRemain').innerHTML=`ボックス残り <b>${left()}</b> / ${TOTAL}人<br>`+Object.keys(SIZE).map(k=>`${k} ${b[k]}`).join(' · ');
+ $('frLineup').innerHTML='<h3 style="margin:0 0 8px">当たり一覧</h3>'+Object.keys(HITS).map(k=>`<div style="margin-bottom:10px"><b style="font-size:20px" class="${k==='X'?'fr-silver':''}">${k}</b> <span class="small muted">OVR ${T[k].r}・残り${b[k]}枠</span>${HITS[k].map(h=>`<div style="padding:5px 0;border-bottom:1px solid #233754;${b[k]?'':'opacity:.45'}">🇫🇷 <b class="${k==='X'?'fr-silver':''}">${h.name}</b> ${posPill(h.pos)}</div>`).join('')}</div>`).join('');}
 window.pullFrance=count=>{
  if(!ensureSafeState())return;const n=Math.min(count,left());if(!n)return alert('ボックスが空です。リセットしてください。');
  const cost=300*n;if(!gemOk(cost))return;if(!confirm(`レジンジェムを${cost}使って引きますか？`))return;
@@ -5651,7 +5652,7 @@ window.pullFrance=count=>{
  $('frResults').innerHTML=Array.from({length:n},(_,i)=>{
   const t=draw(n===10&&i===9&&!good?['X','Z','UR','SSR','SR']:null);if(t!=='通常')good=true;const r=grant(t);
   if(t==='X'||t==='Z'||t==='UR')addNews('award','FRANCE SELECT GACHA',`🇫🇷 <b>${r.name}</b>（${t} / OVR${r.rating}）を獲得！`);
-  return `<div class="clubcard gacha-card ${cls(t)}"><div class="row between"><span class="pill">${t}</span><span class="rating">${r.rating}</span></div><div style="font-size:16px;font-weight:900;margin:8px 0 4px">🇫🇷 ${r.name}</div><div class="small muted">${posPill(r.pos)} · ${r.note||''}</div></div>`;
+  return `<div class="clubcard gacha-card ${cls(t)}"><div class="row between"><span class="pill ${t==='X'?'fr-silver-pill':''}">${t}</span><span class="rating">${r.rating}</span></div><div style="font-size:16px;font-weight:900;margin:8px 0 4px">🇫🇷 ${r.name}</div><div class="small muted">${posPill(r.pos)} · ${r.note||''}</div></div>`;
  }).join('');
  ensureLineup();save();refresh();render();gxPlay([...$('frResults').querySelectorAll('.gacha-card')]);
 };
@@ -5764,21 +5765,25 @@ document.head.appendChild(Object.assign(document.createElement('style'),{textCon
 #frx.dark:after{content:"";position:absolute;inset:0;background:#000}
 .frx-info{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;font-weight:900;text-shadow:0 0 12px #000,0 3px 0 #000;pointer-events:none}
 .frx-info>*{animation:frxIn .6s cubic-bezier(.2,1.6,.4,1) both}
-.frx-x{font-size:min(56vw,300px);line-height:.95;font-style:italic;background:linear-gradient(115deg,#fff 25%,#7df9ff 40%,#5b6b82 50%,#fff 62%,#b8c4d6 80%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 24px #fff)}
-.frx-ovr{font-size:44px;color:#7df9ff;animation-delay:.25s!important}.frx-name{font-size:clamp(20px,6.2vw,48px);padding:0 12px;animation-delay:.5s!important}.frx-sub{letter-spacing:.14em;animation-delay:.75s!important}.frx-hint{font-size:12px;opacity:.7;margin-top:20px}
+.frx-x{font-size:min(56vw,300px);line-height:.95;font-style:italic;background:linear-gradient(115deg,#6f7885 0%,#fff 12%,#aeb6c2 24%,#eef2f7 36%,#737c8a 50%,#fff 62%,#aeb6c2 74%,#eef2f7 86%,#6f7885 100%);background-size:250% 100%;animation:frxIn .6s cubic-bezier(.2,1.6,.4,1) both,frShine 1.1s linear infinite!important;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 24px #fff)}
+.frx-ovr{font-size:44px;color:#e8eef7;animation-delay:.25s!important}.frx-name{font-size:clamp(20px,6.2vw,48px);padding:0 12px;animation-delay:.5s!important}.frx-sub{letter-spacing:.14em;animation-delay:.75s!important}.frx-hint{font-size:12px;opacity:.7;margin-top:20px}
 @keyframes frxIn{from{opacity:0;transform:scale(3)}}
-.gacha-card.got-x{border:3px solid transparent!important;background:linear-gradient(#020308,#020308) padding-box,linear-gradient(115deg,#fff,#7df9ff,#3a465a,#fff) border-box!important;box-shadow:0 0 22px #7df9ff,0 0 34px #ffffff66!important}
+.gacha-card.got-x{border:3px solid transparent!important;background:linear-gradient(#020308,#020308) padding-box,linear-gradient(115deg,#6f7885 0%,#fff 12%,#aeb6c2 24%,#eef2f7 36%,#737c8a 50%,#fff 62%,#aeb6c2 74%,#eef2f7 86%,#6f7885 100%) border-box!important;background-size:100% 100%,250% 100%!important;animation:frShine2 1.1s linear infinite!important;box-shadow:0 0 22px #e8eef7,0 0 34px #ffffff66!important}
+.fr-silver{background:linear-gradient(115deg,#6f7885 0%,#fff 12%,#aeb6c2 24%,#eef2f7 36%,#737c8a 50%,#fff 62%,#aeb6c2 74%,#eef2f7 86%,#6f7885 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;font-weight:900;animation:frShine 1.1s linear infinite;filter:drop-shadow(0 0 5px #fff9)}
+.fr-silver-pill{background:linear-gradient(115deg,#6f7885 0%,#fff 12%,#aeb6c2 24%,#eef2f7 36%,#737c8a 50%,#fff 62%,#aeb6c2 74%,#eef2f7 86%,#6f7885 100%)!important;background-size:250% 100%!important;color:#111!important;animation:frShine 1.1s linear infinite}
+@keyframes frShine{to{background-position:-250% 0}}@keyframes frShine2{to{background-position:0 0,-250% 0}}
 `}));
 
-addGacha('france','🇫🇷 FRANCE SELECT GACHA',`<div class="gx-stage"><div class="gx-ball"></div><h2 class="gx-title">FRANCE SELECT GACHA</h2></div><div class="gx-body"><div class="gx-pulls"><button onclick="pullFrance(1)">1回引く<small>${GEM}300</small></button><button class="gx-main" onclick="pullFrance(10)">10連<small>${GEM}3,000</small></button></div><p class="small muted">500人ボックス。新レア X（OVR140）は1人だけ。10連はSR以上が1人以上確定（残りがある場合）</p><div id="frRemain" class="small" style="text-align:center;margin-bottom:8px"></div><button onclick="resetFranceBox()">🔄 ボックスをリセット</button><div class="cardgrid" id="frResults"></div></div>`);
+addGacha('france','🇫🇷 FRANCE SELECT GACHA',`<div class="gx-stage"><div class="gx-ball"></div><h2 class="gx-title">FRANCE SELECT GACHA</h2></div><div class="gx-body"><div class="gx-pulls"><button onclick="pullFrance(1)">1回引く<small>${GEM}300</small></button><button class="gx-main" onclick="pullFrance(10)">10連<small>${GEM}3,000</small></button></div><p class="small muted">500人ボックス。新レア X（OVR140）は1人だけ。10連はSR以上が1人以上確定（残りがある場合）</p><div id="frRemain" class="small" style="text-align:center;margin-bottom:8px"></div><button onclick="resetFranceBox()">🔄 ボックスをリセット</button><div id="frLineup" style="margin:12px 0"></div><div class="cardgrid" id="frResults"></div></div>`);
 document.querySelector('#gacha .gtab[data-g="france"]').style.setProperty('--c','#3b7bff');
+document.head.appendChild(Object.assign(document.createElement('style'),{textContent:`#gacha .gtab[data-g="france"] .gx-stage:after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 200' preserveAspectRatio='none'%3E%3Cpath fill='%230055a4' d='M0 0h100v200H0z'/%3E%3Cpath fill='%23fff' d='M100 0h100v200H100z'/%3E%3Cpath fill='%23ef4135' d='M200 0h100v200H200z'/%3E%3C/svg%3E")}`}));
 const _r=refresh;refresh=function(){_r();render();};
 const _sp=showPage;showPage=function(id){_sp(id);if(id==='gacha')render();};
 render();
 
 // 演出プレビューに X を追加
 const body=[...document.querySelectorAll('#gacha details.gbox')].find(d=>d.textContent.includes('演出プレビュー'))?.querySelector('.gbody');
-if(body){const b=document.createElement('button');b.textContent='🇫🇷 X';b.onclick=()=>{ensureAudio();const c=document.createElement('div');c.className='gacha-card got-x';c.innerHTML='<div><span class="rating">140</span></div><div>🇫🇷 ジャクソン・リチャードソン</div><div>演出プレビュー</div>';gxPlay([c]);};body.appendChild(b);}
+if(body){const b=document.createElement('button');b.textContent='X';b.onclick=()=>{ensureAudio();const c=document.createElement('div');c.className='gacha-card got-x';c.innerHTML='<div><span class="rating">140</span></div><div>🇫🇷 ジャクソン・リチャードソン</div><div>演出プレビュー</div>';gxPlay([c]);};body.appendChild(b);}
 })();
 </script>
 </body>
