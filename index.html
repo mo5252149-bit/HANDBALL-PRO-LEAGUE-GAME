@@ -4776,7 +4776,7 @@ function deliver(){const day=new Date().toLocaleDateString('sv');G.box=G.box||[]
  GIFTS.forEach(g=>{if(G.sent[g.id])return;G.sent[g.id]=1;if(!g.skip?.())send(g);});
  if(!G.day||G.day<day){G.day=day;send({id:'day-'+day,title:'📅 毎日ログインボーナス',msg:'今日もログインありがとう！',gem:300});}
  if(added){const old=G.box.filter(g=>g.got).slice(0,-30);G.box=G.box.filter(g=>!old.includes(g));put();pbDraw();}}
-const receive=g=>{if(g.got)return;g.got=true;G.gem+=g.gem||0;G.lb=(G.lb||0)+(g.lb||0);};
+const receive=g=>{if(g.got||(g.p&&!window.giveAdminPlayer?.(g.p)))return;g.got=true;G.gem+=g.gem||0;G.lb=(G.lb||0)+(g.lb||0);};
 window.giftApi=g=>{G.box=G.box||[];G.sent=G.sent||{};if(G.sent[g.id])return false;G.sent[g.id]=1;G.box.push({...g,date:new Date().toLocaleDateString('sv'),got:false});put();pbDraw();return true;};
 window.giftSync=ids=>{let changed=false;G.box=(G.box||[]).filter(g=>{if(ids.includes(g.id))g.srv=1;else if(g.srv&&!g.got){changed=true;return false;}return true;});if(changed){put();pbDraw();}};
 $i('pbList').onclick=e=>{const b=e.target.closest('button[data-id]');if(!b)return;const g=G.box.find(x=>x.id===b.dataset.id);if(g)receive(g);put();draw();pbDraw();};
@@ -6070,22 +6070,22 @@ q('dsList').onclick=async e=>{const b=e.target.closest('button[data-del]');if(!b
  }catch(x){q('admMsg').textContent='⚠️ '+(x instanceof TypeError?'通信できませんでした':x.message);}
  busy=false;};
 q('dsAll').onclick=async()=>{if(busy)return;const k=q('dsType').value,n=i=>k==='msg'?0:num(q(i).value);
- const g={id:'adm'+Date.now(),title:q('dsTitle').value.trim()||'🎁 運営からのお届け',msg:k==='item'?'':q('dsMsg').value.trim(),gem:n('dsGem'),lb:n('dsLb')};
+ const g={id:'adm'+Date.now(),title:q('dsTitle').value.trim()||'🎁 運営からのお届け',msg:k==='item'?'':q('dsMsg').value.trim(),gem:n('dsGem'),lb:n('dsLb')};const to=q('apTo')?.value;if(to)g.to=to;
  if(k!=='item'&&!g.msg)return alert('メッセージを入力してください');if(k!=='msg'&&!g.gem&&!g.lb)return alert('配布数を入力してください');
  if(!ready())return alert('Firebaseの設定がまだです');
  const email=q('dsMail').value.trim(),password=q('dsPass').value;if(!email||!password)return alert('管理者メールアドレスとパスワードを入力してください');
- if(!confirm(`全員に送ります\n${g.title}\nレジン ${g.gem} / リミット ${g.lb}`))return;
+ if(!confirm(`${q('apTo')?.selectedOptions[0].text||'全員'} に送ります\n${g.title}\nレジン ${g.gem} / リミット ${g.lb}`))return;
  busy=true;q('dsAll').disabled=true;q('admMsg').textContent='送信中…';
  try{const idToken=await login(email,password);
   const r=await fetch(`${base}/gifts/${g.id}.json?auth=${idToken}`,{method:'PUT',body:JSON.stringify(g)});
   if(!r.ok)throw new Error('送れませんでした。Firebaseのルールを確認してください');
-  giftApi({...g,srv:1});q('admMsg').textContent='✅ 全員に送りました';q('dsTitle').value=q('dsMsg').value=q('dsGem').value=q('dsLb').value='';
+  if(!g.to)giftApi({...g,srv:1});q('admMsg').textContent='✅ 送りました';q('dsTitle').value=q('dsMsg').value=q('dsGem').value=q('dsLb').value='';
  }catch(e){q('admMsg').textContent='⚠️ '+(e instanceof TypeError?'通信できませんでした':e.message);}
  busy=false;q('dsAll').disabled=false;};
 // みんなの端末：起動時と1分ごと、画面に戻ったときに新しい配布を取りに行く
 async function pull(){if(!ready())return;try{const r=await fetch(base+'/gifts.json',{cache:'no-store'});if(!r.ok)return;
- const list=Object.values(await r.json()||{}).filter(g=>g&&g.id);
- for(const g of list)giftApi({id:String(g.id),title:String(g.title||''),msg:String(g.msg||''),gem:num(g.gem),lb:num(g.lb),srv:1});
+ const list=Object.values(await r.json()||{}).filter(g=>g&&g.id&&(!g.to||g.to===JSON.parse(localStorage.getItem('hbFriend')||'null')?.uid));
+ for(const g of list)giftApi({id:String(g.id),title:String(g.title||''),msg:String(g.msg||''),gem:num(g.gem),lb:num(g.lb),p:g.p,srv:1});
  giftSync(list.map(g=>String(g.id)));}catch(e){}}
 pull();setInterval(pull,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull();});
 q('pbUse').onclick=()=>{try{const [,h,b]=q('pbCode').value.trim().split('-'),j=decodeURIComponent(escape(atob(b))),g=JSON.parse(j);if(+h!==sum(j))throw 0;
@@ -6162,5 +6162,52 @@ html body .pf:not(.pf9){border:3px solid var(--c);background:linear-gradient(150
 html body .pf:not(.pf9) .rn{color:#fff;text-shadow:0 0 8px var(--c),0 0 16px var(--c),0 2px 3px #000}
 .pf0:after,.pf1:after,.pf2:after,.pf3:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 40%,#ffffff40 50%,transparent 60%) 150% 0/250% 100% no-repeat;animation:pfShine 4s linear infinite}
 </style>
+<script>
+(()=>{
+const DB='https://handball-9f855-default-rtdb.asia-southeast1.firebasedatabase.app',KEY='AIzaSyApm6pJuRahw5zk69eoRKOrfMV7shpXNvI';
+const q=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[<>&"'`\\]/g,''),post=async(u,b)=>{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw 0;return r.json();};
+const FLAG={JP:'🇯🇵',DK:'🇩🇰',FR:'🇫🇷',DE:'🇩🇪',ES:'🇪🇸',SE:'🇸🇪',NO:'🇳🇴',IS:'🇮🇸',HR:'🇭🇷',SI:'🇸🇮',PT:'🇵🇹',HU:'🇭🇺',EG:'🇪🇬',BR:'🇧🇷',KR:'🇰🇷'};
+// 受け取り：クラブ作成前は受け取らずに残す
+window.giveAdminPlayer=p=>{if(typeof S==='undefined'||!S||!S.players){alert('クラブを作成してから受け取ってください');return false;}
+ const name=esc(p.name),rating=Number(p.rating)||80,trait={GK:'wall',PV:'wall',LW:'speed',RW:'speed',CB:'leader'}[p.pos]||'finisher';
+ const find=()=>S.players.find(x=>x.name===name&&x.club===0);
+ if(!find())grantUltimatePlayer({name,pos:p.pos,nationality:p.nat,flag:FLAG[p.nat]||'🏳️',trait,age:25,rating},'COMMON');
+ const x=find();if(!x)return false;Object.assign(x,{pos:p.pos,rating:Math.max(rating,x.rating||0),gachaTier:p.tier,trait});ensureLineup();save();refresh();return true;};
+// 管理者パネル
+const row=q('dsType')?.closest('.adm-row'),opt=a=>a.map(v=>`<option value="${v}">${FLAG[v]||''}${v}</option>`).join('');
+if(row){const d=document.createElement('div');d.innerHTML=`<h3>📮 送り先（下の配布すべてに反映）</h3><div class="adm-row"><select id="apTo"><option value="">全員</option></select><button id="apLoad">フレンドを読み込む</button></div><h3>🧑 選手を作って配布</h3><div class="adm-row"><input id="apName" maxlength="20" placeholder="選手名"><input id="apOvr" type="number" min="1" max="999" placeholder="OVR"></div><div class="adm-row"><select id="apTier">${opt(['G','X','Z','UR','SSR','SR','A','B'])}</select><select id="apPos">${opt(['GK','LW','LB','CB','RB','RW','PV'])}</select><select id="apNat">${opt(Object.keys(FLAG))}</select></div><div class="adm-row"><button class="gold" id="apSend">この選手を配布</button></div><p class="small">下の管理者メールアドレスとパスワードを使います</p>`;row.before(d);
+ q('apLoad').onclick=async()=>{try{await login();const l=Object.entries(await db('friends/'+me.uid)||{}).filter(([,f])=>f.s==='ok');q('apTo').innerHTML='<option value="">全員</option>'+l.map(([u,f])=>`<option value="${esc(u)}">${esc(f.name)||'名無し'}</option>`).join('');alert(`フレンド${l.length}人を読み込みました`);}catch(e){alert('フレンドを読み込めませんでした');}};
+ q('apSend').onclick=async()=>{const to=q('apTo').value,who=q('apTo').selectedOptions[0].text;const p={name:esc(q('apName').value).trim(),rating:Math.floor(+q('apOvr').value),tier:q('apTier').value,pos:q('apPos').value,nat:q('apNat').value};
+  if(!p.name||!(p.rating>0&&p.rating<1000))return alert('選手名とOVRを入力してください');
+  if(!confirm(`${who} に配布します\n${p.tier} ${p.name} ${p.pos} OVR${p.rating}`))return;
+  try{const a=await post('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+KEY,{email:q('dsMail').value.trim(),password:q('dsPass').value,returnSecureToken:true});
+   const g={id:'adm'+Date.now(),title:'🧑 選手プレゼント',msg:`${p.tier} ${p.name}（${p.pos}・OVR${p.rating}）`,gem:0,lb:0,p,...(to&&{to})};
+   const r=await fetch(`${DB}/gifts/${g.id}.json?auth=${a.idToken}`,{method:'PUT',body:JSON.stringify(g)});if(!r.ok)throw 0;
+   if(!to)giftApi({...g,srv:1});alert('配布しました');}catch(e){alert('配布できませんでした。メール・パスワード・通信を確認してください');}};}
+// フレンド
+let me=null,token='';try{me=JSON.parse(localStorage.getItem('hbFriend'));}catch(e){}
+const keep=()=>localStorage.setItem('hbFriend',JSON.stringify(me));
+async function login(){
+ if(me){const r=await post('https://securetoken.googleapis.com/v1/token?key='+KEY,{grant_type:'refresh_token',refresh_token:me.rt});token=r.id_token;}
+ else{const r=await post('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+KEY,{returnSecureToken:true});me={uid:r.localId,rt:r.refreshToken};token=r.idToken;keep();}
+ for(let i=0;!me.code&&i<5;i++){const c=Array.from(crypto.getRandomValues(new Uint8Array(8)),n=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n%32]).join('');try{await db('codes/'+c,'PUT',me.uid);me.code=c;keep();}catch(e){}}
+ if(!me.code)throw 0;}
+async function db(path,method='GET',body){const r=await fetch(`${DB}/${path}.json?auth=${token}`,{method,body:body===undefined?undefined:JSON.stringify(body),cache:'no-store'});if(!r.ok)throw 0;return r.json();}
+const box=document.createElement('div');box.id='frd';box.style.cssText='display:none;position:fixed;inset:0;z-index:10000;overflow:auto;background:#080b1cf7;color:#fff;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 40px';
+document.body.appendChild(box);
+const fail=()=>alert('通信できませんでした。Firebaseの設定を確認してください');
+async function draw(){box.style.display='block';box.innerHTML='<p>読み込み中…</p><button id="fx">閉じる</button>';q('fx').onclick=()=>box.style.display='none';
+ try{await login();const list=Object.entries(await db('friends/'+me.uid)||{});
+  box.innerHTML=`<h3>👥 フレンド</h3><p>あなたのコード<br><b style="font-size:28px;letter-spacing:4px">${me.code}</b></p><p><input id="fn" maxlength="12" placeholder="あなたの名前" value="${esc(me.name)}"></p><p><input id="fc" maxlength="8" placeholder="相手のコード"> <button class="gold" id="fs">申請</button></p>${list.map(([u,f])=>`<p>${esc(f.name)||'名無し'} ${f.s==='req'?`から申請 <button data-ok="${esc(u)}">承認</button>`:'✅'} <button data-del="${esc(u)}">${f.s==='req'?'断る':'削除'}</button></p>`).join('')}<button id="fx">閉じる</button>`;
+  q('fx').onclick=()=>box.style.display='none';q('fn').onchange=e=>{me.name=esc(e.target.value).trim();keep();};
+  q('fs').onclick=async()=>{const c=q('fc').value.trim().toUpperCase();if(!me.name)return alert('あなたの名前を入力してください');if(!/^[A-Z0-9]{8}$/.test(c)||c===me.code)return alert('相手のコードを確認してください');
+   try{const u=await db('codes/'+c);if(!u)return alert('そのコードは見つかりません');await db(`friends/${u}/${me.uid}`,'PUT',{s:'req',name:me.name});alert('申請しました。相手の承認を待ってください');}catch(e){alert('申請できません（申請済みか、フレンドです）');}};
+  box.querySelectorAll('[data-ok],[data-del]').forEach(b=>b.onclick=async()=>{const u=b.dataset.ok||b.dataset.del,ok=!!b.dataset.ok;if(ok&&!me.name)return alert('あなたの名前を入力してください');
+   const other=list.find(x=>x[0]===u)[1];
+   try{await db('','PATCH',{[`friends/${me.uid}/${u}`]:ok?{s:'ok',name:other.name}:null,[`friends/${u}/${me.uid}`]:ok?{s:'ok',name:me.name}:null});draw();}catch(e){fail();}});
+ }catch(e){fail();}}
+const btn=document.createElement('button');btn.className='gold';btn.textContent='👥 フレンド';btn.style.cssText='display:block;width:100%;margin:8px 0';btn.onclick=draw;q('online')?.prepend(btn);
+})();
+</script>
 </body>
 </html>
