@@ -3329,7 +3329,7 @@ function matchEvent(visual=true){
  };
  let action='pass';
  const backRole=['LB','CB','RB'].includes(role);
- const inBackShotRange=backRole&&goalDistance>=18&&goalDistance<=30;
+ const inBackShotRange=backRole&&goalDistance>=18&&goalDistance<=26;
  // ハーフライン越え後も最低3本はつなぎ、攻撃の組み立てを長めにする。
  // 1回の攻撃は最低4本、最大8本のパスを目安に組み立てる。
  if(pivotCanShoot){
@@ -3338,7 +3338,7 @@ function matchEvent(visual=true){
   action=passTarget?'pass':'dribble';
  }else if(passes>=8){
   // 8本に達したら必ずフィニッシュへ。役割に応じてシュート種類を選ぶ。
-  action=role==='PV'?'pivot':(role==='LW'||role==='RW'?'wing':(backRole&&goalDistance<=30?'longshot':'gap'));
+  action=role==='PV'?'pivot':(role==='LW'||role==='RW'?'wing':(backRole&&goalDistance<=26?'longshot':'gap'));
  }else if(!crossedHalf||passes<4){
   action=passTarget?'pass':'dribble';
  }else if(inBackShotRange&&passes>=4&&rand<(role==='CB'?.30:.38)){
@@ -3354,7 +3354,7 @@ function matchEvent(visual=true){
  }
  // 同じ選手がドリブルを2回続けたら、シュートかパスを必ず選ぶ
   const holdKey=attack+':'+live.carrierSlot+':'+passes;if(live.holdKey!==holdKey){live.holdKey=holdKey;live.holdCount=0;}
-  if((action==='dribble'||action==='gap')&&++live.holdCount>2){action=goalDistance<=30?(backRole?(goalDistance<18?'breakshot':'longshot'):role==='PV'?'pivot':'wing'):(passTarget?'pass':action);}
+  if((action==='dribble'||action==='gap')&&++live.holdCount>2){action=goalDistance<=26?(backRole?(goalDistance<18?'breakshot':'longshot'):role==='PV'?'pivot':'wing'):(passTarget?'pass':action);}
   // ウィングはゴール近くまで入ってから打つ。遠いときは切り込むか、味方に戻す
   if((role==='LW'||role==='RW')&&action!=='pass'&&goalDistance>12){
    action=passTarget&&(passes<8||++live.holdCount>3)?'pass':'dribble';
@@ -6492,8 +6492,22 @@ html body :is(#game .page,#shop,#frd,#sheet,#z#z#z) #online .panel.rankhero{bord
 </style>
 <style>
 /* 全体を小さく：数字を変えると大きさを調整できます */
-html body .wrap,html body #shop>*,html body #frd>*,html body #sheet>*{zoom:.78}
-html body .wrap input:not([type=checkbox]):not([type=radio]):not([type=range]),html body .wrap select,html body #frd input{font-size:21px!important}
+html body .wrap>*:not(#match):not(:has(#match)),html body .page:not(#match),html body #shop>*,html body #frd>*,html body #sheet>*{zoom:.78}
+html body .wrap .page:not(#match) input:not([type=checkbox]):not([type=radio]):not([type=range]),html body .wrap .page:not(#match) select,html body #frd input{font-size:21px!important}
+</style>
+<style>
+html body header::after,html body #shop header::after,html body #shop header::before{display:none!important}
+html body header,html body #shop header{border:0!important;border-image:none!important}
+/* 濃い青で統一 */
+html body :is(#game .page,#shop,#frd,#z#z#z) button:not(.gacha-btn):not(.got-btn):not(.gold):not(.danger):not(.red):not(.no):not(:disabled):not(nav button),html body :is(#shop,#z#z#z) nav button.on{background:linear-gradient(#21478f,#142d63)!important;border-color:#4a72c4!important}
+html body :is(#game,#z#z#z) .page h2,html body :is(#game,#z#z#z) .page h3{background:#15244a!important;border-bottom-color:#2f5fc0!important}
+html body :is(#game,#z#z#z) .page .notice,html body :is(#game,#z#z#z) .page .clubcard{background:#161e36!important;border-left-color:#2f5fc0!important}
+html body :is(#game,#z#z#z) .topline .stat{background:#161e36!important;border:1px solid #2c3a63!important;border-left:3px solid #2f5fc0!important;border-radius:6px!important}
+html body :is(#sheet,#z#z#z) button{border-left-color:#2f5fc0!important}
+/* 市場は2列 */
+html body :is(#game,#z#z#z) #marketContent{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+html body :is(#game,#z#z#z) #marketContent>*{min-width:0;margin:0!important;padding:10px!important;overflow-wrap:anywhere}
+html body :is(#game,#z#z#z) #marketContent button{width:100%!important;margin:8px 0 0!important}
 </style>
 </body>
 </html>
