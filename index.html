@@ -6207,7 +6207,7 @@ const fail=()=>alert('通信できませんでした。Firebaseの設定を確�
 const saved=()=>{try{return JSON.parse(localStorage.getItem('hbFriendList'))||[];}catch(e){return [];}};
 function render(list,pub){
   const reqs=list.filter(([,f])=>f.s==='req'),pals=list.filter(([,f])=>f.s!=='req'),card=(t,h)=>`<section class="fcd"><h4>${t}</h4>${h}</section>`;
-  const person=([u,f])=>`<div class="fp"><span class="av">${esc(f.name).slice(0,1)||'?'}</span><b>${esc(f.name)||'名無し'}${f.s!=='req'?`<small class="pres" data-p="${esc(u)}"></small>`:''}</b>${f.s!=='req'?`<button data-card="${esc(u)}">カード</button>`:''}${f.s==='req'?`<button class="ok" data-ok="${esc(u)}">承認</button>`:''}<button class="no" data-del="${esc(u)}">${f.s==='req'?'断る':'削除'}</button></div>`;
+  const person=([u,f])=>`<div class="fp"><span class="av">${esc(f.name).slice(0,1)||'?'}</span><b>${esc(f.name)||'名無し'}${f.s!=='req'?`<small class="pres" data-p="${esc(u)}"></small>`:''}</b>${f.s!=='req'?`<button data-card="${esc(u)}">カード</button><button data-team="${esc(u)}">チーム</button><button data-chat="${esc(u)}">トーク</button>`:''}${f.s==='req'?`<button class="ok" data-ok="${esc(u)}">承認</button>`:''}<button class="no" data-del="${esc(u)}">${f.s==='req'?'断る':'削除'}</button></div>`;
   const typed=q('fc')?.value||'';
   box.innerHTML=`<div class="fin"><div class="fhd"><h3>👥 フレンド</h3><button id="fx">閉じる</button></div>`
   +card('あなたのコード',`<div class="fcode">${me?.code||'--------'}</div><button id="fcp">コードをコピー</button>`)
@@ -6223,7 +6223,35 @@ function render(list,pub){
    const other=list.find(x=>x[0]===u)[1];
    try{await db('','PATCH',{[`friends/${me.uid}/${u}`]:ok?{s:'ok',name:other.name}:null,[`friends/${u}/${me.uid}`]:ok?{s:'ok',name:me.name}:null});draw();}catch(e){fail();}});
  
+  box.querySelectorAll('[data-chat]').forEach(b=>b.onclick=()=>openChat(b.dataset.chat,list.find(x=>x[0]===b.dataset.chat)?.[1].name));
+  box.querySelectorAll('[data-team]').forEach(b=>b.onclick=()=>showTeam(b.dataset.team));
   if(typed)q('fc').value=typed;paintPres();}
+/* フレンドとのメッセージ */
+async function openChat(u,name){if(!me)return;
+ const el=document.createElement('div');el.id='fchat';
+ el.innerHTML='<header><b></b><button class="x">閉じる</button></header><div class="log"><p class="info">読み込み中…</p></div><div class="st"></div><footer><input maxlength="100" placeholder="メッセージ（100文字まで）"><button class="go">送信</button></footer>';
+ el.querySelector('header b').textContent=name||'名無し';document.body.appendChild(el);
+ const log=el.querySelector('.log'),input=el.querySelector('input'),path='chats/'+[me.uid,u].sort().join('/');let last=null,timer=0,busy=false;
+ const info=t=>{log.innerHTML='<p class="info"></p>';log.firstChild.textContent=t;last=null;};
+ async function load(){if(!el.isConnected)return clearInterval(timer);if(document.hidden)return;
+  try{const r=await fetch(`${DB}/${path}.json?auth=${token}&orderBy=%22%24key%22&limitToLast=50`,{cache:'no-store'});if(r.status===401){await login();throw 0;}if(!r.ok)throw 0;
+   const m=Object.entries(await r.json()||{}).sort((a,b)=>a[0]<b[0]?-1:1),key=m.length?m[m.length-1][0]:'';if(key===last)return;
+   if(!m.length){info('まだメッセージはありません');last=key;return;}last=key;log.textContent='';
+   for(const[,v]of m){const row=document.createElement('div'),t=document.createElement('span'),d=document.createElement('small');row.className=v.f===me.uid?'me':'';t.textContent=String(v.t||'').slice(0,100);d.textContent=new Date(Number(v.at)||0).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});row.append(t,d);log.appendChild(row);}
+   log.scrollTop=log.scrollHeight;}catch(e){if(last===null)info('読み込めません。Firebaseのルールと通信を確認してください');}}
+ async function send(text){text=text.trim().slice(0,100);if(!text||busy)return false;busy=true;let ok=false;
+  try{await db(path,'POST',{f:me.uid,t:text,at:{'.sv':'timestamp'}});ok=true;await load();}catch(e){alert('送れませんでした。Firebaseのルールと通信を確認してください');}busy=false;return ok;}
+ for(const w of['よろしく！','対戦しよう！','ナイス！','おめでとう！']){const b=document.createElement('button');b.textContent=w;b.onclick=()=>send(w);el.querySelector('.st').appendChild(b);}
+ const go=async()=>{if(await send(input.value))input.value='';};el.querySelector('.go').onclick=go;input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)go();};
+ el.querySelector('.x').onclick=()=>{clearInterval(timer);el.remove();};
+ try{await login();}catch(e){}await load();if(el.isConnected)timer=setInterval(load,4000);}
+/* チームをのぞく */
+function teamData(){ensureLineup();return JSON.stringify(LINEUP_SLOTS.map(k=>{const p=S.lineup?.[k]&&playerById(S.lineup[k]);return p?[k,String(p.name),p.pos,Number(p.rating)||0,p.flag||'']:null;}).filter(Boolean));}
+async function showTeam(u){try{const d=await db('profiles/'+u);let team=[];try{team=JSON.parse(d.prof.team).slice(0,16);}catch(e){}
+ if(!team.length)return alert('相手のチームはまだ公開されていません。相手に新しいゲームでフレンド画面を開いてもらってください');
+ const avg=Math.round(team.reduce((a,t)=>a+(Number(t[3])||0),0)/team.length),el=document.createElement('div');el.className='fview fteam';
+ el.innerHTML=`<div><h3>${esc(d.club)}</h3><div class="pw"><span>総合力</span><b>${avg}</b></div><div class="ls">${team.map(t=>`<p><i>${esc(t[2])}</i><span>${esc(t[4])} ${esc(t[1])}</span><b>${Number(t[3])||0}</b></p>`).join('')}</div><button class="gold">閉じる</button></div>`;
+ el.querySelector('button').onclick=()=>el.remove();box.appendChild(el);}catch(e){alert('チームを読み込めませんでした。通信を確認してください');}}
 let shown='';
 async function draw(){box.style.display='block';const old=saved();shown=JSON.stringify(old);render(old,'');
  try{await login();const pub=await publish().then(()=>typeof S!=='undefined'&&S?'✅ あなたのカードは公開されています':'クラブを作成するとカードが公開されます').catch(()=>'⚠️ カードを公開できませんでした。Firebaseのルールを確認してください');
@@ -6241,7 +6269,9 @@ setInterval(beat,30000);setInterval(checkPres,15000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){beat();checkPres();}else if(me&&token&&typeof S!=='undefined'&&S)
  fetch(`${DB}/profiles/${me.uid}/prof/seen.json?auth=${token}`,{method:'PUT',body:'0',keepalive:true}).catch(()=>{});});
 window.openFriends=draw;
-async function publish(){if(typeof S==='undefined'||!S||!me)return;const prof={...showoff.profile(),seen:{'.sv':'timestamp'}};const r=await db('profiles/'+me.uid,'PUT',{club:clubById(0).name,prof});if(r?.prof?.seen)skew=r.prof.seen-Date.now();}
+async function publish(){if(typeof S==='undefined'||!S||!me)return;const prof={...showoff.profile(),seen:{'.sv':'timestamp'}};const base={club:clubById(0).name,prof};let r;
+ /* チーム情報が保存できない設定でも、カードの公開は続ける */
+ try{r=await db('profiles/'+me.uid,'PUT',{...base,prof:{...prof,team:teamData()}});}catch(e){r=await db('profiles/'+me.uid,'PUT',base);}if(r?.prof?.seen)skew=r.prof.seen-Date.now();}
 async function showCard(u){try{const d=await db('profiles/'+u);if(!d)return alert('相手がまだカードを公開していません。相手にフレンド画面を開いてもらってください');
  const el=document.createElement('div');el.className='fview';el.innerHTML=`<div>${showoff.view(esc(d.club),showoff.clean(d.prof,Number(d.prof?.bp)||0))}<button class="gold">閉じる</button></div>`;el.querySelector('button').onclick=()=>el.remove();box.appendChild(el);}catch(e){alert('カードを読み込めませんでした。Firebaseのルールを確認してください');}}
 box.addEventListener('click',e=>{const u=e.target.dataset?.card;if(u)showCard(u);});
@@ -7577,20 +7607,54 @@ window.g2Real=(card,box,close)=>{try{
 {const body=[...document.querySelectorAll('#gacha details.gbox')].find(d=>d.textContent.includes('演出プレビュー'))?.querySelector('.gbody');
 if(body)[['reverse','逆回転'],['whistle','ホイッスル'],['fire','炎の着火'],['crack','ひび割れ'],['pshun','プシュン']].forEach(([k,n])=>{const b=document.createElement('button');b.textContent='確定演出：'+n;b.onclick=()=>{window.g2Fx=k;const c=document.createElement('div');c.className='gacha-card ssr';c.innerHTML='<div><span class="rating">110</span></div><div>サンプル選手</div><div>演出プレビュー</div>';gxPlay([c]);};body.appendChild(b);});}
 </script>
-<style>#g2res{position:fixed;inset:0;z-index:100001;display:flex;flex-direction:column;background:#060a17;padding:calc(env(safe-area-inset-top,0px) + 10px) 8px calc(env(safe-area-inset-bottom,0px) + 10px)}
-#g2res h3{margin:0 0 8px!important;padding:0!important;border:0!important;text-align:center;font-size:18px!important;color:#fff!important}
-#g2res .g2list{flex:1;min-height:0;overflow:auto}
-html body #game #g2res .cardgrid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important;max-width:520px;margin:0 auto!important}
-html body #game #g2res .cardgrid>*{min-width:0!important;min-height:0!important;margin:0!important;padding:6px!important;border-radius:9px!important}
-html body #game #g2res .cardgrid>* *{font-size:9px!important;line-height:1.35!important;margin-top:0!important;margin-bottom:0!important}
-html body #game #g2res .cardgrid>*>:nth-child(2){font-size:11px!important;margin:3px 0!important}
-html body #game #g2res .cardgrid>*>:nth-child(2) *{font-size:11px!important}
-html body #game #g2res .cardgrid .rating{font-size:17px!important}
-html body #game #g2res .cardgrid .pill{padding:1px 6px!important;min-width:0!important}
-html body #game #g2res>button{display:block!important;width:100%!important;max-width:320px;min-height:46px!important;margin:8px auto 0!important;font-size:16px!important}</style>
+<style>html body #game #g2res{position:fixed;inset:0;z-index:100001;display:flex;flex-direction:column;background:radial-gradient(120% 60% at 50% 0,#17336b,#060a17 70%);padding:calc(env(safe-area-inset-top,0px) + 10px) 10px calc(env(safe-area-inset-bottom,0px) + 10px);color:#fff}
+html body #game #g2res h3{margin:0 0 10px!important;padding:0 0 7px!important;border:0!important;text-align:center;font:italic 800 20px var(--font-ui,sans-serif)!important;letter-spacing:.18em!important;color:#fff!important;background:linear-gradient(90deg,#0000,#7fe3ff,#0000) bottom/100% 2px no-repeat}
+html body #game #g2res .g2list{flex:1;min-height:0;width:100%;max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:7px}
+html body #game #g2res .t{min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:7px 8px;border-radius:10px;border:1px solid var(--k);background:linear-gradient(165deg,color-mix(in srgb,var(--k) 30%,#0b1226),#0b1226 65%);box-shadow:inset 0 3px 0 var(--k)}
+html body #game #g2res .t.top{box-shadow:inset 0 3px 0 var(--k),0 0 16px var(--k)}
+html body #game #g2res .h{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:900;color:var(--k)}
+html body #game #g2res .h b{font:900 22px 'Chakra Petch',sans-serif;color:#fff}
+html body #game #g2res .n{font-size:11px;font-weight:800;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+html body #game #g2res .f{font-size:9px;line-height:1.35;color:#9fb0d0}html body #game #g2res .f b{color:#fff;margin-right:4px}
+html body #game #g2res .top .n{font-size:16px}html body #game #g2res .top .h b{font-size:32px}html body #game #g2res .top .f{font-size:11px}
+html body #game #g2res>button{flex:none;display:block!important;width:min(100%,320px)!important;height:46px;min-height:46px!important;margin:10px auto 0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;clip-path:polygon(8% 0,100% 0,92% 100%,0 100%);background:linear-gradient(90deg,#1f6bff,#37a9ff)!important;color:#fff!important;font:italic 800 18px var(--font-ui,sans-serif)!important;letter-spacing:.4em!important}</style>
 <script>
-{const raw=g2Play;g2Play=(want,card,done)=>{const list=window.g2List||[];window.g2List=null;raw(want,card,()=>{done&&done();if(list.length<2)return;document.getElementById('g2res')?.remove();const o=document.createElement('div');o.id='g2res';const grid=document.createElement('div');grid.className='cardgrid';const head=document.createElement('h3');head.textContent='ガチャ結果';const wrap=document.createElement('div');wrap.className='g2list';const shut=document.createElement('button');shut.textContent='閉じる';shut.onclick=()=>o.remove();list.forEach(c=>grid.appendChild(c.cloneNode(true)));wrap.appendChild(grid);o.append(head,wrap,shut);document.getElementById('game').appendChild(o);});};
+{const raw=g2Play;g2Play=(want,card,done)=>{const list=window.g2List||[];window.g2List=null;raw(want,card,()=>{done&&done();if(list.length<2)return;document.getElementById('g2res')?.remove();const o=document.createElement('div');o.id='g2res';const head=document.createElement('h3');head.textContent='ガチャ結果';const wrap=document.createElement('div');wrap.className='g2list';
+const K=['#6f8fc4','#b98bff','#ffc933','#ff4d68','#dff4ff','#ff6ad5','#ffd700'];
+const sorted=list.map(c=>({c,lv:g2Level(c),r:Number(c.querySelector('.rating')?.textContent)||0})).sort((a,b)=>b.lv-a.lv||b.r-a.r);
+/* 端数は一番良いカードを大きくして、すき間なく並べる */
+const span=1+(3-sorted.length%3)%3;
+sorted.forEach(({c,lv,r},i)=>{const t=document.createElement('div');t.className='t'+(i===0&&span>1?' top':'');t.style.setProperty('--k',K[lv]);if(i===0)t.style.gridColumn='span '+span;
+const text=c.textContent,pos=[...c.children].slice(2).map(e=>e.textContent).join(' ').match(/GK|LW|LB|CB|RB|RW|PV/)?.[0]||'',back=text.match(/還元\+?([\d,]+万円)/),note=back?'被り +'+back[1]:text.match(/加入！|能力アップ！/)?.[0]||'';
+t.innerHTML='<div class="h"><span></span><b></b></div><div class="n"></div><div class="f"><b></b><span></span></div>';
+t.querySelector('.h span').textContent=c.querySelector('.pill')?.textContent.trim()||'';t.querySelector('.h b').textContent=r||'';t.querySelector('.n').innerHTML=c.children[1]?.innerHTML||'';t.querySelector('.f b').textContent=pos;t.querySelector('.f span').textContent=note;wrap.appendChild(t);});
+const shut=document.createElement('button');shut.textContent='閉じる';shut.onclick=()=>o.remove();o.append(head,wrap,shut);document.getElementById('game').appendChild(o);});};
 const play=gxPlay;gxPlay=cards=>{window.g2List=[...cards];play(cards);};}
 </script>
+<style id="frd-compact">html body #frd#frd#frd#frd{padding:calc(10px + env(safe-area-inset-top,0px)) 12px 24px!important}
+html body #frd#frd#frd#frd .fin{max-width:420px;margin:0 auto}
+html body #frd#frd#frd#frd .fhd{margin:0 0 6px!important}html body #frd#frd#frd#frd h3{font-size:16px!important;margin:0!important}html body #frd#frd#frd#frd h4{font-size:11px!important;margin:0 0 5px!important;color:#7fe3ff!important}
+html body #frd#frd#frd#frd .fcd{padding:8px 10px!important;margin:0 0 6px!important;border-radius:10px!important}
+html body #frd#frd#frd#frd p{font-size:11px!important;margin:3px 0!important}html body #frd#frd#frd#frd .fcode{font-size:20px!important;margin:0 0 5px!important;padding:3px!important}
+html body #frd#frd#frd#frd input{height:34px!important;min-height:0!important;font-size:16px!important;padding:4px 10px!important;margin:0 0 5px!important}
+html body #frd#frd#frd#frd button{min-height:32px!important;height:auto;font-size:12px!important;padding:5px 12px!important;margin:0!important;border-radius:8px!important}
+html body #frd#frd#frd#frd .fp{padding:5px 0!important;gap:5px!important}html body #frd#frd#frd#frd .fp .av{width:28px!important;height:28px!important;min-width:28px;font-size:13px!important;line-height:28px!important}html body #frd#frd#frd#frd .fp b{font-size:13px!important}</style>
+<style id="frd-team">html body #frd#frd#frd#frd .fteam{position:fixed;overflow:auto;background:#050a18f5}html body #frd#frd#frd#frd .fteam>div{width:100%;max-width:400px;margin:auto}
+html body #frd#frd#frd#frd .fteam h3{text-align:center;color:#fff}
+html body #frd#frd#frd#frd .fteam .pw{display:flex;justify-content:center;align-items:baseline;gap:10px;margin:4px 0 8px;padding-bottom:4px;background:linear-gradient(90deg,#0000,#7fe3ff,#0000) bottom/100% 2px no-repeat}
+html body #frd#frd#frd#frd .fteam .pw span{font-size:11px;color:#9fb0d0}html body #frd#frd#frd#frd .fteam .pw b{font:900 30px 'Chakra Petch',sans-serif;color:#7fe3ff}
+html body #frd#frd#frd#frd .fteam .ls p{display:flex;align-items:center;gap:8px;margin:0 0 4px!important;padding:6px 10px!important;border-radius:8px;border:1px solid #2b4a7c;background:#0f1a33;font-size:13px!important;color:#fff}
+html body #frd#frd#frd#frd .fteam .ls i{width:28px;font-style:normal;font-weight:900;font-size:11px;color:#7fe3ff}html body #frd#frd#frd#frd .fteam .ls span{flex:1;min-width:0;font-weight:800}html body #frd#frd#frd#frd .fteam .ls b{font:900 17px 'Chakra Petch',sans-serif}
+html body #frd#frd#frd#frd .fteam .gold{display:block;width:100%;margin-top:8px!important}</style>
+<style id="frd-chat">html body #fchat#fchat#fchat#fchat{position:fixed;top:0;left:0;right:0;height:100dvh;z-index:10001;display:flex;flex-direction:column;background:#060a17;color:#fff;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px calc(env(safe-area-inset-bottom,0px) + 8px);box-sizing:border-box}
+html body #fchat#fchat#fchat#fchat header{display:flex;justify-content:space-between;align-items:center;padding-bottom:6px;background:linear-gradient(90deg,#0000,#7fe3ff,#0000) bottom/100% 2px no-repeat}
+html body #fchat#fchat#fchat#fchat .log{flex:1;min-height:0;overflow:auto;padding:8px 0}html body #fchat#fchat#fchat#fchat .info{text-align:center;color:#9fb0d0;font-size:12px}
+html body #fchat#fchat#fchat#fchat .log div{display:flex;flex-direction:column;align-items:flex-start;margin-bottom:8px}html body #fchat#fchat#fchat#fchat .log div.me{align-items:flex-end}
+html body #fchat#fchat#fchat#fchat .log span{max-width:80%;padding:7px 11px;border-radius:12px;background:#17233f;border:1px solid #2b4a7c;font-size:14px;overflow-wrap:anywhere}html body #fchat#fchat#fchat#fchat .log .me span{background:#1f5fd0;border-color:#37a9ff}
+html body #fchat#fchat#fchat#fchat .log small{font-size:9px;color:#7c8aa8}
+html body #fchat#fchat#fchat#fchat .st{display:flex;gap:5px;overflow-x:auto;margin-bottom:6px}html body #fchat#fchat#fchat#fchat footer{display:flex;gap:6px}
+html body #fchat#fchat#fchat#fchat input{flex:1;min-width:0;height:38px;margin:0!important;font-size:16px!important}
+html body #fchat#fchat#fchat#fchat button{flex:none;min-height:34px!important;margin:0!important;padding:5px 11px!important;font-size:12px!important;border-radius:8px!important}
+html body #frd#frd#frd#frd .fp{flex-wrap:wrap}html body #frd#frd#frd#frd .fp button{padding:5px 8px!important}</style>
 </body>
 </html>
