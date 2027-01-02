@@ -6939,5 +6939,40 @@ html body :is(#z#z#z#z,#game) #allPlayerRows tr[data-legend] td:nth-child(1) a{f
  if(!still)requestAnimationFrame(draw);
 })();
 </script>
+<script>(()=>{
+// ===== ベストキーパーガチャ（構成はACE SELECTと同じ500人ボックス） =====
+const q=id=>document.getElementById(id);
+const FL={JP:'🇯🇵',ES:'🇪🇸',PL:'🇵🇱',SE:'🇸🇪',DE:'🇩🇪',RS:'🇷🇸',HR:'🇭🇷',HU:'🇭🇺',NO:'🇳🇴',FR:'🇫🇷',SI:'🇸🇮'};
+const T={G:[.3,150,80000],X:[.7,140,50000],Z:[3,130,30000],UR:[6,125,20000],SSR:[12,118,10000],B:[78,0,1500]};
+const L=t=>t.split(',').map(x=>{const [name,nationality]=x.split(':');return{name,pos:'GK',nationality};});
+const H={G:L('中村 匠:JP'),X:L('ダビド・バルフェット:ES,スワヴォミル・シュマル:PL'),
+Z:L('トーマス・スヴェンソン:SE,ヨハネス・ビッター:DE,デヤン・ミロサヴリェヴ:RS,ロドリゴ・コラレス:ES,ミルコ・アリロヴィッチ:HR'),
+UR:L('ペーター・ゲンツェル:SE,シルビオ・ハイネフェッター:DE,ホセ・ハビエル・オンブラドス:ES'),
+SSR:L('ミカエル・アッペルグレン:SE,ローランド・ミクラー:HU,クリスティアン・セーヴェラース:NO,シャルル・ボルザンジェ:FR'),
+B:L('トビアス・トゥリン:SE,フィリップ・イヴィッチ:HR,アダム・モラフスキ:PL,クリシュトフ・パラシチ:HU,クレメン・フェルリン:SI')};
+const SIZE={G:1,X:2,Z:5,UR:12,SSR:30,B:450};
+const box=()=>S.gkBox||(S.gkBox={...SIZE}),left=()=>Object.values(box()).reduce((a,n)=>a+n,0);
+const draw=sure=>{const b=box();let ks=Object.keys(b).filter(k=>b[k]>0&&(!sure||k!=='B'));if(!ks.length)ks=Object.keys(b).filter(k=>b[k]>0);
+ let r=Math.random()*ks.reduce((a,k)=>a+b[k],0);const t=ks.find(k=>(r-=b[k])<0)||ks[ks.length-1];b[t]--;return t;};
+const list=()=>{if(!S||!q('gkList'))return;const b=box(),l=left();q('gkList').innerHTML=`<div class="ul"><p style="text-align:center">ボックス残り <b>${l}</b> / 500人</p>`+Object.keys(SIZE).map(k=>`<p class="small"><b>${k}　残り${b[k]}/${SIZE[k]}枠（${l?(b[k]/l*100).toFixed(1):0}%）・OVR${T[k][1]||'85〜95'}</b><br>${H[k].map(h=>FL[h.nationality]+h.name).join(' / ')}</p>`).join('')+'</div>';};
+window.resetGkBox=()=>{if(!ensureSafeState()||!confirm('ボックスを500人に戻しますか？'))return;S.gkBox=null;box();save();list();};
+function grant(t){const no=H[t].filter(h=>!S.players.some(p=>p.name===h.name&&p.club===0)),a=no.length?no:H[t],h=a[Math.floor(Math.random()*a.length)],[,ovr,back]=T[t],rating=ovr||rnd(85,95),had=S.players.find(p=>p.name===h.name&&p.club===0),money=S.money;
+ if(had&&had.rating>=rating){S.money+=back;return{...h,rating:had.rating,note:`被り → 還元+${yen(back)}`};}
+ grantUltimatePlayer({...h,flag:FL[h.nationality],trait:'wall',age:26,rating},'COMMON');
+ const p=S.players.find(x=>x.name===h.name&&x.club===0);Object.assign(p,{pos:'GK',trait:'wall',salary:rating*16});if(t!=='B')p.gachaTier=t;if(had)S.money=money;
+ return{...h,rating:p.rating,note:had?'能力アップ！':'加入！'};}
+window.pullGk=count=>{if(!ensureSafeState())return;const n=Math.min(count,left());if(!n)return alert('ボックスが空です。リセットしてください。');const cost=300*n;if(!gemOk(cost)||!confirm(`レジンジェムを${cost}使って引きますか？`))return;ensureAudio();if(!gemPay(cost))return;let good=false;
+ q('gkRes').innerHTML=Array.from({length:n},(_,i)=>{const t=draw(n===10&&i===9&&!good);if(t!=='B')good=true;const r=grant(t),c=t==='B'?'':t==='SSR'||t==='UR'?t.toLowerCase():'got-'+t.toLowerCase();
+ return `<div class="clubcard gacha-card ${c}"><div class="row between"><span class="pill">${t}</span><span class="rating">${r.rating}</span></div><div style="font-weight:900;margin:8px 0 4px">${FL[r.nationality]} ${r.name}</div><div class="small muted">${posPill('GK')} · ${r.note}</div></div>`;}).join('');
+ ensureLineup();save();refresh();list();gxPlay([...q('gkRes').children]);};
+addGacha('gk','BEST KEEPER',`<div class="gx-stage"><div class="gx-ball"></div><h2 class="gx-title">BEST KEEPER</h2></div><div class="gx-body"><div class="gx-pulls"><button onclick="pullGk(1)">1回引く<small>${GEM}300</small></button><button class="gx-main" onclick="pullGk(10)">10連<small>${GEM}3,000</small></button></div><p class="small muted">GK限定の500人ボックス。10連はSSR以上が1人以上確定（残りがある場合）</p><div id="gkRes"></div><details class="gbox"><summary>📋 当たり一覧・確率</summary><div class="gbody" id="gkList"></div></details><button onclick="resetGkBox()">ボックスをリセット</button></div>`);
+document.querySelector('#gacha .gtab[data-g="gk"]').style.setProperty('--c','#2ff3e0');
+list();const _r=refresh;refresh=function(){_r();list();};
+})();</script>
+<style>
+#gacha .gtab[data-g="gk"] .gx-stage{height:235px!important;min-height:235px!important;aspect-ratio:auto!important;justify-content:flex-end!important;padding-bottom:2px}
+#gacha .gtab[data-g="gk"] .gx-stage:before{z-index:1;mix-blend-mode:screen;opacity:.35}
+#gacha .gtab[data-g="gk"] .gx-stage:after{opacity:1;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20300%20136%27%20preserveAspectRatio%3D%27xMidYMid%20slice%27%3E%0A%3Cdefs%3E%3ClinearGradient%20id%3D%27b%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20stop-color%3D%27%23020b1f%27/%3E%3Cstop%20offset%3D%27.72%27%20stop-color%3D%27%230b3a63%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%2304121f%27/%3E%3C/linearGradient%3E%0A%3ClinearGradient%20id%3D%27l%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20stop-color%3D%27%23bff6ff%27%20stop-opacity%3D%27.55%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23bff6ff%27%20stop-opacity%3D%270%27/%3E%3C/linearGradient%3E%0A%3CradialGradient%20id%3D%27a%27%3E%3Cstop%20stop-color%3D%27%232ff3e0%27%20stop-opacity%3D%27.6%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%232ff3e0%27%20stop-opacity%3D%270%27/%3E%3C/radialGradient%3E%3C/defs%3E%0A%3Crect%20width%3D%27300%27%20height%3D%27136%27%20fill%3D%27url%28%23b%29%27/%3E%0A%3Cpath%20d%3D%27M8%200h34l80%20140H46zM258%200h34l-38%20140h-80z%27%20fill%3D%27url%28%23l%29%27%20opacity%3D%27.5%27/%3E%0A%3Cellipse%20cx%3D%27150%27%20cy%3D%2760%27%20rx%3D%27100%27%20ry%3D%2760%27%20fill%3D%27url%28%23a%29%27/%3E%0A%3Cpath%20d%3D%27M0%2096H300V136H0z%27%20fill%3D%27%230d4f86%27/%3E%3Cpath%20d%3D%27M10%20118Q50%2099%20150%2099T290%20118%27%20fill%3D%27none%27%20stroke%3D%27%23fff%27%20stroke-width%3D%272.5%27%20opacity%3D%27.8%27/%3E%0A%3Cg%20transform%3D%27translate%2860%20-10%29%20scale%28.6%29%27%3E%3Cpath%20d%3D%27M52%2034V176M66%2034V176M80%2034V176M94%2034V176M108%2034V176M122%2034V176M136%2034V176M150%2034V176M164%2034V176M178%2034V176M192%2034V176M206%2034V176M220%2034V176M234%2034V176M248%2034V176M38%2046H262M38%2060H262M38%2074H262M38%2088H262M38%20102H262M38%20116H262M38%20130H262M38%20144H262M38%20158H262M38%20172H262%27%20stroke%3D%27%23d8f6ff%27%20stroke-width%3D%27.8%27%20opacity%3D%27.35%27/%3E%0A%3Cpath%20d%3D%27M38%20178V32H262V178%27%20fill%3D%27none%27%20stroke%3D%27%23fff%27%20stroke-width%3D%279%27/%3E%0A%3Cpath%20d%3D%27M38%20178V32H262V178%27%20fill%3D%27none%27%20stroke%3D%27%23e8263c%27%20stroke-width%3D%279%27%20stroke-dasharray%3D%2720%2020%27/%3E%0A%0A%3Cg%20stroke%3D%27%23ffd54a%27%20stroke-width%3D%2713%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%20fill%3D%27none%27%3E%0A%3Cpath%20d%3D%27M150%2084V120M148%2090L112%2072L92%2050M152%2090L190%2070L214%2052M148%20120L120%20140L100%20168M152%20120L182%20138L202%20166%27/%3E%3C/g%3E%0A%3Ccircle%20cx%3D%27150%27%20cy%3D%2766%27%20r%3D%2713%27%20fill%3D%27%23ffd54a%27/%3E%0A%3Cg%20fill%3D%27%23fff%27%20stroke%3D%27%23ffd54a%27%20stroke-width%3D%272%27%3E%3Ccircle%20cx%3D%2790%27%20cy%3D%2746%27%20r%3D%277%27/%3E%3Ccircle%20cx%3D%27216%27%20cy%3D%2748%27%20r%3D%277%27/%3E%3C/g%3E%0A%3Ccircle%20cx%3D%27236%27%20cy%3D%2744%27%20r%3D%2713%27%20fill%3D%27%23ff8a1f%27%20stroke%3D%27%23fff%27%20stroke-width%3D%272%27/%3E%0A%3Cpath%20d%3D%27M251%2035l30-16M253%2045l36-4M249%2055l28%2010%27%20stroke%3D%27%23ffd54a%27%20stroke-width%3D%272.5%27%20stroke-linecap%3D%27round%27/%3E%0A%3C/g%3E%3C/svg%3E")}
+</style>
 </body>
 </html>
