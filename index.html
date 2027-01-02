@@ -1709,7 +1709,7 @@ function posPill(pos){return `<span class="pill ${pos==='GK'?'gk':'pos'}">${pos}
 function condPill(p){if((p.injury||0)>0)return `<span class="pill red">🤕 ${p.injuryTemp?'治療中':`${p.injuryName||'怪我'}(あと${p.injury}試合)`}</span>`;const c=CONDITIONS[p.condition??2]||CONDITIONS[2];return `<span class="pill ${c.cls}">${c.emoji} ${c.label}</span>`;}
 function capTag(p){return p&&S.captainId===p.id?' <span class="pill gold">©</span>':'';}
 function upgradeCost(){const lv=S?.facilities?.training||1;return Math.round(BASE_UPGRADE_COST*(1-(lv-1)*0.05));}
-function effectiveRating(p){if(!p)return 75;if((p.injury||0)>0)return 35;const c=CONDITIONS[p.condition??2]||CONDITIONS[2],tr=traitById(p.trait),capBonus=(p.club===0&&S.captainId)?3:0;return Math.max(55,Math.min(999,(p.rating||75)+c.bonus+(p.pos==='GK'?tr.gk:tr.atk)+capBonus));}
+function effectiveRating(p){if(!p)return 75;if((p.injury||0)>0)return 35;const c=CONDITIONS[p.condition??2]||CONDITIONS[2],tr=traitById(p.trait),capBonus=((p.club===0&&S.captainId)?3:0)+((p.club===0&&S.drink)?3:0);return Math.max(55,Math.min(999,(p.rating||75)+c.bonus+(p.pos==='GK'?tr.gk:tr.atk)+capBonus));}
 function addNews(type,tag,text){if(!S)return;if(!S.news)S.news=[];S.news.unshift({type,tag,text,season:S.season||1,round:S.playedMatches||0});if(S.news.length>50)S.news.length=50;}
 function renderNews(){
   if(!S)return;const list=S.news||[];
@@ -5050,13 +5050,13 @@ function profile(){
 // 相手から届いたデータは形を整えてから使う
 function clean(p,bp){p=p||{};const s=p.show||{};
  return{r:p.r==null?battle.index(bp):int(p.r,battle.ranks.length-1),bp,w:int(p.w,1e9),d:int(p.d,1e9),l:int(p.l,1e9),
-  ace:String(p.ace||'').slice(0,40),div:String(p.div||'').slice(0,20),show:Object.fromEntries(ITEMS.map(([k])=>[k,!!s[k]]))};
+  ace:String(p.ace||'').slice(0,40),t:Number.isInteger(p.t)?p.t:null,c:Number.isInteger(p.c)?p.c:null,div:String(p.div||'').slice(0,20),show:Object.fromEntries(ITEMS.map(([k])=>[k,!!s[k]]))};
 }
 function html(club,p){
  const s=p.show,n=p.w+p.d+p.l,cells=[];
  if(s.rec)cells.push([p.w,'勝'],[p.d,'分'],[p.l,'負']);
  if(s.rate)cells.push([n?Math.round(p.w/n*100)+'%':'-','勝率']);
- return `<div class="pf pf${p.r}" style="--c:${rankColors[p.r]}"><div class="top">${rankBadge(p.r,72)}<div class="who"><div class="club">${esc(club)}</div><div class="rn">${nameOf(p.r)}</div>${s.bp?`<div class="bp">${p.bp} BP</div>`:''}</div></div>
+ return `<div class="pf pf${p.r}" style="--c:${rankColors[p.r]}"><div class="top">${rankBadge(p.r,72)}<div class="who"><div class="club${window.SHOP?.NC[p.c]?.[1]==='rainbow'?' rainbow':''}" style="color:${window.SHOP?.NC[p.c]?.[1]==='rainbow'?'transparent':window.SHOP?.NC[p.c]?.[1]||'#fff'}">${esc(club)}</div>${window.SHOP?.TI[p.t]?`<div class="ttl">《${window.SHOP.TI[p.t][0]}》</div>`:''}<div class="rn">${nameOf(p.r)}</div>${s.bp?`<div class="bp">${p.bp} BP</div>`:''}</div></div>
  ${cells.length?`<div class="g">${cells.map(c=>`<div><b>${c[0]}</b>${c[1]}</div>`).join('')}</div>`:''}
  ${s.ace&&p.ace?`<div class="line">⭐ ${esc(p.ace)}</div>`:''}${s.div?`<div class="line">${esc(p.div)}</div>`:''}</div>`;
 }
@@ -5107,7 +5107,8 @@ function card(){
  el.querySelector('.close').onclick=()=>el.remove();
  draw();document.body.appendChild(el);
 }
-window.showoff={profile,clean,ready,mark,close,scoreboard,home,card};
+const base=profile;profile=function(){return{...base.apply(this,arguments),t:S?.title??null,c:S?.ncolor??null};};
+window.showoff={profile,clean,ready,mark,close,scoreboard,home,card,view:html};
 // クラブを作った直後やホームを開いた時も最新にする
 const _refresh=refresh;refresh=function(){const v=_refresh.apply(this,arguments);home();return v;};
 })();
@@ -5942,7 +5943,7 @@ const close=()=>{sheet.hidden=true;open=-1};
 G.forEach((g,i)=>{const b=document.createElement('button');b.type='button';if(i===2)b.className='throw';b.innerHTML=svg(g[1])+`<span>${g[0]}</span>`;dock.append(b);
 b.onclick=()=>{if(i===2){close();orig('match')?.click();mark();const m=document.getElementById('match');scrollTo(0,m.getBoundingClientRect().top+scrollY-8);return}if(open===i)return close();open=i;sheet.innerHTML=`<h3>${g[0]}</h3>`;
  g[2].forEach(([id,name,ic])=>{if(!name){const h=document.createElement('h4');h.textContent=id;sheet.append(h);return}const o=orig(id);if(!o)return;const c=document.createElement('button');c.type='button';c.innerHTML=svg(ic)+(id==='present'?o.textContent.trim():name);c.disabled=o.disabled;c.onclick=async()=>{await new Promise(r=>setTimeout(r,220));close();o.click();mark();scrollTo(0,document.getElementById(id)?.getBoundingClientRect().top+scrollY-8||0)};sheet.append(c)});sheet.hidden=false}});
-{const f=document.createElement('button');f.type='button';f.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#6ee7a8" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6M16 4.8a3.5 3.5 0 010 6.4M18 14.5c2.2.8 3.5 2.7 3.5 5.5"/></svg><span>フレンド</span>';f.onclick=()=>{close();window.openFriends?.();};dock.append(f);}
+{const f=document.createElement('button');f.type='button';f.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#6ee7a8" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6M16 4.8a3.5 3.5 0 010 6.4M18 14.5c2.2.8 3.5 2.7 3.5 5.5"/></svg><span>フレンド</span>';f.onclick=()=>{close();window.openFriends?.();};const sh=document.createElement('button');sh.type='button';sh.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#ffb84d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.5 11h10l2.5-8H6"/><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/></svg><span>ショップ</span>';sh.onclick=()=>{close();window.openShop?.();};dock.append(sh,f);}
 function mark(){const v=[...document.querySelectorAll('.page')].find(x=>!x.classList.contains('hidden'));[...dock.children].forEach((b,i)=>b.classList.toggle('on',!!v&&!!G[i]&&G[i][2].some(a=>a[0]===v.id)))}
 document.addEventListener('click',e=>{if(!dock.contains(e.target)&&!sheet.contains(e.target))close();setTimeout(mark)},true);
 walk(document.body);mark();
@@ -6203,9 +6204,9 @@ const box=document.createElement('div');box.id='frd';box.style.cssText='display:
 document.body.appendChild(box);
 const fail=()=>alert('通信できませんでした。Firebaseの設定を確認してください');
 async function draw(){box.style.display='block';box.innerHTML='<p>読み込み中…</p><button id="fx">閉じる</button>';q('fx').onclick=()=>box.style.display='none';
- try{await login();const list=Object.entries(await db('friends/'+me.uid)||{});
+ try{await login();publish().catch(()=>{});const list=Object.entries(await db('friends/'+me.uid)||{});
   const reqs=list.filter(([,f])=>f.s==='req'),pals=list.filter(([,f])=>f.s!=='req'),card=(t,h)=>`<section class="fcd"><h4>${t}</h4>${h}</section>`;
-  const person=([u,f])=>`<div class="fp"><span class="av">${esc(f.name).slice(0,1)||'?'}</span><b>${esc(f.name)||'名無し'}</b>${f.s==='req'?`<button class="ok" data-ok="${esc(u)}">承認</button>`:''}<button class="no" data-del="${esc(u)}">${f.s==='req'?'断る':'削除'}</button></div>`;
+  const person=([u,f])=>`<div class="fp"><span class="av">${esc(f.name).slice(0,1)||'?'}</span><b>${esc(f.name)||'名無し'}</b>${f.s!=='req'?`<button data-card="${esc(u)}">カード</button>`:''}${f.s==='req'?`<button class="ok" data-ok="${esc(u)}">承認</button>`:''}<button class="no" data-del="${esc(u)}">${f.s==='req'?'断る':'削除'}</button></div>`;
   box.innerHTML=`<div class="fin"><div class="fhd"><h3>👥 フレンド</h3><button id="fx">閉じる</button></div>`
   +card('あなたのコード',`<div class="fcode">${me.code}</div><button id="fcp">コードをコピー</button>`)
   +card('あなたの名前',`<input id="fn" maxlength="12" placeholder="名前を入力" value="${esc(me.name)}">`)
@@ -6221,6 +6222,11 @@ async function draw(){box.style.display='block';box.innerHTML='<p>読み込み�
    try{await db('','PATCH',{[`friends/${me.uid}/${u}`]:ok?{s:'ok',name:other.name}:null,[`friends/${u}/${me.uid}`]:ok?{s:'ok',name:me.name}:null});draw();}catch(e){fail();}});
  }catch(e){fail();}}
 window.openFriends=draw;
+async function publish(){if(typeof S==='undefined'||!S||!me)return;const prof=showoff.profile();await db('profiles/'+me.uid,'PUT',{club:clubById(0).name,prof});}
+async function showCard(u){try{const d=await db('profiles/'+u);if(!d)return alert('相手がまだカードを公開していません。相手にフレンド画面を開いてもらってください');
+ const el=document.createElement('div');el.className='fview';el.innerHTML=`<div>${showoff.view(esc(d.club),showoff.clean(d.prof,Number(d.prof?.bp)||0))}<button class="gold">閉じる</button></div>`;el.querySelector('button').onclick=()=>el.remove();box.appendChild(el);}catch(e){alert('カードを読み込めませんでした。Firebaseのルールを確認してください');}}
+box.addEventListener('click',e=>{const u=e.target.dataset?.card;if(u)showCard(u);});
+if(me)setTimeout(()=>login().then(publish).catch(()=>{}),3000);
 const btn=document.createElement('button');btn.className='gold';btn.textContent='👥 フレンド';btn.style.cssText='display:block;width:100%;margin:8px 0';btn.onclick=draw;q('online')?.prepend(btn);
 })();
 </script>
@@ -6240,6 +6246,65 @@ html body #frd .fcd>button{width:100%;margin:10px 0 0}
 html body #frd .fp button{margin:0;padding:8px 12px}
 html body #frd button.ok{background:#16a34a!important}
 html body #frd button.no{background:#47506f!important}
+</style>
+<style>
+/* THE ONE：左端の帯が出ないように */
+@keyframes oneMove{from{background-position:0 0}to{background-position:100% 100%}}
+html body .pf.pf9{background-repeat:no-repeat;animation:oneHue 1.6s ease-in-out infinite,oneMove 4s linear infinite alternate}
+#frd .fview{position:fixed;inset:0;z-index:2;background:#05071aee;display:flex;align-items:center;justify-content:center;padding:18px}
+#frd .fview>div{width:100%;max-width:420px}
+#frd .fview .gold{display:block;width:100%;margin-top:22px}
+/* プロフィール設定を見やすく */
+html body #soCard .set{border:1px solid #ffffff33;border-radius:20px;background:linear-gradient(160deg,#222b63,#10142f);box-shadow:0 10px 30px #0008}
+html body #soCard .checks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html body #soCard .checks label{display:flex;align-items:center;gap:8px;margin:0;padding:10px 12px;border-radius:12px;background:#ffffff0f;border:1px solid #ffffff22}
+html body #soCard .checks label:has(input:checked){background:#3b82f633;border-color:#7db4ff}
+</style>
+<script>
+(()=>{
+const TI=[['期待の新星',5000],['点取り屋',10000],['守護神',10000],['速攻王',20000],['コートの支配者',50000],['大富豪',100000],['生ける伝説',300000]],
+NC=[['赤','#ff5b6e',20000],['青','#5bb8ff',20000],['緑','#5dffa0',20000],['金','#ffd700',20000],['虹色','rainbow',20000]];
+window.SHOP={TI,NC};
+const NAMES=['レオン・ハルト','マテオ・ルイス','ニルス・エク','藤堂 蓮','アダム・コヴァチ','ユーゴ・マルタン','久世 大和','エミル・ダール','ラウル・ベガ','オスカー・リンド','真壁 颯','イヴォ・マリッチ'],POS=['GK','LW','LB','CB','RB','RW','PV'];
+const day=()=>new Date().toLocaleDateString('sv-SE');
+function daily(){let x=[...day()].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7)||1;const r=n=>{x^=x<<13;x>>>=0;x^=x>>>17;x^=x<<5;x>>>=0;return x%n;};
+ return [0,1,2].map(i=>{const k=r(100),[lo,w,price]=k<55?[90,10,5000]:k<83?[100,10,15000]:k<96?[110,10,40000]:[120,11,100000];
+  return{name:NAMES[i*4+r(4)],pos:POS[r(7)],nat:'JP',rating:lo+r(w),tier:'SSR',price};});}
+const box=document.createElement('div');box.id='shop';document.body.appendChild(box);
+const pay=(price,label)=>{if((S.money||0)<price){alert('お金が足りません');return false;}if(!confirm(`${label}\n${yen(price)}で購入しますか？`))return false;S.money-=price;return true;};
+const done=()=>{save();refresh();draw();};
+const card=(t,h)=>`<section><h4>${t}</h4>${h}</section>`,row=(n,b,a)=>`<div class="sr"><span>${n}</span><button ${a}>${b}</button></div>`;
+function draw(){if(typeof S==='undefined'||!S){alert('先にクラブを作成してください');return;}
+ S.titles||=[];S.ncolors||=[];S.bought||={};
+ const mine=S.players.filter(p=>p.club===0),day0=day(),list=daily();
+ box.style.display='block';box.innerHTML=`<div class="in"><div class="sr"><h3>🛒 ショップ</h3><button data-x>閉じる</button></div><b>所持金 ${yen(S.money||0)}</b>`
+ +card('日替わり選手',list.map((p,i)=>row(`${p.name}<br><small>${p.pos}・OVR${p.rating}</small>`,S.bought[day0+i]?'購入済み':yen(p.price),`data-p="${i}" ${S.bought[day0+i]?'disabled':''}`)).join(''))
+ +card('能力の習得（1億円）',`<select id="shP">${mine.map((p,i)=>`<option value="${i}">${p.name.replace(/[<>&]/g,'')}（${p.pos}）${traitById(p.trait).label}</option>`).join('')}</select><select id="shT">${TRAITS.map(t=>`<option value="${t.id}">${t.label}</option>`).join('')}</select><button data-tr>付け替える</button>`)
+ +card('試合前ドリンク',row('次のCPU戦で全員OVR+3',S.drink?'使用予定':yen(1500),`data-dr ${S.drink?'disabled':''}`))
+ +card('称号',TI.map(([n,c],i)=>row(n,S.title===i?'外す':S.titles.includes(i)?'付ける':yen(c),`data-t="${i}"`)).join(''))
+ +card('名前の色（各2億円）',NC.map(([n,,c],i)=>row(n,S.ncolor===i?'外す':S.ncolors.includes(i)?'付ける':yen(c),`data-c="${i}"`)).join(''))+'</div>';
+ box.querySelectorAll('button').forEach(b=>b.onclick=()=>{const d=b.dataset;
+  if('x'in d){box.style.display='none';return;}
+  if(d.p){const p=list[d.p];if(day0!==day())return draw();if(mine.some(x=>x.name===p.name))return alert('同じ名前の選手がすでに所属しています');if(!pay(p.price,p.name))return;if(giveAdminPlayer(p))S.bought[day0+d.p]=1;else S.money+=p.price;}
+  else if('tr'in d){const p=mine[box.querySelector('#shP').value],t=box.querySelector('#shT').value;if(!p||p.trait===t||!pay(10000,'能力の習得'))return;p.trait=t;}
+  else if('dr'in d){if(!pay(1500,'試合前ドリンク'))return;S.drink=true;}
+  else{const t='t'in d,i=Number(t?d.t:d.c),own=t?S.titles:S.ncolors,key=t?'title':'ncolor',[name]=(t?TI:NC)[i];
+   if(!own.includes(i)){if(!pay(t?TI[i][1]:NC[i][2],name))return;own.push(i);}S[key]=S[key]===i?null:i;}
+  done();});}
+window.openShop=draw;
+const fin=finishLiveMatch;finishLiveMatch=function(){if(live&&live.type!=='friend'&&S.drink){S.drink=false;save();}return fin.apply(this,arguments);};
+})();
+</script>
+<style>
+#shop{display:none;position:fixed;inset:0;z-index:9500;overflow:auto;background:#080b1c;color:#fff;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 40px}
+#shop .in{max-width:480px;margin:auto}#shop section{background:#161c3d;border:1px solid #3a447a;border-radius:16px;padding:14px;margin-top:12px}
+#shop h4{margin:0 0 8px;color:#ffd700}#shop select{width:100%;margin-bottom:8px}
+#shop .sr{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0}
+.pf .ttl{font-size:12px;font-weight:900;color:#ffe566;text-shadow:0 0 8px #ffb300}
+html body .pf .club.rainbow{background:linear-gradient(90deg,#ff6b6b,#ffd700,#5dffa0,#5bb8ff,#d68bff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+html body #dock{grid-template-columns:repeat(7,minmax(0,1fr))!important}
+html body #dock button span{font-size:9px}
+#dock>:nth-child(1){order:1}#dock>:nth-child(2){order:2}#dock>:nth-child(4){order:3}#dock>:nth-child(3){order:4}#dock>:nth-child(5){order:5}#dock>:nth-child(6){order:6}#dock>:nth-child(7){order:7}
 </style>
 </body>
 </html>
