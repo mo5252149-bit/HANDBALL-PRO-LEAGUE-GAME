@@ -5105,6 +5105,7 @@ function card(){
  sel.onchange=()=>{pref.rank=Number(sel.value);savePref();draw();home();};
  el.querySelectorAll('input').forEach(c=>c.onchange=()=>{pref[c.dataset.k]=c.checked;savePref();draw();});
  el.querySelector('.close').onclick=()=>el.remove();
+ for(const [label,list,own,key] of [['称号',window.SHOP?.TI,S.titles,'title'],['名前の色',window.SHOP?.NC,S.ncolors,'ncolor']]){const w=document.createElement('label');w.className='deco';w.innerHTML=label+`<select><option value="">なし</option>${(own||[]).map(i=>`<option value="${i}">${list[i][0]}</option>`).join('')}</select>`;const x=w.querySelector('select');x.value=S[key]??'';x.onchange=()=>{S[key]=x.value===''?null:Number(x.value);save();draw();};el.querySelector('.set').appendChild(w);}
  draw();document.body.appendChild(el);
 }
 const base=profile;profile=function(){return{...base.apply(this,arguments),t:S?.title??null,c:S?.ncolor??null};};
@@ -6274,16 +6275,19 @@ const box=document.createElement('div');box.id='shop';document.body.appendChild(
 const pay=(price,label)=>{if((S.money||0)<price){alert('お金が足りません');return false;}if(!confirm(`${label}\n${yen(price)}で購入しますか？`))return false;S.money-=price;return true;};
 const done=()=>{save();refresh();draw();};
 const card=(t,h)=>`<section><h4>${t}</h4>${h}</section>`,row=(n,b,a)=>`<div class="sr"><span>${n}</span><button ${a}>${b}</button></div>`;
+let tab='p';
 function draw(){if(typeof S==='undefined'||!S){alert('先にクラブを作成してください');return;}
  S.titles||=[];S.ncolors||=[];S.bought||={};
  const mine=S.players.filter(p=>p.club===0),day0=day(),list=daily();
- box.style.display='block';box.innerHTML=`<div class="in"><div class="sr"><h3>🛒 ショップ</h3><button data-x>閉じる</button></div><b>所持金 ${yen(S.money||0)}</b>`
- +card('日替わり選手',list.map((p,i)=>row(`${p.name}<br><small>${p.pos}・OVR${p.rating}</small>`,S.bought[day0+i]?'購入済み':yen(p.price),`data-p="${i}" ${S.bought[day0+i]?'disabled':''}`)).join(''))
- +card('能力の習得（1億円）',`<select id="shP">${mine.map((p,i)=>`<option value="${i}">${p.name.replace(/[<>&]/g,'')}（${p.pos}）${traitById(p.trait).label}</option>`).join('')}</select><select id="shT">${TRAITS.map(t=>`<option value="${t.id}">${t.label}</option>`).join('')}</select><button data-tr>付け替える</button>`)
- +card('試合前ドリンク',row('次のCPU戦で全員OVR+3',S.drink?'使用予定':yen(1500),`data-dr ${S.drink?'disabled':''}`))
- +card('称号',TI.map(([n,c],i)=>row(n,S.title===i?'外す':S.titles.includes(i)?'付ける':yen(c),`data-t="${i}"`)).join(''))
- +card('名前の色（各2億円）',NC.map(([n,,c],i)=>row(n,S.ncolor===i?'外す':S.ncolors.includes(i)?'付ける':yen(c),`data-c="${i}"`)).join(''))+'</div>';
+ const tile=(ic,name,sub,price,attr,state,col)=>`<div class="it" style="--k:${col}"><span class="ic">${ic}</span><b>${name}</b><small>${sub}</small><button ${attr} ${state==='sold'?'disabled':''}>${price}</button></div>`,grid=h=>`<div class="gr">${h}</div>`,tag=(own,i,cur,c)=>cur===i?'外す':own.includes(i)?'付ける':yen(c);
+ const pages={
+  p:`<p class="note">毎日3人が入れ替わります</p>`+grid(list.map((p,i)=>tile(p.pos,p.name,`OVR <em>${p.rating}</em>`,S.bought[day0+i]?'売り切れ':yen(p.price),`data-p="${i}"`,S.bought[day0+i]?'sold':'',p.rating>=120?'#ffd700':p.rating>=110?'#c77dff':p.rating>=100?'#5bb8ff':'#8f9bc4')).join('')),
+  a:`<section><h4>能力の習得　1億円</h4><select id="shP">${mine.map((p,i)=>`<option value="${i}">${p.name.replace(/[<>&]/g,'')}（${p.pos}）${traitById(p.trait).label}</option>`).join('')}</select><select id="shT">${TRAITS.map(t=>`<option value="${t.id}">${t.label}</option>`).join('')}</select><button class="buy" data-tr>付け替える</button></section>`+grid(tile('🥤','試合前ドリンク','次のCPU戦で全員+3',S.drink?'使用予定':yen(1500),'data-dr',S.drink?'sold':'','#5dffa0')),
+  t:grid(TI.map(([n,c],i)=>tile('🎖️',n,'称号',tag(S.titles,i,S.title,c),`data-t="${i}"`,'',c>=100000?'#ffd700':c>=20000?'#c77dff':'#5bb8ff')).join('')),
+  c:grid(NC.map(([n,col,c],i)=>tile('🎨',n,'名前の色',tag(S.ncolors,i,S.ncolor,c),`data-c="${i}"`,'',col==='rainbow'?'#ff9cf0':col)).join(''))};
+ box.style.display='block';box.innerHTML=`<div class="in"><header><div class="sr"><h3>SHOP</h3><button data-x>閉じる</button></div><div class="wallet">所持金 <b>${yen(S.money||0)}</b></div><nav>${[['p','選手'],['a','強化'],['t','称号'],['c','色']].map(([k,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}</nav></header>${pages[tab]}</div>`;
  box.querySelectorAll('button').forEach(b=>b.onclick=()=>{const d=b.dataset;
+  if(d.tab){tab=d.tab;return draw();}
   if('x'in d){box.style.display='none';return;}
   if(d.p){const p=list[d.p];if(day0!==day())return draw();if(mine.some(x=>x.name===p.name))return alert('同じ名前の選手がすでに所属しています');if(!pay(p.price,p.name))return;if(giveAdminPlayer(p))S.bought[day0+d.p]=1;else S.money+=p.price;}
   else if('tr'in d){const p=mine[box.querySelector('#shP').value],t=box.querySelector('#shT').value;if(!p||p.trait===t||!pay(10000,'能力の習得'))return;p.trait=t;}
@@ -6305,6 +6309,23 @@ html body .pf .club.rainbow{background:linear-gradient(90deg,#ff6b6b,#ffd700,#5d
 html body #dock{grid-template-columns:repeat(7,minmax(0,1fr))!important}
 html body #dock button span{font-size:9px}
 #dock>:nth-child(1){order:1}#dock>:nth-child(2){order:2}#dock>:nth-child(4){order:3}#dock>:nth-child(3){order:4}#dock>:nth-child(5){order:5}#dock>:nth-child(6){order:6}#dock>:nth-child(7){order:7}
+</style>
+<style>
+html body #shop{background:radial-gradient(120% 60% at 50% 0,#3b1d6e,#0a0c1f 70%)}
+#shop header h3{margin:0;font:900 italic 32px var(--font-num);color:#ffd700;text-shadow:0 0 14px #ffb300}
+#shop .wallet{margin:10px 0;padding:10px 14px;border-radius:999px;background:#0008;border:1px solid #ffd70088}#shop .wallet b{float:right;color:#ffe566}
+#shop nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;position:static;background:none;padding:0}
+html body #shop nav button{margin:0;padding:10px 0;background:#ffffff14!important}html body #shop nav button.on{background:#ffd700!important;color:#1a1030!important}
+#shop .gr{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+#shop .it{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:12px 8px;border-radius:16px;border:2px solid var(--k);background:linear-gradient(170deg,color-mix(in srgb,var(--k) 30%,#11152f),#11152f 65%)}
+#shop .ic{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:900 22px var(--font-num);background:#0007;box-shadow:0 0 12px var(--k)}
+#shop .it b{font-size:13px;flex:1}#shop em{font:900 22px var(--font-num);color:var(--k)}
+html body #shop .it button,html body #shop .buy{width:100%;margin:0;padding:9px 2px;background:linear-gradient(#ffe566,#ffb300)!important;color:#241400!important;border:0}
+html body #shop button:disabled{filter:grayscale(1);opacity:.6}
+#soCard .deco{display:block;margin-top:10px}#soCard .deco select{width:100%}
+/* THE ONE のランク名は虹色 */
+html body .pf.pf9 .rn,html body .pos .marks>:nth-child(10){background:linear-gradient(90deg,#ff4d6d,#ff9f1c,#ffe600,#3cff8f,#35c8ff,#a66bff,#ff4d6d) 0 0/200% 100%!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important;animation:oneShine 2s linear infinite}
+html body .pos .marks>:nth-child(10) .rk-badge{color:#ffd700}
 </style>
 </body>
 </html>
