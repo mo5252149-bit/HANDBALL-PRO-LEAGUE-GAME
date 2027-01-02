@@ -5209,7 +5209,7 @@ function hostMatch(raw){
 
 // ---- AI戦 ----
 // ランクごとの相手の強さ（BRONZE → IMMORTAL）
-const AI_OVR=[90,95,100,105,110,115,120,125,140,145];
+const AI_OVR=[90,97,104,111,118,125,130,135,142,148];
 function aiTeam(i){
  const ovr=AI_OVR[i],rankName=battle.ranks[i][0].slice(battle.ranks[i][0].indexOf(' ')+1),name=`AI ${rankName}`,color=rankColors[i];
  const pool=generateJapanNationalA().slice().sort(()=>Math.random()-.5);
