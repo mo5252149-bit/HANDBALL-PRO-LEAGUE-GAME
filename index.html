@@ -5127,7 +5127,7 @@ sec.innerHTML=`<style>html body #online button,html body #finalPanel button.fmb{
 #coinTossResult{white-space:pre-line}
 #court.fm-guest .player-token,#court.fm-guest #ball{transition:left .1s linear,top .1s linear!important}</style>
 <div class="panel rankhero"><h2>🏆 ランクマッチ</h2><div id="obRank"></div><p class="small muted">勝ち +100BP ／ 引き分け +50BP ／ 負け −50BP（途中で抜けると負け扱い）</p></div>
-<div class="panel" style="text-align:center"><button id="obAi">🤖 AI戦</button><p class="small muted" id="obAiInfo"></p><div class="ob-or">友達と対戦</div><button id="obHost">🏠 部屋を作成</button><div id="obCode"></div>
+<div class="panel" style="text-align:center"><h3>AI戦</h3><button id="obAi">🤖 AI戦</button><p class="small muted" id="obAiInfo"></p></div><div class="panel" style="text-align:center"><h3>フレンド対戦</h3><button id="obHost">🏠 部屋を作成</button><div id="obCode"></div>
 <div class="ob-or">友達のコードを入力</div><input id="obIn" maxlength="6" inputmode="numeric" autocomplete="off"><button id="obJoin">🤝 参加する</button>
 <p id="obMsg"></p><button id="obWatch" hidden>📺 試合画面へ</button><button id="obAgain" hidden>🔁 再戦</button></div>`;
 gacha.parentNode.insertBefore(sec,gacha);
@@ -6472,6 +6472,23 @@ html body header{min-height:0!important;padding-top:calc(env(safe-area-inset-top
 html body header .hd-top{margin:0!important}
 html body header #headerEmblem{max-height:44px}
 html body header #headerEmblem svg,html body header #headerEmblem img{width:40px!important;height:44px!important}
+</style>
+<style>
+/* 全部の画面（ショップ・フレンド・メニューも）を同じ形に */
+html body :is(#game .page,#shop,#frd,#sheet,#z#z#z) button:not(.gacha-btn):not(.got-btn){background:linear-gradient(#2a9fd6,#1668b0)!important;border:1px solid #6fd8f5!important;border-radius:6px!important;box-shadow:none!important;clip-path:none!important;color:#fff!important;-webkit-text-fill-color:#fff;text-shadow:none!important;min-height:44px;font-size:15px!important;font-weight:800!important;animation:none!important}
+html body :is(#game .page,#shop,#frd,#sheet,#z#z#z) button:not(.gacha-btn):not(.got-btn).gold,html body :is(#shop,#z#z#z) .gr button{background:linear-gradient(#ffe27a,#e9ad22)!important;border-color:#ffeaa0!important;color:#1b1300!important;-webkit-text-fill-color:#1b1300}
+html body :is(#game .page,#shop,#frd,#sheet,#z#z#z) button:not(.gacha-btn):not(.got-btn).danger,html body :is(#game .page,#shop,#frd,#sheet,#z#z#z) button:not(.gacha-btn):not(.got-btn).red{background:linear-gradient(#e85a6e,#c22f48)!important;border-color:#ff93a2!important}
+html body :is(#game .page,#shop,#frd,#sheet,#z#z#z) button:not(.gacha-btn):not(.got-btn).no{background:#39435f!important;border-color:#55628a!important}
+html body :is(#game .page,#shop,#frd,#sheet,#z#z#z) button:not(.gacha-btn):not(.got-btn):disabled{background:#243246!important;border-color:#354760!important;color:#8595ab!important;-webkit-text-fill-color:#8595ab}
+html body :is(#shop,#z#z#z) nav button:not(.on),html body :is(#game .page,#shop,#frd,#sheet,#z#z#z) #sheet button,html body :is(#sheet,#z#z#z) button{background:#22263a!important;border-color:#33395a!important}
+html body :is(#sheet,#z#z#z) button{border-left:3px solid #1fb6d9!important}
+html body :is(#shop,#z#z#z) nav button.on{background:linear-gradient(#2a9fd6,#1668b0)!important;border-color:#6fd8f5!important}
+html body :is(#game .page,#shop,#frd,#sheet,#z#z#z) .panel,html body :is(#game .page,#shop,#frd,#sheet,#z#z#z) .gr>*,html body :is(#frd,#z#z#z)>div,html body :is(#sheet,#z#z#z){border-radius:8px!important}
+html body :is(#frd,#z#z#z)>div:not(.fcode){background:#171a28!important;border-color:#33395a!important}
+html body :is(#game .page,#shop,#frd,#sheet,#z#z#z) input,html body :is(#game .page,#shop,#frd,#sheet,#z#z#z) select{border-radius:6px!important}
+/* ランク戦：区画をはっきり分ける */
+html body :is(#game .page,#shop,#frd,#sheet,#z#z#z) #online .panel{margin:0 0 22px!important;border-top:4px solid #1fb6d9!important}
+html body :is(#game .page,#shop,#frd,#sheet,#z#z#z) #online .panel.rankhero{border-top-color:#ffd21f!important}
 </style>
 </body>
 </html>
