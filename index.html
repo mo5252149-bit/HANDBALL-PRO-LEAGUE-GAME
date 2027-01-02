@@ -6560,5 +6560,52 @@ html body :is(#z#z#z#z,#game) #team .slotcard::before{content:attr(data-label);d
  ['gesturestart','gesturechange'].forEach(n=>document.addEventListener(n,e=>e.preventDefault(),{passive:false}));
 })();
 </script>
+<style>
+/* レジンジェムの表示を小さく */
+html body #gemBar#gemBar{font-size:13px!important;padding:5px 12px!important;margin:0 0 8px auto!important;width:fit-content!important;min-height:0!important;gap:5px!important;display:flex;align-items:center}
+html body #gemBar#gemBar *{font-size:13px!important}
+html body #gemBar#gemBar :is(svg,img){width:18px!important;height:18px!important}
+</style>
+<style>
+/* 選手一覧：縦型の選手カードを3列で並べる */
+html body :is(#z#z#z#z,#game) #allPlayerRows{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+html body :is(#z#z#z#z,#game) .scroll:has(#allPlayerRows){max-height:none;overflow:visible}
+html body :is(#z#z#z#z,#game) #allPlayerRows tr{--t1:#c98b55;--t2:#4a2a14;position:relative;display:flex!important;flex-direction:column;align-items:center;gap:4px!important;margin:0!important;padding:76px 4px 8px!important;border:2px solid var(--t1)!important;border-radius:14px 14px 30px 30px!important;background:radial-gradient(90% 60% at 50% 0,var(--t1),transparent 70%),linear-gradient(var(--t2),#0d1020 75%)!important;box-shadow:inset 0 0 0 1px #0008,0 0 8px #0006}
+html body :is(#z#z#z#z,#game) #allPlayerRows tr[data-tier="s"]{--t1:#cfd9ee;--t2:#34415f}
+html body :is(#z#z#z#z,#game) #allPlayerRows tr[data-tier="g"]{--t1:#f2c94c;--t2:#5c4200}
+html body :is(#z#z#z#z,#game) #allPlayerRows tr[data-tier="x"]{--t1:#ffe58a;--t2:#1a1200;box-shadow:0 0 14px #ffcc33}
+html body :is(#z#z#z#z,#game) #allPlayerRows tr::before{content:'';position:absolute;top:12px;right:10%;width:52%;height:58px;background:var(--pc,#2f5fc0);clip-path:polygon(28% 0,40% 8%,60% 8%,72% 0,100% 20%,88% 42%,76% 36%,76% 100%,24% 100%,24% 36%,12% 42%,0 20%)}
+html body :is(#z#z#z#z,#game) #allPlayerRows tr td{font-size:11px!important;text-align:center;white-space:nowrap;margin:0!important}
+html body :is(#z#z#z#z,#game) #allPlayerRows tr td:nth-child(7){position:absolute;top:8px;left:8px;font-size:24px!important;font-weight:900;line-height:1;color:#fff!important}
+html body :is(#z#z#z#z,#game) #allPlayerRows tr td:nth-child(2){position:absolute;top:36px;left:8px}
+html body :is(#z#z#z#z,#game) #allPlayerRows tr td:nth-child(1){order:1;flex:0 0 auto!important;width:100%;padding:4px 2px!important;border-block:1px solid var(--t1)!important;background:#0009!important;white-space:normal;line-height:1.3;min-height:38px;overflow:hidden}
+html body :is(#z#z#z#z,#game) #allPlayerRows tr td:nth-child(1) a{color:#fff!important;font-size:11px}
+html body :is(#z#z#z#z,#game) #allPlayerRows tr td:nth-child(5){order:2}
+html body :is(#z#z#z#z,#game) #allPlayerRows tr td:nth-child(8){order:3}
+html body :is(#z#z#z#z,#game) #allPlayerRows tr td:nth-child(3),html body :is(#z#z#z#z,#game) #allPlayerRows tr td:nth-child(4),html body :is(#z#z#z#z,#game) #allPlayerRows tr td:nth-child(6){display:none!important}
+html body :is(#z#z#z#z,#game) #allPlayerRows tr td:last-child{margin:0!important}
+html body :is(#z#z#z#z,#game) #allPlayerRows tr button{font-size:10px!important;min-height:30px!important;padding:2px 6px!important}
+html body :is(#z#z#z#z,#game) #allPlayerRows tr .pill{font-size:10px!important;padding:2px 6px!important}
+html body :is(#z#z#z#z,#game) #allPlayerRows tr:has(td[colspan]){grid-column:1/-1;padding:12px!important}
+html body :is(#z#z#z#z,#game) #allPlayerRows tr:has(td[colspan])::before{display:none}
+/* 交代：名前を横書きにして1人ずつ色分け */
+html body :is(#z#z#z#z,#game) #liveSubGrid{display:grid!important;grid-template-columns:1fr!important;gap:8px}
+html body :is(#z#z#z#z,#game) #liveSubGrid .sub-item{display:block!important;margin:0!important;padding:10px 12px!important;border:2px solid var(--pc,#2f5fc0)!important;border-left-width:8px!important;border-radius:10px!important;background:color-mix(in srgb,var(--pc,#2f5fc0) 14%,#121626)!important}
+html body :is(#z#z#z#z,#game) #liveSubGrid .sub-item>div{display:block;width:100%;font-size:17px;font-weight:700;margin-bottom:8px;white-space:normal;writing-mode:horizontal-tb}
+html body :is(#z#z#z#z,#game) #liveSubGrid .sub-item>div b{display:inline-block;min-width:38px;margin-right:6px;padding:2px 8px;border-radius:5px;background:var(--pc,#2f5fc0);color:#08101f;text-align:center}
+html body :is(#z#z#z#z,#game) #liveSubGrid select{width:100%!important;max-width:none!important}
+</style>
+<script>
+(()=>{
+ const C={GK:'#ff5a6a',LW:'#3fd17a',LB:'#ffa63d',CB:'#4d8dff',RB:'#ffd53d',RW:'#35d6d0',PV:'#c07bff'};
+ let wait=false;
+ const paint=()=>{wait=false;
+  document.querySelectorAll('#allPlayerRows tr').forEach(r=>{const v=parseInt(r.cells[6]?.textContent);if(v)r.dataset.tier=v>=110?'x':v>=95?'g':v>=85?'s':'b';});
+  document.querySelectorAll('#liveSubGrid .sub-item').forEach(el=>{const k=el.querySelector('b')?.textContent.trim();if(C[k])el.style.setProperty('--pc',C[k]);});
+ };
+ new MutationObserver(()=>{if(!wait){wait=true;requestAnimationFrame(paint);}}).observe(document.body,{childList:true,subtree:true});
+ paint();
+})();
+</script>
 </body>
 </html>
