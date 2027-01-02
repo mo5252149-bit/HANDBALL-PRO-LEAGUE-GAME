@@ -6937,32 +6937,5 @@ html body :is(#z#z#z#z,#game) #allPlayerRows tr[data-legend] td:nth-child(1) a{f
  if(!still)requestAnimationFrame(draw);
 })();
 </script>
-<script id="gx-move-data">
-(()=>{
- const box=document.createElement('div');
- box.style.cssText='margin:16px 12px 120px;padding:12px;border:1px solid #3b5fc0;border-radius:10px;background:#141d38;color:#fff;font-size:12px;line-height:1.6;text-align:center';
- const line=/ Line\//i.test(navigator.userAgent);
- box.innerHTML='<b>📱 全画面で遊ぶ（データ引っ越し）</b><br>① データをコピー → ② Safariで開いて「ホーム画面に追加」→ ③ そのアイコンから開いて読み込み<br><button data-a="out">データをコピー</button> <button data-a="in">データを読み込み</button>'+(line?' <button data-a="safari">Safariで開く</button>':'')+'<textarea rows="3" placeholder="ここにデータを貼り付け" style="width:100%;margin-top:8px;display:none"></textarea>';
- const area=box.querySelector('textarea');
- box.addEventListener('click',async e=>{
-  const a=e.target.dataset.a;if(!a)return;
-  if(a==='safari'){const u=new URL(location.href);u.searchParams.set('openExternalBrowser','1');location.href=u;return;}
-  if(a==='out'){
-   if(S)await save();
-   const ls={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);ls[k]=localStorage.getItem(k);}
-   area.style.display='block';area.value=JSON.stringify({hb:1,save:await readSave(),ls});area.select();area.setSelectionRange(0,area.value.length);
-   e.target.textContent=document.execCommand('copy')?'コピーしました':'下の文字を全部コピーしてね';return;}
-  if(area.style.display==='none'||!area.value.trim().startsWith('{')){area.value='';area.style.display='block';area.focus();e.target.textContent='貼り付けてもう一度押す';return;}
-  let d;try{d=JSON.parse(area.value);}catch(_){alert('データが途中で切れています。もう一度コピーしてください');return;}
-  if(d.hb!==1||!d.save){alert('このゲームのデータではありません');return;}
-  if(!confirm('この端末のデータを上書きします。よろしいですか？'))return;
-  S=null;
-  for(const[k,v]of Object.entries(d.ls||{}))localStorage.setItem(k,v);
-  if(await writeSave(d.save))location.reload();else alert('読み込めませんでした');
- });
- if(!navigator.standalone||!localStorage.getItem(SAVE_KEY))(document.getElementById('game')||document.body).appendChild(box);
- const setup=document.getElementById('setup');if(setup){const c=box.querySelector('[data-a="in"]');const b=document.createElement('button');b.textContent='引っ越しデータを読み込む';b.onclick=()=>{document.getElementById('game')?.classList.remove('hidden');c.scrollIntoView();c.click();};setup.appendChild(b);}
-})();
-</script>
 </body>
 </html>
