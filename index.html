@@ -5859,21 +5859,34 @@ const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
 let ac,out,noise,step=0,next=0;
 const STEP=60/104/4; // 104BPMの16分音符
 const hz=m=>440*Math.pow(2,(m-69)/12);
-// 4小節ループ：F → G → Em → Am（ゆったり明るいシティポップ風）
-const chords=[[65,69,72,76],[67,71,74,77],[64,67,71,74],[69,72,76,79]],roots=[41,43,40,45];
-const melody=[[81,,,84,,,88,,,,86,,84,,,],[83,,,86,,,89,,,,88,,86,,,],[79,,,83,,,86,,,,88,,86,,83,],[84,,,,81,,,,,,76,,79,,,]];
+// 32小節ループ：A（穏やか）→ B（展開）→ サビ → 間奏
+const CH={C:[36,[64,67,71,72]],D:[38,[62,65,69,72]],E:[40,[62,64,67,71]],F:[41,[65,69,72,76]],G:[43,[67,71,74,77]],A:[45,[64,67,69,72]]};
+const prog='FGEA FGCC DEFG DEAA FGEA DGCA FEDG FGAA'.replace(/ /g,'').split('');
+// 小節ごとのメロディ（位置:音程）
+const mel=[
+'0:81 3:84 6:88 10:86 12:84','0:83 3:86 6:89 10:88 12:86','0:79 3:83 6:86 10:88 12:86 14:83','0:84 4:81 10:76 13:79',
+'0:81 3:84 6:88 10:89 12:88','0:91 4:89 7:88 10:86 12:83','0:84 6:79 8:76 12:79','0:84 8:88 12:86',
+'0:86 2:86 4:89 8:93 11:91 14:89','0:88 4:83 8:86 10:88 12:91','0:93 6:91 8:89 10:88 12:84','0:86 4:83 8:79 10:83 12:86 14:88',
+'0:89 3:88 6:86 8:84 12:81','0:83 3:86 6:88 10:91 12:88','0:93 8:88 12:84','0:81 4:84 8:88 12:91',
+'0:93 4:93 6:91 8:89 12:84','0:91 4:91 6:89 8:86 12:83','0:88 4:86 6:83 8:79 12:83 14:86','0:88 6:84 8:81 12:84 14:86',
+'0:89 4:93 8:91 10:89 12:86','0:91 4:95 8:93 10:91 12:86','0:88 4:91 8:96 12:91','0:88 2:86 4:84 8:81',
+'0:84 8:81','0:83 8:79','0:81 4:84 8:86','0:83 6:86 10:89 14:91',
+'0:84 4:81 8:77','0:83 4:86 8:91','0:88 8:84 12:83','0:81 4:76 8:81 12:84 14:86'
+].map(x=>Object.fromEntries(x.split(' ').map(n=>n.split(':').map(Number))));
 function tone(t,m,dur,type,vol,end){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(hz(m),t);
  if(end)o.frequency.exponentialRampToValueAtTime(end,t+dur);
  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
  o.connect(g).connect(out);o.start(t);o.stop(t+dur+0.02);}
 function hat(t,vol){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;f.type='highpass';f.frequency.value=7000;
  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.05);s.connect(f).connect(g).connect(out);s.start(t);s.stop(t+0.06);}
-function play(i,t){const bar=(i>>4)%4,k=i%16;
- if(k===0||k===10)tone(t,36,0.2,'sine',0.45,40);
- if(k===4||k===12)hat(t,0.18);else if(k%2===0)hat(t,0.05);
- if(k===0||k===3||k===8||k===11||k===14)tone(t,roots[bar]+(k===14?12:0),STEP*2.2,'sine',0.35);
- if(k===2||k===7||k===10)chords[bar].forEach(n=>tone(t,n,STEP*3,'triangle',0.06));
- const m=melody[bar][k];if(m){tone(t,m,STEP*5,'sine',0.14);tone(t,m+12,STEP*2,'sine',0.03);}}
+function play(i,t){const bar=(i>>4)%32,k=i%16,sec=bar>>2,calm=sec===6,hot=sec===4||sec===5,[root,ch]=CH[prog[bar]];
+ if(!calm){if(k===0||k===10||(hot&&k===6))tone(t,36,0.2,'sine',0.45,40);
+  if(k===4||k===12)hat(t,0.2);else if(k%2===0||hot)hat(t,0.04);}
+ if(k===0||k===3||k===8||k===11||k===14)tone(t,root+(k===14?12:0),STEP*2.2,'sine',0.35);
+ if(calm?k===0:(k===2||k===7||k===10))ch.forEach(n=>tone(t,n,STEP*(calm?14:3),'triangle',0.055));
+ if((sec===2||sec===3||calm)&&k%2===0)tone(t,ch[(k/2)%4]+12,STEP*1.5,'triangle',0.035);
+ if(bar%8===7&&k>=12)hat(t,0.12);
+ const m=mel[bar][k];if(m){tone(t,m,STEP*5,'sine',0.14);tone(t,m+12,STEP*2,'sine',0.03);if(hot)tone(t,m-12,STEP*4,'triangle',0.06);}}
 // 試合中の曲（150BPM・Em→C→D→B）
 const inMatch=()=>{try{return !!live&&(live.phase!=='finished'&&live.phase!=='halftime')}catch(e){return false}};
 const mRoots=[40,36,38,35],mChords=[[64,67,71],[60,64,67],[62,66,69],[59,63,66]];
@@ -5886,7 +5899,7 @@ function playMatch(i,t){const bar=(i>>4)%4,k=i%16;
  const m=mLead[bar][k];if(m)tone(t,m,0.22,'square',0.07);}
 function tick(){if(!ac||ac.state!=='running')return;
  if(next<ac.currentTime)next=ac.currentTime+0.05;
- while(next<ac.currentTime+0.25){if(inMatch()){playMatch(step,next);next+=60/150/4}else{play(step,next);next+=STEP}step=(step+1)%64;}}
+ while(next<ac.currentTime+0.25){if(inMatch()){playMatch(step,next);next+=60/150/4}else{play(step,next);next+=STEP}step=(step+1)%512;}}
 function start(){if(document.hidden)return;
  if(!ac){ac=new AC();out=ac.createGain();out.gain.value=0.35;out.connect(ac.destination);
   noise=ac.createBuffer(1,ac.sampleRate*0.1,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
