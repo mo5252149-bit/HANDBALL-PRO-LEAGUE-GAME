@@ -6622,27 +6622,9 @@ html body :is(#z#z#z#z,#game) #allPlayerRows tr::before{top:6px!important;right:
 <script>
 (()=>{
 
-/* 送付された人物シルエットを使用し、国籍別ユニフォームを重ねる */
+/* 送付された人物シルエットをそのまま使用する */
  const gxPlayerSilhouette='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGQAAABwCAYAAADopdXZAAAL10lEQVR42u2da4xcZRnH///nzM5ey3Z2djrdtqEXQAggNiagIDdTFNFQFIl88YMmAioRjZEoImiIiTcMGiVGTQ0GRWM0QYkQwRgDiCWRgEAaDRiy9LLd7mU67d5mZ87798M5uzu7tFx2zpyZ2TNPsukkPdf39z7X93KIeIUAPACVTCZ/Lo23C7yMwIyoVwC+BOEIoMMU/ydTisDlEsswPUl//qnJycljVdfzADgAwhoRxnQfC/8qALA+m7/aaHtI5iQBJCAhbFgGjxX8ZPiEzukIqOdN/GuFeAzlmVeKxWKh6j3UBvLmxAPgA0Aul+tz8r4q2lcAEJIf/r9WPItO8NtIhqcJgNsv8ReFiZFvASiFwF0byOtfmwBcf39+W6qDN4q8jrAzJIcTQHgjUdWfASRJyPlP+pXOq4vF4aNrAQrraKIcAKwfHLrFgLvMrF8StKQVtYoAVEjrkPOf6OlOXXngwIH5VvcpXp0gq69vaLCvf91vjfw8gC5JlYjvGQYIKtO87eWK2zo7M/UHAB1tICvMVH//1v6OTv9R0i4PQSxEV6zPO6hC2s6e7r7S7OzU4wBSrWq6vDpcz/Ws677bM+8ayc2HPbbewYMBqtD4/q6edf+dmzn+fKtCYbSNAmXy+XPo2zMhHIsxtF5w+GU4u2xy8uDTrejkLWrfQZ+3kZZeRRQVzf3JTtH9Kp/P98acazUVEAPgr9+4cavEaySnOgUMb2gyJVXM7PSy710faoeXVCCwCq8hlGq8GZYE3ZRkkxW+NDeDGG2wmfAkwYDz12/YfG74bJZEIB4gSpxrgvfyQaM5f1cdfGWrOPWzPUBFEJWg5tT45EzA9lYLe6MCQmDfPBz3USo1T0zPjqQCAQB0duIJEa9W5QWNVpGZpAIRABsZGRkn9BKao5YkEBNJ1pCg3G72FJZK740MfSno2abR1gYAcUHMWXnMyR1cjHYa4svhOel42tMzy8PyZAERABsbG5si8H2aZwAbkSU7kgL09Ojo6JHwHROpIQsa4U2OH75HFf9zhIqIf8BIAEnwz62WgwD1qfMIQGp2dmpvd/e6HM0uAuTH1DBBVi5XKKX06fL09DRabLCqHo1EAH4ms6MfxLUK2iOuXupIo8B7pwNzlWoDCW02beZ7pG0LZ5bEAUQAPMkVyx36UdgxWm6AKuqG8gD42eymXTTvBskvIb7yt08aIf1u6vDhMbToDBSrQy+lWXlYcmNmXmdMJmNBO5zz3I/RwhPnvDo0jM3MzEx0dfY+QuNRABfGoCU+aR6gnxfGRvdgaYopkq4hC5GOVyiMvphO6Z6qjF31fQ/BI+5Hiw3ZxgFkUVPm5tAjaT6GvMOcc+OVytwL4b1dG8gJyiiFwsirJJ4NMue6NZKCKb8cKxQKxRi0sSWBLF7bgQ8H09vr3EhSB9aA1BOIDwB+mj+Vc2NYmuVeHyGLiHceWMsBEQDv+KFDEyD+QhoRLBuohLCiqnG5MMrdjxac9hMnkMW+68vtAQSadZGWIumRtIiy6ZTkHMEr1w9uvDQE3rJQ6v3gAmCl2elXunp6/kWh5KB/CygAmAawgeTScqmaHDvThHalOwZ+WSoVZ9BiZffF3hvjfVY2DgcGNl8Acw+Q3KFgFU8tGuuT9Jz0t7Tndo+OjpZD0+i3gZxcG1kdFgNw/blNOz1pL4B0jc+0MNma8rm1UDi0v+q+LZObxGlrFxrFVTWeV5o5PtLV3XetmQ3VaLq4GN0Zr+ru7RvqXtc7Njc9PVp13aY3Y412fikA6O7tO5W0SyIYyCIAMzJH2qVw+FRXz7odvd19h2Znpw4udIJmBtOo4U2GMMLwl5ujNKGSnJyrAEgb7ZMi9w7kNj0+MLDpiiq/Ys0YjbEB97NqRzswOHQLyR9G4NRPZiZ9ACnSIDmBeETCHwvjIz+reqaFpdtKCpBlIPL5fG/F5+0CP0TyPAULz+v9LD4AL0h/AEkPwvE7k5MH964w4Q1dxRsHkOqRu3QmO3QdyDvMeBaCZdJxr7Tyg0oLveDW+Keg3/vzqfuOHTswWQXGX2tAFvc1AeANDA7dDPAzJM4Ke2gFS1tuNEJCjSFAwjl3wMRvT0wc+jmA+Sofp7UAZLGHZbObzhR1r5ntqto4gGie+VIOweS6FEDIuWdluKUwNvLk6yS1LQNk0QYPDAxshnXeBvATJHqbQCPeVABAMhV0Gt49Ob7+TmDfPGKcMFEXDckMDt1A4Js02yDnFs1Di1QvHACaGX2nxwrjPVcDL89XQWsJIASATG7jlRS+RnrvCRymKqjfDg711pYyaWnJ/WlyfOTDVVpSVyhR9NoUAJcZ3PQxoz1I8tQqP9GKMKoCEpVJO7u7p2/j7MzUQ6j3IFu09txdEgRPKrUwiJXSIbkyaTcN5DZ+NA7TGwUQBwAUzgC0UBJZS2KABIc74nDuFoFquy1btnSLOEeNKcfUWzxJotk7stn8pVgqUDYtEBwvuTMJbg733jOsPRFACLg1jrJGzeebc+8KJzH4WJviSc6B3lXhuH3dfInV3nMAkBdj7YsYbJJ6ZzNriAOQhvRuxLswp1G+xDfarkxu4wfqpSVW47nKZod2kNweVk5tjWsJQ7vwg6GhoZ56VDtqBQJH7gyWAqxZ/7HsnQMt8c6cLevr9dCS2nu0dMEyf5IIKM432JcyuaGLEQwvWDMACRIkamfIggkBEsy1J4zC/b35/AZEuJ1hrUA6KG6vhy1tAdNVIW1busKPRJks1qRqGzZsGBAwGDr0JAGpDvvPj9Jk1wRkHh15En0J1JCFMJgAP5jL5fpCB8+GArGKf3o4i8NPoHYQkDPjUAXexVEFSVbj2WcvRubJFBeMw+u0qKxEbUDE8xaKJ0iwmCyy97faeGB7wkLekxE5teFAtmzZ0k1gMKEOvar9BIhXVaUCbAiQ6Wk/JyAbhrzJ1Q3Jp9m5mWz+VkSwafOqTzZTnkhsyLuylOLMvO8ODg69EzUuPF01EGccALlmvo5WYynFAYQvfbbWMsrq1ctpG5fsZtLFkxwI7s5kdvQjKDgyViAk397msExLfJrlmCq9bwFSvBoiXNL2H69tFMndjBosh63+1phtA1hptuSMvDybzb83diAwfUNtDTlBPwUceXsttm+1khoYHHqO5Dl1Wh/YylB8nzy/OHbouThLJxVBfw+/HtyOtKriT5IpT7oxXpMV9IUXE5+FnDh7B6DrYwci2MF2cfFkboADsQOhw3gkmraGHXy8Jgs66JwrYQ19YD56TYkRSOGU9BEQ483yEbA14YBqOnt4uALgeLsZmwMIAVQolNrN2BxAtG5w8xkgz2rA9hhtICeSDudfSFonIpqT1JYagGQyO/pl/LKQiGUIzQ/klFP8EqFiWy2aBMjw8PCcxEfbtawm8iEkNrazjyYBks1m10m4Am0f0hxAxI4vmPE0xffRrzaQ1wUifFwRrhxqSyCr3peE5Nugdum9iTREc+3oqomAEDwefnLCbzfjMvERTJSLexqQ+4mkl0nWfVOvFhIF30axFBc2CH7LHb0GyefzvWXfHiC5O4y2vATDcABNcA9CGCa4e3JiZEecQNIA5jOZTRdZCv9I+FQgnzTPOXdPYWLkiwDQ39+/vlgsHo0zU/cB0IydSTdTAD3Jn3CV9F1hm6ZXA6NWIAQg0Z0XKppLrnYQEu8tFoePhm06j0aMqYfh77aEa4gnCQY9hOWTPdQQICDTCTdXlDRq5v8HEXxaKQInzCTnIT5Jkdo7NjY2hQj29Y0AiF5MMBACoGC/iSKNqBWIwj7yQvgzaTmIA+DJuVFT6eGqyLNhQBwAqNMdCutaSZu96MJk/NcTExPHERRqa37/mneh1mz6GDrKswA6EwRECHeWg7SnuoM2HIjnTflS2gX79oonN6N6C4WCOhy7qL+RXJskIec/MTl5eB8i3II8AiCeqzjulzQPQoTK0IrPOhAmoROEIHDhX1Lz0GvsLkV0QmErLZ7jfIrlla0kqiv8xP3yY8FK2KZuoW1FpSF6i8cFdxOB+cXjlp6iQ2Jq+bHh+wGVYAmI3Vdl+iMB8n/B+e9m4pH2owAAAABJRU5ErkJggg==';
- window.gxPortrait=(nat,seed)=>{
-  seed=Math.abs(Math.floor(Number(seed)||0));
-  const flag=window.gxFlag?window.gxFlag(nat):'';
-  const inner=flag.startsWith('<svg')?flag.replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,''):'<rect width="30" height="20" fill="#65758b"/>';
-  const id='gxshirt'+String(nat||'xx').replace(/[^a-z0-9]/gi,'')+seed;
-  /* 胴体だけをユニフォームで覆い、頭・髪・輪郭は元画像のまま残す */
-  const shirt='M25 48 Q31 42 40 39 L48 39 Q57 40 67 48 L76 56 Q81 64 82 79 L84 106 L76 112 L22 112 L17 103 L18 78 Q18 60 25 48 Z';
-  return `
-   <image href="${gxPlayerSilhouette}" x="0" y="0" width="100" height="112" preserveAspectRatio="none"/>
-   <defs>
-    <clipPath id="${id}"><path d="${shirt}"/></clipPath>
-   </defs>
-   <g clip-path="url(#${id})">
-    <svg x="0" y="0" width="100" height="112" viewBox="0 0 30 20" preserveAspectRatio="none">${inner}</svg>
-    <path d="${shirt}" fill="none" stroke="#ffffff" stroke-opacity=".75" stroke-width="1.1"/>
-    <path d="M39 40 Q50 49 61 40" fill="none" stroke="#101827" stroke-width="2.4"/>
-    <path d="M47 44 L50 48 L53 44" fill="none" stroke="#ffffff" stroke-width="1.1"/>
-   </g>`;
- };
+ window.gxPortrait=()=>`<image href="${gxPlayerSilhouette}" x="0" y="0" width="100" height="112" preserveAspectRatio="none"/>`;
  const cache={};
  const art=(n,id)=>cache[n+id]||(cache[n+id]=`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 112">${window.gxPortrait(n,id)}</svg>`)}")`);
  let wait=false;
@@ -6651,7 +6633,8 @@ html body :is(#z#z#z#z,#game) #allPlayerRows tr::before{top:6px!important;right:
  paint();
 })();
 </script>
-<style>/* 上部の所持金・次の対戦などはHOMEだけ表示 */
-html body #game:has(> #home.hidden) > .topline{display:none!important}</style>
+<style>/* 上部の所持金・次の対戦・ランクはHOMEだけ表示 */
+html body #game:has(> #home.hidden) > .topline,
+html body #game:has(> #home.hidden) > #rankBar{display:none!important}</style>
 </body>
 </html>
