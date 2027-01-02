@@ -5056,7 +5056,7 @@ function html(club,p){
  const s=p.show,n=p.w+p.d+p.l,cells=[];
  if(s.rec)cells.push([p.w,'勝'],[p.d,'分'],[p.l,'負']);
  if(s.rate)cells.push([n?Math.round(p.w/n*100)+'%':'-','勝率']);
- return `<div class="pf pf${p.r}${window.SHOP?.FR[p.f]?' pfx':''}" style="--c:${rankColors[p.r]};--fr:${window.SHOP?.FR[p.f]?.[1]||'#fff,#fff'}"><div class="top">${rankBadge(p.r,72)}<div class="who"><div class="club${window.SHOP?.NC[p.c]?.[1]==='rainbow'?' rainbow':''}" style="color:${window.SHOP?.NC[p.c]?.[1]==='rainbow'?'transparent':window.SHOP?.NC[p.c]?.[1]||'#fff'}">${esc(club)}</div>${window.SHOP?.TI[p.t]?`<div class="ttl">《${window.SHOP.TI[p.t][0]}》</div>`:''}<div class="rn">${nameOf(p.r)}</div>${s.bp?`<div class="bp">${p.bp} BP</div>`:''}</div></div>
+ return `<div class="pf pf${p.r}${window.SHOP?.FR[p.f]?' pfx':''}" style="--c:${rankColors[p.r]};--fr:${window.SHOP?.FR[p.f]?.[1]||'#fff,#fff'};--in:${window.SHOP?.FR[p.f]?.[3]||rankColors[p.r]}"><div class="top">${rankBadge(p.r,72)}<div class="who"><div class="club${window.SHOP?.NC[p.c]?.[1]==='rainbow'?' rainbow':''}" style="color:${window.SHOP?.NC[p.c]?.[1]==='rainbow'?'transparent':window.SHOP?.NC[p.c]?.[1]||'#fff'}">${esc(club)}</div>${window.SHOP?.TI[p.t]?`<div class="ttl">《${window.SHOP.TI[p.t][0]}》</div>`:''}<div class="rn">${nameOf(p.r)}</div>${s.bp?`<div class="bp">${p.bp} BP</div>`:''}</div></div>
  ${cells.length?`<div class="g">${cells.map(c=>`<div><b>${c[0]}</b>${c[1]}</div>`).join('')}</div>`:''}
  ${s.ace&&p.ace?`<div class="line">⭐ ${esc(p.ace)}</div>`:''}${s.div?`<div class="line">${esc(p.div)}</div>`:''}</div>`;
 }
@@ -6264,7 +6264,7 @@ html body #soCard .checks label:has(input:checked){background:#3b82f633;border-c
 <script>
 (()=>{
 const TI=[['期待の新星',30000],['点取り屋',80000],['守護神',80000],['速攻王',200000],['コートの支配者',500000],['大富豪',1000000],['生ける伝説',3000000],['無敗の帝王',5000000],['ハンドボールの神',10000000],['世界の頂点',30000000]],
-FR=[['炎','#ff2200,#ffae00,#ff2200',100000],['氷','#7de8ff,#ffffff,#2f80ed',100000],['雷','#fff200,#ffffff,#8a2bff',150000],['桜','#ff8fc7,#ffe3f1,#ff5fa2',150000],['深海','#00ffd5,#0055ff,#001a66',200000],['毒','#aaff00,#3b0066,#aaff00',200000],['黄金','#8a6400,#ffe566,#fff,#ffb300,#8a6400',500000],['ダイヤ','#fff,#9fe8ff,#fff,#d9b8ff,#fff',800000],['銀河','#0b0033,#7b2cff,#ff4dd2,#00d4ff,#0b0033',1500000],['皇帝','#000,#ff003c,#ffd700,#ff003c,#000',5000000]],
+FR=[['炎','#ff2200,#ffae00,#ff2200',100000,'#e0430a'],['氷','#7de8ff,#ffffff,#2f80ed',100000,'#1f9bd1'],['雷','#fff200,#ffffff,#8a2bff',150000,'#7a2be0'],['桜','#ff8fc7,#ffe3f1,#ff5fa2',150000,'#e0558f'],['深海','#00ffd5,#0055ff,#001a66',200000,'#0560a8'],['毒','#aaff00,#3b0066,#aaff00',200000,'#5f9400'],['黄金','#8a6400,#ffe566,#fff,#ffb300,#8a6400',500000,'#b8860b'],['ダイヤ','#fff,#9fe8ff,#fff,#d9b8ff,#fff',800000,'#5f8fd0'],['銀河','#0b0033,#7b2cff,#ff4dd2,#00d4ff,#0b0033',1500000,'#4b1fa8'],['皇帝','#000,#ff003c,#ffd700,#ff003c,#000',5000000,'#a80028']],
 NC=[['赤','#ff5b6e',20000],['青','#5bb8ff',20000],['緑','#5dffa0',20000],['金','#ffd700',20000],['虹色','rainbow',20000]];
 window.SHOP={TI,NC,FR};
 const NAMES=['レオン・ハルト','マテオ・ルイス','ニルス・エク','藤堂 蓮','アダム・コヴァチ','ユーゴ・マルタン','久世 大和','エミル・ダール','ラウル・ベガ','オスカー・リンド','真壁 颯','イヴォ・マリッチ'],POS=['GK','LW','LB','CB','RB','RW','PV'];
@@ -6349,6 +6349,22 @@ html body #soPlate[data-r="9"] .nm,html body .pf.pf9 .rn{width:fit-content}
 <style>
 @keyframes frMove{from{background-position:0 0,0 0}to{background-position:0 0,300% 0}}
 html body .pf.pf.pfx{border:6px solid transparent!important;background:linear-gradient(160deg,#241c4d,#0d1030) padding-box,linear-gradient(90deg,var(--fr),var(--fr)) border-box 0 0/300% 100%!important;box-shadow:0 0 24px #ffffff66!important;animation:frMove 4s linear infinite!important}
+</style>
+<style>
+/* カードの中にも色を入れる */
+html body .pf.pf.pf9:not(.pfx){background:linear-gradient(140deg,#b0205a,#b86a00 25%,#1f7a46 50%,#1763a8 75%,#6a2bb0) padding-box,linear-gradient(90deg,#ff4d6d,#ff9f1c,#ffe600,#3cff8f,#35c8ff,#a66bff,#ff4d9d) border-box!important}
+html body .pf.pf.pfx{background:linear-gradient(150deg,var(--in),color-mix(in srgb,var(--in) 35%,#0b0f28) 50%,color-mix(in srgb,var(--in) 80%,#0b0f28)) padding-box,linear-gradient(90deg,var(--fr),var(--fr)) border-box 0 0/300% 100%!important}
+</style>
+<style>
+/* THE ONE のランク画面も虹色に輝かせる */
+@keyframes rbFlow{to{background-position:200% 0}}
+html body #online .rankhero[data-r="9"] .rk-bar i,html body #online .rankhero[data-r="9"] .pos .track i:nth-child(10){background:linear-gradient(90deg,#ff4d6d,#ff9f1c,#ffe600,#3cff8f,#35c8ff,#a66bff,#ff4d9d),linear-gradient(90deg,#ff4d6d,#ff9f1c,#ffe600,#3cff8f,#35c8ff,#a66bff,#ff4d9d)!important;background:repeating-linear-gradient(90deg,#ff4d6d,#ff9f1c,#ffe600,#3cff8f,#35c8ff,#a66bff,#ff4d6d 100%)!important;background-size:200% 100%!important;box-shadow:0 0 16px #c78bff!important;animation:rbFlow 2s linear infinite!important}
+html body #online .rankhero[data-r="9"] .rk-bp,html body #rankBar[data-r="9"] .bp{background:linear-gradient(90deg,#ff4d6d,#ff9f1c,#ffe600,#3cff8f,#35c8ff,#a66bff,#ff4d9d);-webkit-background-clip:text;background-clip:text;color:transparent;width:fit-content;margin-left:auto;margin-right:auto}
+html body #online .rankhero[data-r="9"] .rk-bp small,html body #rankBar[data-r="9"] .bp small{color:transparent}
+html body #online .rankhero[data-r="9"] .pos .pin,html body #online .rankhero[data-r="9"] .pos .dot{box-shadow:0 0 18px #d68bff!important;animation:rbHue 3s linear infinite}
+html body #online .rankhero[data-r="9"] .pos .dot{border-color:#ff4d9d!important}
+html body #online .rankhero[data-r="9"] .rk-hero .rk-badge{animation:rbGlow 3s linear infinite}
+@keyframes rbGlow{0%,100%{filter:drop-shadow(0 0 16px #ff4d6d)}33%{filter:drop-shadow(0 0 22px #3cff8f)}66%{filter:drop-shadow(0 0 22px #35c8ff)}}
 </style>
 </body>
 </html>
