@@ -3911,7 +3911,7 @@ function cwcLabels(){
 }
 function playCwc(watched){
  const k=S.cwc;if(!k||k.champ)return;const cur=k.rounds[k.rounds.length-1];
- cur.forEach((m,i)=>{if(watched&&watched.idx===i){m.x=watched.x;m.y=watched.y;if(m.x===m.y){Math.random()<.5?m.x++:m.y++;m.so=true;}m.w=m.x>m.y?m.a:m.b;return;}const d=(m.a.r-m.b.r)*.65;m.x=Math.round(28+d/2+rnd(-4,4));m.y=Math.round(28-d/2+rnd(-4,4));if(m.x===m.y){Math.random()<.5?m.x++:m.y++;m.so=true;}m.w=m.x>m.y?m.a:m.b;});
+ cur.forEach((m,i)=>{if(watched&&watched.idx===i){m.x=watched.x;m.y=watched.y;if(m.x===m.y){Math.random()<.5?m.x++:m.y++;m.so=true;}m.w=m.x>m.y?m.a:m.b;return;}const d=Math.max(-14,Math.min(14,(m.a.r-m.b.r)*.65));m.x=Math.round(28+d/2+rnd(-4,4));m.y=Math.round(28-d/2+rnd(-4,4));if(m.x===m.y){Math.random()<.5?m.x++:m.y++;m.so=true;}m.w=m.x>m.y?m.a:m.b;});
  if(cur.length===1){k.champ=cur[0].w;addNews('award','クラブ世界選手権',`🏆 <b>${k.champ.name}</b> がクラブ世界一！`);if(k.champ.own){S.money+=50000;S.cwcTitles=(S.cwcTitles||0)+1;}}
  else{const n=[];for(let i=0;i<cur.length;i+=2)n.push({a:cur[i].w,b:cur[i+1].w});k.rounds.push(n);}
  save();renderCwc();
