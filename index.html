@@ -6366,5 +6366,15 @@ html body #online .rankhero[data-r="9"] .pos .dot{border-color:#ff4d9d!important
 html body #online .rankhero[data-r="9"] .rk-hero .rk-badge{animation:rbGlow 3s linear infinite}
 @keyframes rbGlow{0%,100%{filter:drop-shadow(0 0 16px #ff4d6d)}33%{filter:drop-shadow(0 0 22px #3cff8f)}66%{filter:drop-shadow(0 0 22px #35c8ff)}}
 </style>
+<style>
+/* ランク一覧のTHE ONE：上の大きなエンブレムと同じ金色＋虹色の光 */
+html body #online .rankhero[data-r="9"] .pos .marks>:nth-child(10),html body .pos .marks>:nth-child(10){animation:oneShine 2s linear infinite!important;filter:none!important}
+html body .pos .marks>:nth-child(10) .rk-badge{animation:rbGlow 3s linear infinite!important}
+</style>
+<style>
+/* THE ONEのプロフィールカード：虹色が流れる */
+@keyframes pfRainbow{from{background-position:0 0,0 0}to{background-position:200% 0,200% 0}}
+html body .pf.pf.pf.pf9:not(.pfx){background:linear-gradient(90deg,#b0205a,#b86a00,#8a7a00,#1f7a46,#1763a8,#6a2bb0,#b0205a) padding-box 0 0/200% 100% repeat,linear-gradient(90deg,#ff4d6d,#ff9f1c,#ffe600,#3cff8f,#35c8ff,#a66bff,#ff4d6d) border-box 0 0/200% 100% repeat!important;animation:pfRainbow 3s linear infinite!important}
+</style>
 </body>
 </html>
