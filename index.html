@@ -6814,12 +6814,7 @@ html body :is(#z#z#z#z,#game) #allPlayerRows tr td:nth-child(7){z-index:2;text-s
 /* ポジションは左下の角 */
 html body :is(#z#z#z#z,#game) #allPlayerRows tr td:nth-child(2){position:absolute!important;top:auto!important;bottom:6px!important;left:6px!important;z-index:4}
 /* スペシャル2名のエフェクト */
-.gx-fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3;border-radius:inherit}
-.gx-fx::before{content:'';position:absolute;top:-20%;bottom:-20%;width:35%;left:-60%;background:linear-gradient(90deg,transparent,#fff6,transparent);transform:skewX(-20deg);animation:gxSweep 2.8s ease-in-out infinite}
-.gx-fx b{position:absolute;bottom:-14px;font-size:12px;color:#ffe27a;text-shadow:0 0 6px #ffb800,0 0 12px #ffb800;animation:gxRise 3s linear infinite;opacity:0}
-[data-legend="jackson"] .gx-fx b{color:#e9d5ff;text-shadow:0 0 6px #a855f7,0 0 14px #a855f7}
-@keyframes gxSweep{0%{left:-60%}60%,100%{left:140%}}
-@keyframes gxRise{0%{transform:translateY(0) scale(.5) rotate(0);opacity:0}15%{opacity:1}100%{transform:translateY(-280px) scale(1.2) rotate(180deg);opacity:0}}
+.gx-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;border-radius:inherit;mix-blend-mode:screen}
 @media(prefers-reduced-motion:reduce){.gx-fx{display:none}}
 </style>
 <script id="gx-tall-cards-js">
@@ -6827,9 +6822,7 @@ html body :is(#z#z#z#z,#game) #allPlayerRows tr td:nth-child(2){position:absolut
  const root=document.getElementById('allPlayerRows');if(!root)return;
  const run=()=>root.querySelectorAll('tr').forEach(r=>{
   if(r.dataset.legend){
-   if(!r.querySelector(':scope>.gx-fx')){const f=document.createElement('i');f.className='gx-fx';
-    for(let i=0;i<10;i++){const s=document.createElement('b');s.textContent=i%3?'✦':'★';s.style.left=(i*37%90+3)+'%';s.style.animationDelay=(-i*.31)+'s';f.appendChild(s);}
-    r.appendChild(f);}
+   if(!r.querySelector(':scope>.gx-fx')){const c=document.createElement('canvas');c.className='gx-fx';r.appendChild(c);}
    return;}
   const m=r.querySelector('a[onclick]')?.getAttribute('onclick').match(/openPlayerModal\(([^)]+)\)/);
   const p=m&&playerById(Number(m[1]));if(!p||!window.gxFlag)return;
@@ -6838,8 +6831,41 @@ html body :is(#z#z#z#z,#game) #allPlayerRows tr td:nth-child(2){position:absolut
   const v='url("data:image/svg+xml,'+encodeURIComponent(s)+'")';
   if(r.style.getPropertyValue('--fl')!==v)r.style.setProperty('--fl',v);
  });
+ const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const rnd=(a,b)=>a+Math.random()*(b-a);
+ const bolt=(g,x1,y1,x2,y2,col)=>{const pts=[[x1,y1]];for(let i=1;i<9;i++)pts.push([x1+(x2-x1)*i/9+rnd(-11,11),y1+(y2-y1)*i/9+rnd(-9,9)]);pts.push([x2,y2]);
+  for(const[lw,c]of[[7,col+'55'],[3,col],[1.2,'#fff']]){g.strokeStyle=c;g.lineWidth=lw;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.stroke();}};
+ const draw=t=>{
+  requestAnimationFrame(draw);
+  root.querySelectorAll('canvas.gx-fx').forEach(c=>{
+   const W=c.clientWidth,H=c.clientHeight;if(!W)return;
+   if(c.width!==W||c.height!==H){c.width=W;c.height=H;c.P=null;}
+   const gold=c.parentNode.dataset.legend==='aleix',col=gold?'#ffc400':'#b44cff',sub=gold?'#2fa8ff':'#ff3df0';
+   const g=c.getContext('2d');g.clearRect(0,0,W,H);g.globalCompositeOperation='lighter';
+   /* 回転する放射光 */
+   g.save();g.translate(W/2,H*.35);g.rotate(t/1800);
+   for(let i=0;i<12;i++){g.rotate(Math.PI/6);g.fillStyle=(i%2?col:sub)+'30';g.beginPath();g.moveTo(0,0);g.lineTo(H,-22);g.lineTo(H,22);g.fill();}
+   g.restore();
+   /* 下から燃え上がるオーラ */
+   c.P=c.P||Array.from({length:60},()=>({x:rnd(0,1),y:rnd(0,1),r:rnd(7,18),v:rnd(.4,1)}));
+   c.P.forEach((p,i)=>{
+    const life=(p.y+t*p.v/2200)%1,side=i%2?1:0;
+    const x=(side?W:0)+(side?-1:1)*p.x*W*.28+Math.sin(t/180+i)*5,y=H-life*H,r=p.r*(1.2-life);
+    const f=g.createRadialGradient(x,y,0,x,y,r);f.addColorStop(0,(i%3?col:sub)+'cc');f.addColorStop(1,col+'00');
+    g.fillStyle=f;g.beginPath();g.arc(x,y,r,0,7);g.fill();
+   });
+   /* 稲妻 */
+   if(!c.next||t>c.next){c.next=t+450;c.seed=[rnd(0,H*.5),rnd(H*.4,H),rnd(0,H*.5),rnd(H*.4,H)];}
+   if(c.next-t>170){const q=c.seed;bolt(g,2,q[0],W*.22,q[1],col);bolt(g,W-2,q[2],W*.78,q[3],sub);}
+   /* 走る光の枠 */
+   const k=g.createConicGradient?g.createConicGradient(t/300,W/2,H/2):null;
+   if(k){[[0,col],[.15,'#ffffff'],[.3,col+'22'],[.5,sub],[.65,'#ffffff'],[.8,sub+'22'],[1,col]].forEach(v=>k.addColorStop(...v));}
+   g.strokeStyle=k||col;g.lineWidth=9;g.strokeRect(2,2,W-4,H-4);
+  });
+  };
  let w=false;new MutationObserver(()=>{if(!w){w=true;requestAnimationFrame(()=>{w=false;run();});}}).observe(root,{childList:true,subtree:true});
  run();
+ if(!still)requestAnimationFrame(draw);
 })();
 </script>
 </body>
