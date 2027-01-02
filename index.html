@@ -7334,5 +7334,18 @@ const np=nyPlay;
 nyPlay=res=>{add(res.map(x=>{const r=find(x.tier,x.name||'');return r&&{...r,ovr:x.rating};}));np(res);};
 })();
 </script>
+<script id="gx-tap-sound">
+/* ボタンを押した時の音 */
+(()=>{
+let last=0;
+document.addEventListener('click',e=>{
+ if(!e.isTrusted)return;
+ const b=e.target.closest?.('button,summary,[onclick],[role=button],nav a');
+ if(!b||b.disabled||b.closest('#gx,#ny,#goat,#frx,#gzc,#omen')||Date.now()-last<60)return;
+ last=Date.now();
+ playTone(880,.06,'triangle',.07,0,1320);playTone(1760,.05,'sine',.03,.04);
+},true);
+})();
+</script>
 </body>
 </html>
