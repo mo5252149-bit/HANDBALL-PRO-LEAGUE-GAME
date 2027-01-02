@@ -589,7 +589,7 @@ html,body,body *{touch-action:manipulation}
 }
 
 </style>
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 </head>
 <body>
 <div id="derbyCutin" class="derby-cutin hidden" onclick="this.classList.add('hidden')">
@@ -6230,26 +6230,44 @@ async function db(path,method='GET',body){const r=await fetch(`${DB}/${path}.jso
 const box=document.createElement('div');box.id='frd';box.style.cssText='display:none;position:fixed;inset:0;z-index:10000;overflow:auto;background:#080b1cf7;color:#fff;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 40px';
 document.body.appendChild(box);
 const fail=()=>alert('通信できませんでした。Firebaseの設定を確認してください');
-async function draw(){box.style.display='block';box.innerHTML='<p>読み込み中…</p><button id="fx">閉じる</button>';q('fx').onclick=()=>box.style.display='none';
- try{await login();const pub=await publish().then(()=>typeof S!=='undefined'&&S?'✅ あなたのカードは公開されています':'クラブを作成するとカードが公開されます').catch(()=>'⚠️ カードを公開できませんでした。Firebaseのルールを確認してください');const list=Object.entries(await db('friends/'+me.uid)||{});
+const saved=()=>{try{return JSON.parse(localStorage.getItem('hbFriendList'))||[];}catch(e){return [];}};
+function render(list,pub){
   const reqs=list.filter(([,f])=>f.s==='req'),pals=list.filter(([,f])=>f.s!=='req'),card=(t,h)=>`<section class="fcd"><h4>${t}</h4>${h}</section>`;
-  const person=([u,f])=>`<div class="fp"><span class="av">${esc(f.name).slice(0,1)||'?'}</span><b>${esc(f.name)||'名無し'}</b>${f.s!=='req'?`<button data-card="${esc(u)}">カード</button>`:''}${f.s==='req'?`<button class="ok" data-ok="${esc(u)}">承認</button>`:''}<button class="no" data-del="${esc(u)}">${f.s==='req'?'断る':'削除'}</button></div>`;
+  const person=([u,f])=>`<div class="fp"><span class="av">${esc(f.name).slice(0,1)||'?'}</span><b>${esc(f.name)||'名無し'}${f.s!=='req'?`<small class="pres" data-p="${esc(u)}"></small>`:''}</b>${f.s!=='req'?`<button data-card="${esc(u)}">カード</button>`:''}${f.s==='req'?`<button class="ok" data-ok="${esc(u)}">承認</button>`:''}<button class="no" data-del="${esc(u)}">${f.s==='req'?'断る':'削除'}</button></div>`;
+  const typed=q('fc')?.value||'';
   box.innerHTML=`<div class="fin"><div class="fhd"><h3>👥 フレンド</h3><button id="fx">閉じる</button></div>`
-  +card('あなたのコード',`<div class="fcode">${me.code}</div><button id="fcp">コードをコピー</button>`)
-  +`<p style="font-size:13px">${pub}</p>`+card('あなたの名前',`<input id="fn" maxlength="12" placeholder="名前を入力" value="${esc(me.name)}">`)
+  +card('あなたのコード',`<div class="fcode">${me?.code||'--------'}</div><button id="fcp">コードをコピー</button>`)
+  +`<p style="font-size:13px">${pub}</p>`+card('あなたの名前',`<input id="fn" maxlength="12" placeholder="名前を入力" value="${esc(me?.name||'')}">`)
   +card('フレンドを追加',`<input id="fc" maxlength="8" placeholder="相手のコード（8文字）"><button class="gold" id="fs">申請する</button>`)
   +card(`届いた申請（${reqs.length}）`,reqs.map(person).join('')||'<p>申請はありません</p>')
   +card(`フレンド一覧（${pals.length}）`,pals.map(person).join('')||'<p>まだいません</p>')+'</div>';
   q('fcp').onclick=()=>navigator.clipboard?.writeText(me.code).then(()=>q('fcp').textContent='コピーしました').catch(()=>alert(me.code));
-  q('fx').onclick=()=>box.style.display='none';q('fn').onchange=e=>{me.name=esc(e.target.value).trim();keep();};
-  q('fs').onclick=async()=>{const c=q('fc').value.trim().toUpperCase();if(!me.name)return alert('あなたの名前を入力してください');if(!/^[A-Z0-9]{8}$/.test(c)||c===me.code)return alert('相手のコードを確認してください');
+  q('fx').onclick=()=>box.style.display='none';q('fn').onchange=e=>{if(!me)return;me.name=esc(e.target.value).trim();keep();};
+  q('fs').onclick=async()=>{const c=q('fc').value.trim().toUpperCase();if(!me?.code)return alert('通信中です。少し待ってからもう一度押してください');if(!me.name)return alert('あなたの名前を入力してください');if(!/^[A-Z0-9]{8}$/.test(c)||c===me.code)return alert('相手のコードを確認してください');
    try{const u=await db('codes/'+c);if(!u)return alert('そのコードは見つかりません');await db(`friends/${u}/${me.uid}`,'PUT',{s:'req',name:me.name});alert('申請しました。相手の承認を待ってください');}catch(e){alert('申請できません（申請済みか、フレンドです）');}};
-  box.querySelectorAll('[data-ok],[data-del]').forEach(b=>b.onclick=async()=>{const u=b.dataset.ok||b.dataset.del,ok=!!b.dataset.ok;if(ok&&!me.name)return alert('あなたの名前を入力してください');
+  box.querySelectorAll('[data-ok],[data-del]').forEach(b=>b.onclick=async()=>{const u=b.dataset.ok||b.dataset.del,ok=!!b.dataset.ok;if(!me)return;if(ok&&!me.name)return alert('あなたの名前を入力してください');
    const other=list.find(x=>x[0]===u)[1];
    try{await db('','PATCH',{[`friends/${me.uid}/${u}`]:ok?{s:'ok',name:other.name}:null,[`friends/${u}/${me.uid}`]:ok?{s:'ok',name:me.name}:null});draw();}catch(e){fail();}});
- }catch(e){fail();}}
+ 
+  if(typed)q('fc').value=typed;paintPres();}
+let shown='';
+async function draw(){box.style.display='block';const old=saved();shown=JSON.stringify(old);render(old,'');
+ try{await login();const pub=await publish().then(()=>typeof S!=='undefined'&&S?'✅ あなたのカードは公開されています':'クラブを作成するとカードが公開されます').catch(()=>'⚠️ カードを公開できませんでした。Firebaseのルールを確認してください');
+  const list=Object.entries(await db('friends/'+me.uid)||{});try{localStorage.setItem('hbFriendList',JSON.stringify(list));}catch(e){}
+  if(box.style.display==='none')return;shown=JSON.stringify(list);const focus=document.activeElement?.id;render(list,pub);if(focus&&q(focus))q(focus).focus();checkPres();
+ }catch(e){if(q('fst'))return;box.querySelector('.fhd')?.insertAdjacentHTML('afterend','<p id="fst" style="font-size:13px">⚠️ 通信できないため、前回の内容を表示しています</p>');}}
+/* オンライン表示：ゲームを開いている間は30秒ごとに時刻を記録し、75秒以内ならオンライン */
+const pres={};let skew=0,tokenAt=0;
+const paintPres=()=>box.querySelectorAll('.pres').forEach(e=>{const t=pres[e.dataset.p];
+ const on=t>0&&Date.now()+skew-t<75000;e.textContent=t===undefined?'… 確認中':on?'● オンライン':'● オフライン';e.style.cssText='display:block;font-size:11px;font-weight:700;color:'+(on?'#3dff9a':'#8b93a7');});
+async function checkPres(){if(box.style.display==='none'||!token)return;
+ await Promise.all([...box.querySelectorAll('.pres')].map(async e=>{try{pres[e.dataset.p]=Number(await db('profiles/'+e.dataset.p+'/prof/seen'))||0;}catch(x){}}));paintPres();}
+async function beat(){if(!me||document.hidden)return;try{if(!token||Date.now()-tokenAt>2700000){await login();tokenAt=Date.now();}await publish();}catch(e){token='';}}
+setInterval(beat,30000);setInterval(checkPres,15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){beat();checkPres();}else if(me&&token&&typeof S!=='undefined'&&S)
+ fetch(`${DB}/profiles/${me.uid}/prof/seen.json?auth=${token}`,{method:'PUT',body:'0',keepalive:true}).catch(()=>{});});
 window.openFriends=draw;
-async function publish(){if(typeof S==='undefined'||!S||!me)return;const prof=showoff.profile();await db('profiles/'+me.uid,'PUT',{club:clubById(0).name,prof});}
+async function publish(){if(typeof S==='undefined'||!S||!me)return;const prof={...showoff.profile(),seen:{'.sv':'timestamp'}};const r=await db('profiles/'+me.uid,'PUT',{club:clubById(0).name,prof});if(r?.prof?.seen)skew=r.prof.seen-Date.now();}
 async function showCard(u){try{const d=await db('profiles/'+u);if(!d)return alert('相手がまだカードを公開していません。相手にフレンド画面を開いてもらってください');
  const el=document.createElement('div');el.className='fview';el.innerHTML=`<div>${showoff.view(esc(d.club),showoff.clean(d.prof,Number(d.prof?.bp)||0))}<button class="gold">閉じる</button></div>`;el.querySelector('button').onclick=()=>el.remove();box.appendChild(el);}catch(e){alert('カードを読み込めませんでした。Firebaseのルールを確認してください');}}
 box.addEventListener('click',e=>{const u=e.target.dataset?.card;if(u)showCard(u);});
