@@ -1834,7 +1834,7 @@ function boxOf(id){S.boxes=S.boxes||{};return S.boxes[id]=S.boxes[id]||boxNew(id
 function boxLeft(id){return Object.values(boxOf(id)).reduce((a,n)=>a+n,0);}
 function boxCap(id,count){const n=Math.min(count,boxLeft(id));if(!n)alert('ボックスが空です。リセットしてください。');return n;}
 function boxDraw(id,only){const b=boxOf(id);let keys=Object.keys(b).filter(k=>b[k]>0&&(!only||only.includes(k)));if(!keys.length)keys=Object.keys(b).filter(k=>b[k]>0);let x=Math.random()*keys.reduce((a,k)=>a+b[k],0),t=keys[keys.length-1];for(const k of keys){x-=b[k];if(x<0){t=k;break;}}b[t]--;return t;}
-function boxReset(id){if(!ensureSafeState()||!confirm('ボックスを300に戻しますか？'))return;S.boxes[id]=boxNew(id);save();renderBoxes();}
+function boxReset(id){if(!ensureSafeState()||!confirm('ボックスを300に戻しますか？'))return;S.boxes[id]=boxNew(id);window.gxClear?.();save();renderBoxes();}
 function renderBoxes(){if(!S)return;Object.keys(BOX_RATES).forEach(id=>{const body=document.querySelector(`#gacha .gtab[data-g="${id}"] .gx-body`)||document.querySelector(`#gacha .gtab[data-g="${id}"]`);if(!body)return;let d=body.querySelector('.boxinfo');if(!d){d=document.createElement('div');d.className='boxinfo notice';d.innerHTML=`<p class="small"></p><button onclick="boxReset('${id}')">🔄 ボックスをリセット</button>`;const a=body.querySelector('.gx-pulls');a?a.after(d):body.appendChild(d);}const b=boxOf(id),names={R:'通常',COMMON:'通常',RARE:'SR',SUPER:'SSR',ULTIMATE:'UR'};d.querySelector('p').textContent=`ボックス残り ${boxLeft(id)}/300　`+Object.entries(b).map(([t,n])=>`${names[t]||t}:${n}`).join('　');});}
 document.addEventListener('click',()=>setTimeout(()=>{if(!$('gacha').classList.contains('hidden'))renderBoxes();}),true);
 function pullRisingGacha(count){
@@ -4443,7 +4443,7 @@ function nyPull(n){
   ensureAudio();if(!gemPay(cost))return;
   nyDone(Array.from({length:n},()=>nyGrant(NY_HITS[box.splice(Math.floor(Math.random()*box.length),1)[0]])));
 }
-function nyReset(){if(!ensureSafeState()||!confirm('ボックスを300に戻しますか？'))return;S.nyBox=null;nyBox();save();nyRender();}
+function nyReset(){if(!ensureSafeState()||!confirm('ボックスを300に戻しますか？'))return;S.nyBox=null;window.gxClear?.();nyBox();save();nyRender();}
 function nyPlay(res){
   $('ny')?.remove();const el=document.createElement('div');el.id='ny';document.body.appendChild(el);
   let i=0,timers=[],done=false,t0=0;
@@ -4955,7 +4955,9 @@ for(const [id,name] of Object.entries({ny:'HAPPY NEW YEAR 2027',god:'HANDBALL GO
 <script>
 // ===== 当たり一覧の統一／レア度の色／10連の被り防止 =====
 const batch=new Set(),bkey=x=>x.name.split(' ')[0];
-function pickNew(list){const f=list.filter(x=>!batch.has(bkey(x))),a=f.length?f:list,x=a[Math.floor(Math.random()*a.length)];if(x)batch.add(bkey(x));return x;}
+function gxTab(){return document.querySelector('#gacha .gtab.on')?.dataset.g||'x';}
+window.gxClear=()=>{if(S.pickCount)delete S.pickCount[gxTab()];};
+function pickNew(list){const m=(S.pickCount=S.pickCount||{}),c=(m[gxTab()]=m[gxTab()]||{}),low=Math.min(...list.map(x=>c[x.name]||0)),l=list.filter(x=>(c[x.name]||0)===low),f=l.filter(x=>!batch.has(bkey(x))),a=f.length?f:l,x=a[Math.floor(Math.random()*a.length)];if(x){batch.add(bkey(x));c[x.name]=(c[x.name]||0)+1;}return x;}
 for(const f of ['rollUltimateBox','rollUltimateBoxSpecial']){const o=window[f];window[f]=function(){let r;for(let i=0;i<30;i++){r=o();if(!batch.has(bkey(r.tpl)))break;}batch.add(bkey(r.tpl));return r;};}
 function lists(){
  const C={Z:'#c04bff',UR:'#ff2b4e',SSR:'#facc15',SR:'#a855f7',A:'#22c55e','通常':'#94a3b8'};
@@ -5700,7 +5702,7 @@ const left=()=>Object.values(box()).reduce((a,b)=>a+b,0);
 function draw(only){const b=box(),ks=Object.keys(b).filter(k=>b[k]>0&&(!only||only.includes(k)));if(!ks.length)return draw();
  let r=Math.random()*ks.reduce((a,k)=>a+b[k],0);const t=ks.find(k=>(r-=b[k])<0)||ks[ks.length-1];b[t]--;return t;}
 function grant(t){
- let h=HITS[t]&&any(HITS[t]);
+ let h=HITS[t]&&pickNew(HITS[t]);
  if(!h){const used=new Set(S.players.map(p=>p.name)),all=FIRST.flatMap(f=>LAST.map(l=>f+'・'+l)),free=all.filter(n=>!used.has(n)),name=any(free.length?free:all);h={name,pos:any(['GK','LW','LB','CB','RB','RW','PV'])};}
  const rating=T[t].r||rnd(75,90),had=S.players.find(p=>p.name===h.name&&p.club===0),before=S.money;
  if(had&&had.rating>=rating){S.money+=T[t].back;return{...h,tier:t,rating:had.rating,note:`被り → 還元+${yen(T[t].back)}`};}
@@ -5724,7 +5726,7 @@ window.pullFrance=count=>{
  }).join('');
  ensureLineup();save();refresh();render();gxPlay([...$('frResults').querySelectorAll('.gacha-card')]);
 };
-window.resetFranceBox=()=>{if(!ensureSafeState()||!confirm('ボックスを400人に戻しますか？'))return;S.frBox=null;box();save();render();};
+window.resetFranceBox=()=>{if(!ensureSafeState()||!confirm('ボックスを400人に戻しますか？'))return;S.frBox=null;window.gxClear?.();box();save();render();};
 
 // ----- X専用演出：次元斬り（漆黒×白銀×氷青。溜めの間は文字なし） -----
 const C=['#ffffff','#7df9ff','#b8c4d6'];
@@ -6136,8 +6138,8 @@ const box=()=>S.aceBox||(S.aceBox={...SIZE}),left=()=>Object.values(box()).reduc
 const draw=sure=>{const b=box();let ks=Object.keys(b).filter(k=>b[k]>0&&(!sure||k!=='B'));if(!ks.length)ks=Object.keys(b).filter(k=>b[k]>0);
  let r=Math.random()*ks.reduce((a,k)=>a+b[k],0);const t=ks.find(k=>(r-=b[k])<0)||ks[ks.length-1];b[t]--;return t;};
 const list=()=>{if(!S||!q('aceList'))return;const b=box(),l=left();q('aceList').innerHTML=`<div class="ul"><p style="text-align:center">ボックス残り <b>${l}</b> / 500人</p>`+Object.keys(SIZE).map(k=>`<p class="small"><b>${k}　残り${b[k]}/${SIZE[k]}枠（${l?(b[k]/l*100).toFixed(1):0}%）・OVR${T[k][1]||'85〜95'}</b><br>${H[k].map(h=>FL[h.nationality]+h.name+' '+h.pos).join(' / ')}</p>`).join('')+'</div>';};
-window.resetAceBox=()=>{if(!ensureSafeState()||!confirm('ボックスを500人に戻しますか？'))return;S.aceBox=null;box();save();list();};
-function grant(t){const no=H[t].filter(h=>!S.players.some(p=>p.name===h.name&&p.club===0)),h=any(no.length?no:H[t]),[,ovr,back]=T[t],rating=ovr||rnd(85,95),had=S.players.find(p=>p.name===h.name&&p.club===0),money=S.money;
+window.resetAceBox=()=>{if(!ensureSafeState()||!confirm('ボックスを500人に戻しますか？'))return;S.aceBox=null;window.gxClear?.();box();save();list();};
+function grant(t){const no=H[t].filter(h=>!S.players.some(p=>p.name===h.name&&p.club===0)),h=pickNew(no.length?no:H[t]),[,ovr,back]=T[t],rating=ovr||rnd(85,95),had=S.players.find(p=>p.name===h.name&&p.club===0),money=S.money;
  if(had&&had.rating>=rating){S.money+=back;return{...h,rating:had.rating,note:`被り → 還元+${yen(back)}`};}
  const trait={GK:'wall',PV:'wall',LW:'speed',RW:'speed',CB:'leader'}[h.pos]||'finisher';
  grantUltimatePlayer({...h,flag:FL[h.nationality],trait,age:26,rating},'COMMON');
@@ -7122,8 +7124,8 @@ const box=()=>S.gkBox||(S.gkBox={...SIZE}),left=()=>Object.values(box()).reduce(
 const draw=sure=>{const b=box();let ks=Object.keys(b).filter(k=>b[k]>0&&(!sure||k!=='B'));if(!ks.length)ks=Object.keys(b).filter(k=>b[k]>0);
  let r=Math.random()*ks.reduce((a,k)=>a+b[k],0);const t=ks.find(k=>(r-=b[k])<0)||ks[ks.length-1];b[t]--;return t;};
 const list=()=>{if(!S||!q('gkList'))return;const b=box(),l=left();q('gkList').innerHTML=`<div class="ul"><p style="text-align:center">ボックス残り <b>${l}</b> / 500人</p>`+Object.keys(SIZE).map(k=>`<p class="small"><b>${k}　残り${b[k]}/${SIZE[k]}枠（${l?(b[k]/l*100).toFixed(1):0}%）・OVR${T[k][1]||'85〜95'}</b><br>${H[k].map(h=>FL[h.nationality]+h.name).join(' / ')}</p>`).join('')+'</div>';};
-window.resetGkBox=()=>{if(!ensureSafeState()||!confirm('ボックスを500人に戻しますか？'))return;S.gkBox=null;box();save();list();};
-function grant(t){const no=H[t].filter(h=>!S.players.some(p=>p.name===h.name&&p.club===0)),a=no.length?no:H[t],h=a[Math.floor(Math.random()*a.length)],[,ovr,back]=T[t],rating=ovr||rnd(85,95),had=S.players.find(p=>p.name===h.name&&p.club===0),money=S.money;
+window.resetGkBox=()=>{if(!ensureSafeState()||!confirm('ボックスを500人に戻しますか？'))return;S.gkBox=null;window.gxClear?.();box();save();list();};
+function grant(t){const no=H[t].filter(h=>!S.players.some(p=>p.name===h.name&&p.club===0)),h=pickNew(no.length?no:H[t]),[,ovr,back]=T[t],rating=ovr||rnd(85,95),had=S.players.find(p=>p.name===h.name&&p.club===0),money=S.money;
  if(had&&had.rating>=rating){S.money+=back;return{...h,rating:had.rating,note:`被り → 還元+${yen(back)}`};}
  grantUltimatePlayer({...h,flag:FL[h.nationality],trait:'wall',age:26,rating},'COMMON');
  const p=S.players.find(x=>x.name===h.name&&x.club===0);Object.assign(p,{pos:'GK',trait:'wall',salary:rating*16});if(t!=='B')p.gachaTier=t;if(had)S.money=money;
