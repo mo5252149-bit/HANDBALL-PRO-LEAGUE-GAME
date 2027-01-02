@@ -3106,6 +3106,7 @@ function leagueBoost(c){return live&&live.type==='league'&&c&&c.id!==0?Math.min(
 function matchEffectiveRating(p,club,opponentClub){
  const base=effectiveRating(p);
  if(!p||!club||!opponentClub)return base;
+ if(live&&live.type==='friend')return base; // ランクマッチは補正なし
  // 対戦相手は最低限の底上げを行い、自チームが育つほど相手も少し強くなる。
  if(club.id===0||opponentClub.id!==0)return base+leagueBoost(club);
  const ownAvg=fieldPlayers(live.homeClub?.id===0?live.homeClub:live.awayClub).reduce((a,x)=>a+effectiveRating(x),0)/6;
@@ -5208,7 +5209,7 @@ function hostMatch(raw){
 
 // ---- AI戦 ----
 // ランクごとの相手の強さ（BRONZE → IMMORTAL）
-const AI_OVR=[90,95,100,105,110,115,120,125,129,135];
+const AI_OVR=[90,95,100,105,110,115,120,125,140,145];
 function aiTeam(i){
  const ovr=AI_OVR[i],rankName=battle.ranks[i][0].slice(battle.ranks[i][0].indexOf(' ')+1),name=`AI ${rankName}`,color=rankColors[i];
  const pool=generateJapanNationalA().slice().sort(()=>Math.random()-.5);
