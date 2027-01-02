@@ -6207,14 +6207,14 @@ const fail=()=>alert('通信できませんでした。Firebaseの設定を確�
 const saved=()=>{try{return JSON.parse(localStorage.getItem('hbFriendList'))||[];}catch(e){return [];}};
 function render(list,pub){
   const reqs=list.filter(([,f])=>f.s==='req'),pals=list.filter(([,f])=>f.s!=='req'),card=(t,h)=>`<section class="fcd"><h4>${t}</h4>${h}</section>`;
-  const person=([u,f])=>`<div class="fp"><span class="av">${esc(f.name).slice(0,1)||'?'}</span><b>${esc(f.name)||'名無し'}${f.s!=='req'?`<small class="pres" data-p="${esc(u)}"></small>`:''}</b>${f.s!=='req'?`<button data-card="${esc(u)}">カード</button><button data-team="${esc(u)}">チーム</button><button data-chat="${esc(u)}">トーク</button>`:''}${f.s==='req'?`<button class="ok" data-ok="${esc(u)}">承認</button>`:''}<button class="no" data-del="${esc(u)}">${f.s==='req'?'断る':'削除'}</button></div>`;
+  const person=([u,f])=>`<div class="fp"><span class="av">${esc(f.name).slice(0,1)||'?'}</span><b>${esc(f.name)||'名無し'}${f.s!=='req'?`<small class="pres" data-p="${esc(u)}"></small>`:''}</b>${f.s!=='req'?`<button data-card="${esc(u)}">カード</button><button data-team="${esc(u)}">チーム</button>`:''}${f.s==='req'?`<button class="ok" data-ok="${esc(u)}">承認</button>`:''}<button class="no" data-del="${esc(u)}">${f.s==='req'?'断る':'削除'}</button></div>`;
   const typed=q('fc')?.value||'';
   box.innerHTML=`<div class="fin"><div class="fhd"><h3>👥 フレンド</h3><button id="fx">閉じる</button></div>`
   +card('あなたのコード',`<div class="fcode">${me?.code||'--------'}</div><button id="fcp">コードをコピー</button>`)
   +`<p style="font-size:13px">${pub}</p>`+card('あなたの名前',`<input id="fn" maxlength="12" placeholder="名前を入力" value="${esc(me?.name||'')}">`)
   +card('フレンドを追加',`<input id="fc" maxlength="8" placeholder="相手のコード（8文字）"><button class="gold" id="fs">申請する</button>`)
   +card(`届いた申請（${reqs.length}）`,reqs.map(person).join('')||'<p>申請はありません</p>')
-  +card(`フレンド一覧（${pals.length}）`,pals.map(person).join('')||'<p>まだいません</p>')+'</div>';
+  +card(`フレンド一覧（${pals.length}）`,pals.map(person).join('')||'<p>まだいません</p>')+card('トーク','<div id="tl"></div>')+'</div>';
   q('fcp').onclick=()=>navigator.clipboard?.writeText(me.code).then(()=>q('fcp').textContent='コピーしました').catch(()=>alert(me.code));
   q('fx').onclick=()=>box.style.display='none';q('fn').onchange=e=>{if(!me)return;me.name=esc(e.target.value).trim();keep();};
   q('fs').onclick=async()=>{const c=q('fc').value.trim().toUpperCase();if(!me?.code)return alert('通信中です。少し待ってからもう一度押してください');if(!me.name)return alert('あなたの名前を入力してください');if(!/^[A-Z0-9]{8}$/.test(c)||c===me.code)return alert('相手のコードを確認してください');
@@ -6223,28 +6223,48 @@ function render(list,pub){
    const other=list.find(x=>x[0]===u)[1];
    try{await db('','PATCH',{[`friends/${me.uid}/${u}`]:ok?{s:'ok',name:other.name}:null,[`friends/${u}/${me.uid}`]:ok?{s:'ok',name:me.name}:null});draw();}catch(e){fail();}});
  
-  box.querySelectorAll('[data-chat]').forEach(b=>b.onclick=()=>openChat(b.dataset.chat,list.find(x=>x[0]===b.dataset.chat)?.[1].name));
   box.querySelectorAll('[data-team]').forEach(b=>b.onclick=()=>showTeam(b.dataset.team));
-  if(typed)q('fc').value=typed;paintPres();}
-/* フレンドとのメッセージ */
-async function openChat(u,name){if(!me)return;
+  if(typed)q('fc').value=typed;paintPres();paintTalks();}
+/* トーク（一覧と会話画面） */
+const talk={};let talkFail=false;
+const reads=()=>{try{return JSON.parse(localStorage.getItem('hbRead'))||{};}catch(e){return {};}};
+const markRead=(u,k)=>{try{localStorage.setItem('hbRead',JSON.stringify({...reads(),[u]:k}));}catch(e){}};
+const hm=t=>new Date(Number(t)||0).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});
+const md=t=>new Date(Number(t)||0).toLocaleDateString('ja-JP',{month:'numeric',day:'numeric',weekday:'short'});
+const chatPath=u=>'chats/'+[me.uid,u].sort().join('/');
+async function fetchTalk(u){const r=await fetch(`${DB}/${chatPath(u)}.json?auth=${token}&orderBy=%22%24key%22&limitToLast=50`,{cache:'no-store'});
+ if(r.status===401){await login();}if(!r.ok)throw 0;return talk[u]=Object.entries(await r.json()||{}).sort((a,b)=>a[0]<b[0]?-1:1);}
+const add=(parent,tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;if(text!=null)e.textContent=text;parent.appendChild(e);return e;};
+function paintTalks(){const wrap=q('tl');if(!wrap||!me)return;wrap.textContent='';
+ const pals=saved().filter(([,f])=>f.s!=='req'),seen=reads(),last=u=>talk[u]?.[talk[u].length-1]?.[1];
+ if(!pals.length)return void add(wrap,'p','','フレンドができるとトークできます');
+ if(talkFail)add(wrap,'p','','読み込めません。Firebaseのルールと通信を確認してください');
+ pals.sort((a,b)=>(last(b[0])?.at||0)-(last(a[0])?.at||0)).forEach(([u,f])=>{const m=last(u),row=add(wrap,'div','tr'),name=f.name||'名無し';
+  add(row,'i','av',name.slice(0,1));const mid=add(row,'div','mid');add(mid,'b','',name);add(mid,'span','',m?String(m.t||''):'タップしてトークを始める');
+  const right=add(row,'div','rt');if(m)add(right,'small','',new Date(m.at).toDateString()===new Date().toDateString()?hm(m.at):md(m.at));
+  const n=(talk[u]||[]).filter(([k,v])=>v.f!==me.uid&&k>(seen[u]||'')).length;if(n)add(right,'em','',n);
+  row.onclick=()=>openChat(u,name);});}
+async function checkTalks(){if(!me||!token||box.style.display==='none'||document.hidden||q('fchat'))return;let fail=false;
+ await Promise.all(saved().filter(([,f])=>f.s!=='req').map(([u])=>fetchTalk(u).catch(()=>fail=true)));talkFail=fail;paintTalks();}
+setInterval(checkTalks,8000);
+async function openChat(u,name){if(!me||q('fchat'))return;
  const el=document.createElement('div');el.id='fchat';
- el.innerHTML='<header><b></b><button class="x">閉じる</button></header><div class="log"><p class="info">読み込み中…</p></div><div class="st"></div><footer><input maxlength="100" placeholder="メッセージ（100文字まで）"><button class="go">送信</button></footer>';
- el.querySelector('header b').textContent=name||'名無し';document.body.appendChild(el);
- const log=el.querySelector('.log'),input=el.querySelector('input'),path='chats/'+[me.uid,u].sort().join('/');let last=null,timer=0,busy=false;
- const info=t=>{log.innerHTML='<p class="info"></p>';log.firstChild.textContent=t;last=null;};
+ el.innerHTML='<header><button class="x" aria-label="戻る">‹</button><b></b></header><div class="log"></div><div class="st"></div><footer><input maxlength="100" placeholder="メッセージを入力"><button class="go" aria-label="送信">➤</button></footer>';
+ el.querySelector('header b').textContent=name;document.body.appendChild(el);
+ const log=el.querySelector('.log'),input=el.querySelector('input');let last=null,timer=0,busy=false;
+ function paint(){const m=talk[u];if(!m)return;const key=m.length?m[m.length-1][0]:'';if(key===last)return;last=key;log.textContent='';markRead(u,key);
+  if(!m.length)return void add(log,'p','info','まだメッセージはありません');let day='';
+  for(const[,v]of m){const d=md(v.at);if(d!==day){day=d;add(log,'p','day',d);}const mine=v.f===me.uid,row=add(log,'div',mine?'m me':'m');
+   if(!mine)add(row,'i','av',name.slice(0,1));add(row,'span','',String(v.t||'').slice(0,100));add(row,'small','',hm(v.at));}
+  log.scrollTop=log.scrollHeight;}
  async function load(){if(!el.isConnected)return clearInterval(timer);if(document.hidden)return;
-  try{const r=await fetch(`${DB}/${path}.json?auth=${token}&orderBy=%22%24key%22&limitToLast=50`,{cache:'no-store'});if(r.status===401){await login();throw 0;}if(!r.ok)throw 0;
-   const m=Object.entries(await r.json()||{}).sort((a,b)=>a[0]<b[0]?-1:1),key=m.length?m[m.length-1][0]:'';if(key===last)return;
-   if(!m.length){info('まだメッセージはありません');last=key;return;}last=key;log.textContent='';
-   for(const[,v]of m){const row=document.createElement('div'),t=document.createElement('span'),d=document.createElement('small');row.className=v.f===me.uid?'me':'';t.textContent=String(v.t||'').slice(0,100);d.textContent=new Date(Number(v.at)||0).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});row.append(t,d);log.appendChild(row);}
-   log.scrollTop=log.scrollHeight;}catch(e){if(last===null)info('読み込めません。Firebaseのルールと通信を確認してください');}}
+  try{await fetchTalk(u);paint();}catch(e){if(last===null){log.textContent='';add(log,'p','info','読み込めません。Firebaseのルールと通信を確認してください');}}}
  async function send(text){text=text.trim().slice(0,100);if(!text||busy)return false;busy=true;let ok=false;
-  try{await db(path,'POST',{f:me.uid,t:text,at:{'.sv':'timestamp'}});ok=true;await load();}catch(e){alert('送れませんでした。Firebaseのルールと通信を確認してください');}busy=false;return ok;}
- for(const w of['よろしく！','対戦しよう！','ナイス！','おめでとう！']){const b=document.createElement('button');b.textContent=w;b.onclick=()=>send(w);el.querySelector('.st').appendChild(b);}
- const go=async()=>{if(await send(input.value))input.value='';};el.querySelector('.go').onclick=go;input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)go();};
- el.querySelector('.x').onclick=()=>{clearInterval(timer);el.remove();};
- try{await login();}catch(e){}await load();if(el.isConnected)timer=setInterval(load,4000);}
+  try{await db(chatPath(u),'POST',{f:me.uid,t:text,at:{'.sv':'timestamp'}});ok=true;await load();}catch(e){alert('送れませんでした。Firebaseのルールと通信を確認してください');}busy=false;return ok;}
+ for(const w of['よろしく！','対戦しよう！','ナイス！','おめでとう！'])add(el.querySelector('.st'),'button','',w).onclick=()=>send(w);
+ const go=async()=>{const t=input.value;if(await send(t)&&input.value===t)input.value='';};el.querySelector('.go').onclick=go;input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)go();};
+ el.querySelector('.x').onclick=()=>{clearInterval(timer);el.remove();paintTalks();};
+ paint();try{await login();}catch(e){}await load();if(el.isConnected)timer=setInterval(load,3000);}
 /* チームをのぞく */
 function teamData(){ensureLineup();return JSON.stringify(LINEUP_SLOTS.map(k=>{const p=S.lineup?.[k]&&playerById(S.lineup[k]);return p?[k,String(p.name),p.pos,Number(p.rating)||0,p.flag||'']:null;}).filter(Boolean));}
 async function showTeam(u){try{const d=await db('profiles/'+u);let team=[];try{team=JSON.parse(d.prof.team).slice(0,16);}catch(e){}
@@ -6256,7 +6276,7 @@ let shown='';
 async function draw(){box.style.display='block';const old=saved();shown=JSON.stringify(old);render(old,'');
  try{await login();const pub=await publish().then(()=>typeof S!=='undefined'&&S?'✅ あなたのカードは公開されています':'クラブを作成するとカードが公開されます').catch(()=>'⚠️ カードを公開できませんでした。Firebaseのルールを確認してください');
   const list=Object.entries(await db('friends/'+me.uid)||{});try{localStorage.setItem('hbFriendList',JSON.stringify(list));}catch(e){}
-  if(box.style.display==='none')return;shown=JSON.stringify(list);const focus=document.activeElement?.id;render(list,pub);if(focus&&q(focus))q(focus).focus();checkPres();
+  if(box.style.display==='none')return;shown=JSON.stringify(list);const focus=document.activeElement?.id;render(list,pub);if(focus&&q(focus))q(focus).focus();checkPres();checkTalks();
  }catch(e){if(q('fst'))return;box.querySelector('.fhd')?.insertAdjacentHTML('afterend','<p id="fst" style="font-size:13px">⚠️ 通信できないため、前回の内容を表示しています</p>');}}
 /* オンライン表示：ゲームを開いている間は30秒ごとに時刻を記録し、75秒以内ならオンライン */
 const pres={};let skew=0,tokenAt=0;
@@ -7646,15 +7666,23 @@ html body #frd#frd#frd#frd .fteam .pw span{font-size:11px;color:#9fb0d0}html bod
 html body #frd#frd#frd#frd .fteam .ls p{display:flex;align-items:center;gap:8px;margin:0 0 4px!important;padding:6px 10px!important;border-radius:8px;border:1px solid #2b4a7c;background:#0f1a33;font-size:13px!important;color:#fff}
 html body #frd#frd#frd#frd .fteam .ls i{width:28px;font-style:normal;font-weight:900;font-size:11px;color:#7fe3ff}html body #frd#frd#frd#frd .fteam .ls span{flex:1;min-width:0;font-weight:800}html body #frd#frd#frd#frd .fteam .ls b{font:900 17px 'Chakra Petch',sans-serif}
 html body #frd#frd#frd#frd .fteam .gold{display:block;width:100%;margin-top:8px!important}</style>
-<style id="frd-chat">html body #fchat#fchat#fchat#fchat{position:fixed;top:0;left:0;right:0;height:100dvh;z-index:10001;display:flex;flex-direction:column;background:#060a17;color:#fff;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px calc(env(safe-area-inset-bottom,0px) + 8px);box-sizing:border-box}
-html body #fchat#fchat#fchat#fchat header{display:flex;justify-content:space-between;align-items:center;padding-bottom:6px;background:linear-gradient(90deg,#0000,#7fe3ff,#0000) bottom/100% 2px no-repeat}
-html body #fchat#fchat#fchat#fchat .log{flex:1;min-height:0;overflow:auto;padding:8px 0}html body #fchat#fchat#fchat#fchat .info{text-align:center;color:#9fb0d0;font-size:12px}
-html body #fchat#fchat#fchat#fchat .log div{display:flex;flex-direction:column;align-items:flex-start;margin-bottom:8px}html body #fchat#fchat#fchat#fchat .log div.me{align-items:flex-end}
-html body #fchat#fchat#fchat#fchat .log span{max-width:80%;padding:7px 11px;border-radius:12px;background:#17233f;border:1px solid #2b4a7c;font-size:14px;overflow-wrap:anywhere}html body #fchat#fchat#fchat#fchat .log .me span{background:#1f5fd0;border-color:#37a9ff}
-html body #fchat#fchat#fchat#fchat .log small{font-size:9px;color:#7c8aa8}
-html body #fchat#fchat#fchat#fchat .st{display:flex;gap:5px;overflow-x:auto;margin-bottom:6px}html body #fchat#fchat#fchat#fchat footer{display:flex;gap:6px}
-html body #fchat#fchat#fchat#fchat input{flex:1;min-width:0;height:38px;margin:0!important;font-size:16px!important}
-html body #fchat#fchat#fchat#fchat button{flex:none;min-height:34px!important;margin:0!important;padding:5px 11px!important;font-size:12px!important;border-radius:8px!important}
+<style id="frd-chat">html body #frd#frd#frd#frd #tl .tr{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #26365c}html body #frd#frd#frd#frd #tl .tr:last-child{border:0}
+html body #frd#frd#frd#frd #tl .av,html body #fchat#fchat#fchat#fchat .av{flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;background:linear-gradient(135deg,#1f6bff,#7fe3ff);color:#fff}
+html body #frd#frd#frd#frd #tl .av{width:42px;height:42px;font-size:17px}html body #frd#frd#frd#frd #tl .mid{flex:1;min-width:0;display:flex;flex-direction:column}html body #frd#frd#frd#frd #tl .mid b{font-size:13px}
+html body #frd#frd#frd#frd #tl .mid span{font-size:11px;color:#9fb0d0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #frd#frd#frd#frd #tl .rt{display:flex;flex-direction:column;align-items:flex-end;gap:3px}html body #frd#frd#frd#frd #tl small{font-size:10px;color:#7c8aa8}
+html body #frd#frd#frd#frd #tl em{min-width:18px;padding:0 5px;border-radius:9px;background:#ff3b5c;font:normal 900 11px/18px sans-serif;text-align:center}
+html body #fchat#fchat#fchat#fchat{position:fixed;top:0;left:0;right:0;height:100dvh;z-index:10001;display:flex;flex-direction:column;background:#101a33;color:#fff;box-sizing:border-box}
+html body #fchat#fchat#fchat#fchat header{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 8px;background:#080f22;border-bottom:2px solid #37a9ff}html body #fchat#fchat#fchat#fchat header b{font-size:16px}
+html body #fchat#fchat#fchat#fchat .log{flex:1;min-height:0;overflow:auto;padding:6px 10px}html body #fchat#fchat#fchat#fchat .info,html body #fchat#fchat#fchat#fchat .day{text-align:center;color:#9fb0d0;font-size:11px;margin:8px 0}
+html body #fchat#fchat#fchat#fchat .m{display:flex;align-items:flex-end;gap:6px;margin-bottom:9px}html body #fchat#fchat#fchat#fchat .m.me{flex-direction:row-reverse}html body #fchat#fchat#fchat#fchat .av{width:32px;height:32px;font-size:13px;align-self:flex-start}
+html body #fchat#fchat#fchat#fchat .m span{max-width:68%;padding:8px 12px;border-radius:17px;border-top-left-radius:4px;background:#fff;color:#0b1226;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+html body #fchat#fchat#fchat#fchat .me span{background:#37a9ff;color:#fff;border-radius:17px;border-top-right-radius:4px}html body #fchat#fchat#fchat#fchat .m small{font-size:9px;color:#8b9ac0}
+html body #fchat#fchat#fchat#fchat .st{display:flex;gap:5px;overflow-x:auto;padding:6px 10px;background:#080f22}
+html body #fchat#fchat#fchat#fchat footer{display:flex;gap:6px;padding:0 10px calc(env(safe-area-inset-bottom,0px) + 8px);background:#080f22}
+html body #fchat#fchat#fchat#fchat input{flex:1;min-width:0;height:38px;margin:0!important;font-size:16px!important;border-radius:19px!important;padding:0 14px!important}
+html body #fchat#fchat#fchat#fchat button{flex:none;min-height:34px!important;margin:0!important;padding:4px 12px!important;font-size:12px!important;border-radius:17px!important}
+html body #fchat#fchat#fchat#fchat .x{font-size:24px!important;line-height:1}html body #fchat#fchat#fchat#fchat .go{width:38px;height:38px;border-radius:50%!important;padding:0!important;font-size:16px!important}
 html body #frd#frd#frd#frd .fp{flex-wrap:wrap}html body #frd#frd#frd#frd .fp button{padding:5px 8px!important}</style>
 </body>
 </html>
