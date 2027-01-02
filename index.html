@@ -5050,13 +5050,13 @@ function profile(){
 // 相手から届いたデータは形を整えてから使う
 function clean(p,bp){p=p||{};const s=p.show||{};
  return{r:p.r==null?battle.index(bp):int(p.r,battle.ranks.length-1),bp,w:int(p.w,1e9),d:int(p.d,1e9),l:int(p.l,1e9),
-  ace:String(p.ace||'').slice(0,40),t:Number.isInteger(p.t)?p.t:null,c:Number.isInteger(p.c)?p.c:null,div:String(p.div||'').slice(0,20),show:Object.fromEntries(ITEMS.map(([k])=>[k,!!s[k]]))};
+  ace:String(p.ace||'').slice(0,40),t:Number.isInteger(p.t)?p.t:null,c:Number.isInteger(p.c)?p.c:null,f:Number.isInteger(p.f)?p.f:null,div:String(p.div||'').slice(0,20),show:Object.fromEntries(ITEMS.map(([k])=>[k,!!s[k]]))};
 }
 function html(club,p){
  const s=p.show,n=p.w+p.d+p.l,cells=[];
  if(s.rec)cells.push([p.w,'勝'],[p.d,'分'],[p.l,'負']);
  if(s.rate)cells.push([n?Math.round(p.w/n*100)+'%':'-','勝率']);
- return `<div class="pf pf${p.r}" style="--c:${rankColors[p.r]}"><div class="top">${rankBadge(p.r,72)}<div class="who"><div class="club${window.SHOP?.NC[p.c]?.[1]==='rainbow'?' rainbow':''}" style="color:${window.SHOP?.NC[p.c]?.[1]==='rainbow'?'transparent':window.SHOP?.NC[p.c]?.[1]||'#fff'}">${esc(club)}</div>${window.SHOP?.TI[p.t]?`<div class="ttl">《${window.SHOP.TI[p.t][0]}》</div>`:''}<div class="rn">${nameOf(p.r)}</div>${s.bp?`<div class="bp">${p.bp} BP</div>`:''}</div></div>
+ return `<div class="pf pf${p.r}${window.SHOP?.FR[p.f]?' pfx':''}" style="--c:${rankColors[p.r]};--fr:${window.SHOP?.FR[p.f]?.[1]||'#fff,#fff'}"><div class="top">${rankBadge(p.r,72)}<div class="who"><div class="club${window.SHOP?.NC[p.c]?.[1]==='rainbow'?' rainbow':''}" style="color:${window.SHOP?.NC[p.c]?.[1]==='rainbow'?'transparent':window.SHOP?.NC[p.c]?.[1]||'#fff'}">${esc(club)}</div>${window.SHOP?.TI[p.t]?`<div class="ttl">《${window.SHOP.TI[p.t][0]}》</div>`:''}<div class="rn">${nameOf(p.r)}</div>${s.bp?`<div class="bp">${p.bp} BP</div>`:''}</div></div>
  ${cells.length?`<div class="g">${cells.map(c=>`<div><b>${c[0]}</b>${c[1]}</div>`).join('')}</div>`:''}
  ${s.ace&&p.ace?`<div class="line">⭐ ${esc(p.ace)}</div>`:''}${s.div?`<div class="line">${esc(p.div)}</div>`:''}</div>`;
 }
@@ -5089,7 +5089,7 @@ function home(){
  const panel=em.closest('.panel');let p=$i('soPlate');
  if(!p){p=document.createElement('div');p.id='soPlate';panel.prepend(p);}
  const i=shown();
- p.style.setProperty('--c',rankColors[i]);em.style.setProperty('--c',rankColors[i]);em.classList.add('so-ring');
+ p.dataset.r=i;p.style.setProperty('--c',rankColors[i]);em.style.setProperty('--c',rankColors[i]);em.classList.add('so-ring');
  p.innerHTML=`${rankBadge(i,52)}<div class="nm">${nameOf(i)}</div><button>📇 プロフィール</button>`;
  p.querySelector('button').onclick=card;
 }
@@ -5105,10 +5105,10 @@ function card(){
  sel.onchange=()=>{pref.rank=Number(sel.value);savePref();draw();home();};
  el.querySelectorAll('input').forEach(c=>c.onchange=()=>{pref[c.dataset.k]=c.checked;savePref();draw();});
  el.querySelector('.close').onclick=()=>el.remove();
- for(const [label,list,own,key] of [['称号',window.SHOP?.TI,S.titles,'title'],['名前の色',window.SHOP?.NC,S.ncolors,'ncolor']]){const w=document.createElement('label');w.className='deco';w.innerHTML=label+`<select><option value="">なし</option>${(own||[]).map(i=>`<option value="${i}">${list[i][0]}</option>`).join('')}</select>`;const x=w.querySelector('select');x.value=S[key]??'';x.onchange=()=>{S[key]=x.value===''?null:Number(x.value);save();draw();};el.querySelector('.set').appendChild(w);}
+ for(const [label,list,own,key] of [['称号',window.SHOP?.TI,S.titles,'title'],['名前の色',window.SHOP?.NC,S.ncolors,'ncolor'],['カード枠',window.SHOP?.FR,S.frames,'frame']]){const w=document.createElement('label');w.className='deco';w.innerHTML=label+`<select><option value="">なし</option>${(own||[]).map(i=>`<option value="${i}">${list[i][0]}</option>`).join('')}</select>`;const x=w.querySelector('select');x.value=S[key]??'';x.onchange=()=>{S[key]=x.value===''?null:Number(x.value);save();draw();};el.querySelector('.set').appendChild(w);}
  draw();document.body.appendChild(el);
 }
-const base=profile;profile=function(){return{...base.apply(this,arguments),t:S?.title??null,c:S?.ncolor??null};};
+const base=profile;profile=function(){return{...base.apply(this,arguments),t:S?.title??null,c:S?.ncolor??null,f:S?.frame??null};};
 window.showoff={profile,clean,ready,mark,close,scoreboard,home,card,view:html};
 // クラブを作った直後やホームを開いた時も最新にする
 const _refresh=refresh;refresh=function(){const v=_refresh.apply(this,arguments);home();return v;};
@@ -6263,9 +6263,10 @@ html body #soCard .checks label:has(input:checked){background:#3b82f633;border-c
 </style>
 <script>
 (()=>{
-const TI=[['期待の新星',5000],['点取り屋',10000],['守護神',10000],['速攻王',20000],['コートの支配者',50000],['大富豪',100000],['生ける伝説',300000]],
+const TI=[['期待の新星',30000],['点取り屋',80000],['守護神',80000],['速攻王',200000],['コートの支配者',500000],['大富豪',1000000],['生ける伝説',3000000],['無敗の帝王',5000000],['ハンドボールの神',10000000],['世界の頂点',30000000]],
+FR=[['炎','#ff2200,#ffae00,#ff2200',100000],['氷','#7de8ff,#ffffff,#2f80ed',100000],['雷','#fff200,#ffffff,#8a2bff',150000],['桜','#ff8fc7,#ffe3f1,#ff5fa2',150000],['深海','#00ffd5,#0055ff,#001a66',200000],['毒','#aaff00,#3b0066,#aaff00',200000],['黄金','#8a6400,#ffe566,#fff,#ffb300,#8a6400',500000],['ダイヤ','#fff,#9fe8ff,#fff,#d9b8ff,#fff',800000],['銀河','#0b0033,#7b2cff,#ff4dd2,#00d4ff,#0b0033',1500000],['皇帝','#000,#ff003c,#ffd700,#ff003c,#000',5000000]],
 NC=[['赤','#ff5b6e',20000],['青','#5bb8ff',20000],['緑','#5dffa0',20000],['金','#ffd700',20000],['虹色','rainbow',20000]];
-window.SHOP={TI,NC};
+window.SHOP={TI,NC,FR};
 const NAMES=['レオン・ハルト','マテオ・ルイス','ニルス・エク','藤堂 蓮','アダム・コヴァチ','ユーゴ・マルタン','久世 大和','エミル・ダール','ラウル・ベガ','オスカー・リンド','真壁 颯','イヴォ・マリッチ'],POS=['GK','LW','LB','CB','RB','RW','PV'];
 const day=()=>new Date().toLocaleDateString('sv-SE');
 function daily(){let x=[...day()].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7)||1;const r=n=>{x^=x<<13;x>>>=0;x^=x>>>17;x^=x<<5;x>>>=0;return x%n;};
@@ -6277,7 +6278,7 @@ const done=()=>{save();refresh();draw();};
 const card=(t,h)=>`<section><h4>${t}</h4>${h}</section>`,row=(n,b,a)=>`<div class="sr"><span>${n}</span><button ${a}>${b}</button></div>`;
 let tab='p';
 function draw(){if(typeof S==='undefined'||!S){alert('先にクラブを作成してください');return;}
- S.titles||=[];S.ncolors||=[];S.bought||={};
+ S.titles||=[];S.frames||=[];S.ncolors||=[];S.bought||={};
  const mine=S.players.filter(p=>p.club===0),day0=day(),list=daily();
  const V=h=>`<svg viewBox="0 0 64 64" width="64" height="64">${h}</svg>`,
  jersey=(t,c)=>V(`<path d="M22 6L6 14l5 15 8-3v32h26V26l8 3 5-15-16-8c-2 5-6 7-10 7s-8-2-10-7z" fill="${c}" stroke="#fff" stroke-width="2"/><text x="32" y="44" text-anchor="middle" font-size="15" font-weight="900" fill="#11152f">${t}</text>`),
@@ -6286,17 +6287,19 @@ function draw(){if(typeof S==='undefined'||!S){alert('先にクラブを作成�
  paint=c=>V(`<path d="M12 10h40v18H12z" rx="4" fill="${c}" stroke="#fff" stroke-width="2"/><path d="M52 19h6v17H32v8" fill="none" stroke="#fff" stroke-width="4"/><rect x="27" y="43" width="10" height="19" rx="3" fill="#b9874f"/>`);
  const tile=(ic,name,sub,price,attr,state,col)=>`<div class="it" style="--k:${col}"><span class="ic">${ic}</span><b>${name}</b><small>${sub}</small><button ${attr} ${state==='sold'?'disabled':''}>${price}</button></div>`,grid=h=>`<div class="gr">${h}</div>`,tag=(own,i,cur,c)=>cur===i?'外す':own.includes(i)?'付ける':yen(c);
  const pages={
+  f:`<p class="note">プロフィールカードの枠。フレンドにも見えます</p>`+grid(FR.map(([n,g,c],i)=>tile(`<i style="display:block;width:48px;height:34px;border-radius:8px;border:5px solid transparent;background:linear-gradient(#11152f,#11152f) padding-box,linear-gradient(135deg,${g}) border-box"></i>`,n+'の枠','カード枠',tag(S.frames,i,S.frame,c),`data-f="${i}"`,'',g.split(',')[1])).join('')),
   p:`<p class="note">毎日3人が入れ替わります</p>`+grid(list.map((p,i)=>tile(jersey(p.pos,p.rating>=120?'#ffd700':p.rating>=110?'#c77dff':p.rating>=100?'#5bb8ff':'#cbd5f5'),p.name,`OVR <em>${p.rating}</em>`,S.bought[day0+i]?'売り切れ':yen(p.price),`data-p="${i}"`,S.bought[day0+i]?'sold':'',p.rating>=120?'#ffd700':p.rating>=110?'#c77dff':p.rating>=100?'#5bb8ff':'#8f9bc4')).join('')),
   a:`<section><div class="hero">${jersey('UP','#ffe566')}<div><h4>能力の習得　1億円</h4><small>選手に得意技を付けます。選手を選んで → 能力を選ぶ</small></div></div><select id="shP">${mine.map((p,i)=>`<option value="${i}">${p.name.replace(/[<>&]/g,'')}（${p.pos}）${traitById(p.trait).label}</option>`).join('')}</select><select id="shT">${TRAITS.map(t=>`<option value="${t.id}">${t.label}</option>`).join('')}</select><button class="buy" data-tr>付け替える</button></section>`+grid(tile(drink,'試合前ドリンク','次のCPU戦で全員+3',S.drink?'使用予定':yen(1500),'data-dr',S.drink?'sold':'','#5dffa0')),
   t:grid(TI.map(([n,c],i)=>tile(medal(c>=100000?'#ffb300':c>=20000?'#9b4dff':'#2f80ed'),n,'称号',tag(S.titles,i,S.title,c),`data-t="${i}"`,'',c>=100000?'#ffd700':c>=20000?'#c77dff':'#5bb8ff')).join('')),
   c:grid(NC.map(([n,col,c],i)=>tile(paint(col==='rainbow'?'url(#rb)':col).replace('<path','<defs><linearGradient id="rb"><stop stop-color="#ff4d6d"/><stop offset=".5" stop-color="#ffe600"/><stop offset="1" stop-color="#35c8ff"/></linearGradient></defs><path'),n,'名前の色',tag(S.ncolors,i,S.ncolor,c),`data-c="${i}"`,'',col==='rainbow'?'#ff9cf0':col)).join(''))};
- box.style.display='block';box.innerHTML=`<div class="in"><header><div class="sr"><h3>SHOP</h3><button data-x>閉じる</button></div><div class="wallet">所持金 <b>${yen(S.money||0)}</b></div><nav>${[['p','選手'],['a','強化'],['t','称号'],['c','色']].map(([k,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}</nav></header>${pages[tab]}</div>`;
+ box.style.display='block';box.innerHTML=`<div class="in"><header><div class="sr"><h3>SHOP</h3><button data-x>閉じる</button></div><div class="wallet">所持金 <b>${yen(S.money||0)}</b></div><nav>${[['p','選手'],['a','強化'],['t','称号'],['c','色'],['f','枠']].map(([k,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}</nav></header>${pages[tab]}</div>`;
  box.querySelectorAll('button').forEach(b=>b.onclick=()=>{const d=b.dataset;
   if(d.tab){tab=d.tab;return draw();}
   if('x'in d){box.style.display='none';return;}
   if(d.p){const p=list[d.p];if(day0!==day())return draw();if(mine.some(x=>x.name===p.name))return alert('同じ名前の選手がすでに所属しています');if(!pay(p.price,p.name))return;if(giveAdminPlayer(p))S.bought[day0+d.p]=1;else S.money+=p.price;}
   else if('tr'in d){const p=mine[box.querySelector('#shP').value],t=box.querySelector('#shT').value;if(!p||p.trait===t||!pay(10000,'能力の習得'))return;p.trait=t;}
   else if('dr'in d){if(!pay(1500,'試合前ドリンク'))return;S.drink=true;}
+  else if('f'in d){const i=Number(d.f);if(!S.frames.includes(i)){if(!pay(FR[i][2],FR[i][0]+'の枠'))return;S.frames.push(i);}S.frame=S.frame===i?null:i;}
   else{const t='t'in d,i=Number(t?d.t:d.c),own=t?S.titles:S.ncolors,key=t?'title':'ncolor',[name]=(t?TI:NC)[i];
    if(!own.includes(i)){if(!pay(t?TI[i][1]:NC[i][2],name))return;own.push(i);}S[key]=S[key]===i?null:i;}
   done();});}
@@ -6319,7 +6322,7 @@ html body #dock button span{font-size:9px}
 html body #shop{background:radial-gradient(120% 60% at 50% 0,#3b1d6e,#0a0c1f 70%)}
 #shop header h3{margin:0;font:900 italic 32px var(--font-num);color:#ffd700;text-shadow:0 0 14px #ffb300}
 #shop .wallet{margin:10px 0;padding:10px 14px;border-radius:999px;background:#0008;border:1px solid #ffd70088}#shop .wallet b{float:right;color:#ffe566}
-#shop nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;position:static;background:none;padding:0}
+#shop nav{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;position:static;background:none;padding:0}
 html body #shop nav button{margin:0;padding:10px 0;background:#ffffff14!important}html body #shop nav button.on{background:#ffd700!important;color:#1a1030!important}
 #shop .gr{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 #shop .it{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:12px 8px;border-radius:16px;border:2px solid var(--k);background:linear-gradient(170deg,color-mix(in srgb,var(--k) 30%,#11152f),#11152f 65%)}
@@ -6335,6 +6338,17 @@ html body .pos .marks>:nth-child(10) .rk-badge{color:#ffd700}
 <style>
 #shop .ic{width:72px;height:72px;border-radius:18px;background:#0005}
 #shop .hero{display:flex;gap:10px;align-items:center;margin-bottom:10px}#shop .hero svg{flex:none}
+</style>
+<style>
+/* THE ONE：文字も枠も虹色（全色が一度に見える） */
+@keyframes rbHue{to{filter:hue-rotate(360deg)}}
+html body #rankBar[data-r="9"],html body #soPlate[data-r="9"],html body .pf.pf9,html body #online .panel.rankhero[data-r="9"]{border:3px solid transparent!important;background:linear-gradient(#171233,#171233) padding-box,linear-gradient(90deg,#ff4d6d,#ff9f1c,#ffe600,#3cff8f,#35c8ff,#a66bff,#ff4d9d) border-box!important;box-shadow:0 0 20px #b47bff!important}
+html body #rankBar[data-r="9"] .nm,html body #soPlate[data-r="9"] .nm,html body .pf.pf9 .rn,html body .pos .marks>:nth-child(10),html body #online .panel.rankhero[data-r="9"] #obRank [class*="name"]{background:linear-gradient(90deg,#ff4d6d,#ff9f1c,#ffe600,#3cff8f,#35c8ff,#a66bff)!important;background-size:100% 100%!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important;filter:none;animation:rbHue 3s linear infinite!important}
+html body #soPlate[data-r="9"] .nm,html body .pf.pf9 .rn{width:fit-content}
+</style>
+<style>
+@keyframes frMove{from{background-position:0 0,0 0}to{background-position:0 0,300% 0}}
+html body .pf.pf.pfx{border:6px solid transparent!important;background:linear-gradient(160deg,#241c4d,#0d1030) padding-box,linear-gradient(90deg,var(--fr),var(--fr)) border-box 0 0/300% 100%!important;box-shadow:0 0 24px #ffffff66!important;animation:frMove 4s linear infinite!important}
 </style>
 </body>
 </html>
