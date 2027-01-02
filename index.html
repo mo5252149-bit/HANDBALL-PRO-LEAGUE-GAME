@@ -5050,13 +5050,13 @@ function profile(){
 // 相手から届いたデータは形を整えてから使う
 function clean(p,bp){p=p||{};const s=p.show||{};
  return{r:p.r==null?battle.index(bp):int(p.r,battle.ranks.length-1),bp,w:int(p.w,1e9),d:int(p.d,1e9),l:int(p.l,1e9),
-  ace:String(p.ace||'').slice(0,40),t:Number.isInteger(p.t)?p.t:null,c:Number.isInteger(p.c)?p.c:null,f:Number.isInteger(p.f)?p.f:null,div:String(p.div||'').slice(0,20),show:Object.fromEntries(ITEMS.map(([k])=>[k,!!s[k]]))};
+  ace:String(p.ace||'').slice(0,40),t:Number.isInteger(p.t)?p.t:null,c:Number.isInteger(p.c)?p.c:null,f:Number.isInteger(p.f)?p.f:null,div:String(p.div||'').slice(0,20),adm:p.adm===true,show:Object.fromEntries(ITEMS.map(([k])=>[k,!!s[k]]))};
 }
 function html(club,p){
  const s=p.show,n=p.w+p.d+p.l,cells=[];
  if(s.rec)cells.push([p.w,'勝'],[p.d,'分'],[p.l,'負']);
  if(s.rate)cells.push([n?Math.round(p.w/n*100)+'%':'-','勝率']);
- return `<div class="pf pf${p.r}${window.SHOP?.FR[p.f]?' pfx':''}" style="--c:${rankColors[p.r]};--fr:${window.SHOP?.FR[p.f]?.[1]||'#fff,#fff'};--in:${window.SHOP?.FR[p.f]?.[3]||rankColors[p.r]}"><div class="top">${rankBadge(p.r,72)}<div class="who"><div class="club${window.SHOP?.NC[p.c]?.[1]==='rainbow'?' rainbow':''}" style="color:${window.SHOP?.NC[p.c]?.[1]==='rainbow'?'transparent':window.SHOP?.NC[p.c]?.[1]||'#fff'}">${esc(club)}</div>${window.SHOP?.TI[p.t]?`<div class="ttl">《${window.SHOP.TI[p.t][0]}》</div>`:''}<div class="rn">${nameOf(p.r)}</div>${s.bp?`<div class="bp">${p.bp} BP</div>`:''}</div></div>
+ return `<div class="pf pf${p.r}${p.adm?' pfa':window.SHOP?.FR[p.f]?' pfx':''}" style="--c:${rankColors[p.r]};--fr:${window.SHOP?.FR[p.f]?.[1]||'#fff,#fff'};--in:${window.SHOP?.FR[p.f]?.[3]||rankColors[p.r]}">${p.adm?'<div class="adm-tag">ADMIN</div>':''}<div class="top">${rankBadge(p.r,72)}<div class="who"><div class="club${window.SHOP?.NC[p.c]?.[1]==='rainbow'?' rainbow':''}" style="color:${window.SHOP?.NC[p.c]?.[1]==='rainbow'?'transparent':window.SHOP?.NC[p.c]?.[1]||'#fff'}">${esc(club)}</div>${window.SHOP?.TI[p.t]?`<div class="ttl">《${window.SHOP.TI[p.t][0]}》</div>`:''}<div class="rn">${nameOf(p.r)}</div>${s.bp?`<div class="bp">${p.bp} BP</div>`:''}</div></div>
  ${cells.length?`<div class="g">${cells.map(c=>`<div><b>${c[0]}</b>${c[1]}</div>`).join('')}</div>`:''}
  ${s.ace&&p.ace?`<div class="line">⭐ ${esc(p.ace)}</div>`:''}${s.div?`<div class="line">${esc(p.div)}</div>`:''}</div>`;
 }
@@ -5091,7 +5091,8 @@ function home(){
  const i=shown();
  p.dataset.r=i;p.style.setProperty('--c',rankColors[i]);em.style.setProperty('--c',rankColors[i]);em.classList.add('so-ring');
  p.innerHTML=`${rankBadge(i,52)}<div class="nm">${nameOf(i)}</div><button>📇 プロフィール</button>`;
- p.querySelector('button').onclick=card;
+ p.classList.toggle('pfa-plate',!!S?.adminSkin);
+  p.querySelector('button').onclick=card;
 }
 // プロフィールカードと表示設定
 function card(){
@@ -5108,7 +5109,7 @@ function card(){
  for(const [label,list,own,key] of [['称号',window.SHOP?.TI,S.titles,'title'],['名前の色',window.SHOP?.NC,S.ncolors,'ncolor'],['カード枠',window.SHOP?.FR,S.frames,'frame']]){const w=document.createElement('label');w.className='deco';w.innerHTML=label+`<select><option value="">なし</option>${(own||[]).map(i=>`<option value="${i}">${list[i][0]}</option>`).join('')}</select>`;const x=w.querySelector('select');x.value=S[key]??'';x.onchange=()=>{S[key]=x.value===''?null:Number(x.value);save();draw();};el.querySelector('.set').appendChild(w);}
  draw();document.body.appendChild(el);
 }
-const base=profile;profile=function(){return{...base.apply(this,arguments),t:S?.title??null,c:S?.ncolor??null,f:S?.frame??null};};
+const base=profile;profile=function(){return{...base.apply(this,arguments),t:S?.title??null,c:S?.ncolor??null,f:S?.frame??null,adm:!!S?.adminSkin};};
 window.showoff={profile,clean,ready,mark,close,scoreboard,home,card,view:html};
 // クラブを作った直後やホームを開いた時も最新にする
 const _refresh=refresh;refresh=function(){const v=_refresh.apply(this,arguments);home();return v;};
@@ -5629,6 +5630,7 @@ sec.innerHTML=`<div class="panel" id="admLock"><h2>🔒 管理者パネル</h2><
 <div class="adm-row"><input id="admCode" type="password" inputmode="numeric" maxlength="6" autocomplete="off"><button class="gold" id="admOpen">解除</button></div><p id="admErr" class="small"></p></div>
 <div class="panel hidden" id="admMain"><h2>🛠️ 管理者パネル</h2><p id="admNow" class="small"></p>
 <h3>🏅 ランク</h3><div class="adm-row"><select id="admRank"></select><button class="gold" id="admRankBtn">変更</button></div>
+<h3>👑 ADMINプロフィール</h3><div class="adm-row"><button class="gold" id="admSkinBtn">ON / OFF</button></div>
 <h3>💎 レジンジェム</h3><div class="adm-row"><input id="admGem" type="number" min="0" step="1" inputmode="numeric" placeholder="ジェムの数"><button class="gold" id="admGemBtn">決定</button></div>
 <h3>${LBGEM}リミットジェム</h3><div class="adm-row"><input id="admLb" type="number" min="0" step="1" inputmode="numeric" placeholder="ジェムの数"><button class="gold" id="admLbBtn">決定</button></div>
 <h3>💰 お金（万円単位）</h3><div class="adm-row"><input id="admMoney" type="number" min="0" step="1" inputmode="numeric" placeholder="例：10000 → 1億円"><button class="gold" id="admMoneyBtn">決定</button></div>
@@ -5662,6 +5664,7 @@ $i('admClose').onclick=()=>{open=false;$i('admMsg').textContent='';view();};
 $i('admRankBtn').onclick=()=>{if(!open)return;const i=Number($i('admRank').value);adminApi.setRank(i);
  // 上の帯とオンライン画面の表示を更新
  window.rankRefresh();done(`ランクを ${battle.ranks[i][0]} にしました`);};
+$i('admSkinBtn').onclick=()=>{if(!open)return;if(!S){$i('admMsg').textContent='⚠️ 先にクラブを作ってください';return;}S.adminSkin=!S.adminSkin;save();window.showoff.home();done(`ADMINプロフィールを ${S.adminSkin?'ON':'OFF'} にしました`);};
 $i('admBpBtn').onclick=()=>{if(!open)return;const v=read('admBp');if(v===null)return;adminApi.setBP(v);window.rankRefresh();done(`レートを ${v.toLocaleString()} BP にしました`);};
 $i('admGemBtn').onclick=()=>{if(!open)return;const v=read('admGem');if(v===null)return;adminApi.setGem(v);done(`ジェムを ${v.toLocaleString()} にしました`);};
 $i('admLbBtn').onclick=()=>{if(!open)return;const v=read('admLb');if(v===null)return;lbApi.set(v);done(`リミットジェムを ${v.toLocaleString()} 個にしました`);};
@@ -6398,6 +6401,18 @@ html body #online .rankhero[data-r="9"] .rk-hero .rk-badge,html body .pos .marks
 /* クラブ運営のエンブレムの丸を消す */
 html body #homeEmblem,html body #homeEmblem.so-ring{box-shadow:none!important;border:0!important;outline:0!important;background:transparent!important;padding:0!important;animation:none!important}
 html body #homeEmblem::before,html body #homeEmblem::after{display:none!important}
+</style>
+<style>
+/* ADMIN：サイバー管理者 */
+@property --adm{syntax:'<angle>';initial-value:0deg;inherits:false}
+@keyframes admSpin{to{--adm:360deg}}
+@keyframes admStar{0%,100%{opacity:.2;transform:translateY(3px)}50%{opacity:1;transform:translateY(-5px)}}
+@keyframes admBolt{0%,70%,78%,100%{opacity:0}72%,76%,82%{opacity:.9}74%{opacity:.2}}
+html body .pf.pf.pf.pf.pfa.pfa,html body #soPlate#soPlate.pfa-plate{position:relative;overflow:hidden;border:5px solid transparent!important;background:repeating-linear-gradient(0deg,#00ffe51c 0 1px,transparent 1px 18px) padding-box,repeating-linear-gradient(90deg,#00ffe51c 0 1px,transparent 1px 18px) padding-box,linear-gradient(150deg,#001b22,#000507 55%,#002413) padding-box,conic-gradient(from var(--adm),#00f0ff,#00261f,#39ff88,#00261f,#00f0ff,#fff,#00f0ff) border-box!important;box-shadow:0 0 28px #00f0ff,0 0 55px #39ff8877,inset 0 0 24px #00f0ff55!important;animation:admSpin 2.5s linear infinite!important}
+html body .pf.pf.pf.pf.pfa.pfa::before,html body #soPlate#soPlate.pfa-plate::before{content:'';display:block;position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 8% 20%,#fff 0 1px,#0ff 3px,transparent 7px),radial-gradient(circle at 28% 78%,#fff 0 1px,#3f8 3px,transparent 7px),radial-gradient(circle at 47% 12%,#fff 0 1px,#0ff 3px,transparent 7px),radial-gradient(circle at 66% 66%,#fff 0 1px,#3f8 3px,transparent 7px),radial-gradient(circle at 83% 24%,#fff 0 1px,#0ff 3px,transparent 7px),radial-gradient(circle at 93% 84%,#fff 0 1px,#3f8 3px,transparent 7px),radial-gradient(circle at 12% 90%,#fff 0 1px,#0ff 3px,transparent 7px),radial-gradient(circle at 74% 42%,#fff 0 1px,#0ff 3px,transparent 7px);animation:admStar 2s ease-in-out infinite}
+html body .pf.pf.pf.pf.pfa.pfa::after,html body #soPlate#soPlate.pfa-plate::after{content:'';display:block;position:absolute;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60' preserveAspectRatio='none'%3E%3Cpath d='M74 0L66 17L75 20L62 40L69 43L58 60M92 8L86 28L95 31L84 52' fill='none' stroke='%23bff' stroke-width='.9'/%3E%3C/svg%3E") center/100% 100% no-repeat;filter:drop-shadow(0 0 6px #0ff);animation:admBolt 2.4s linear infinite}
+html body .pf.pf.pf.pf.pfa.pfa .rn,html body #soPlate#soPlate.pfa-plate .nm{background:none!important;color:#7ffcff!important;-webkit-text-fill-color:#7ffcff;text-shadow:0 0 10px #00f0ff,0 0 20px #39ff88!important;filter:none!important;animation:none!important}
+html body .pf.pf.pf.pf.pfa.pfa .adm-tag{display:inline-block;margin-bottom:6px;padding:3px 18px;font:900 14px monospace;letter-spacing:6px;color:#001014;background:linear-gradient(90deg,#00f0ff,#39ff88);border-radius:4px;box-shadow:0 0 16px #00f0ff}
 </style>
 </body>
 </html>
