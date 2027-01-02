@@ -4126,10 +4126,13 @@ const gxFlags={
  MK:gxBox(0,0,30,20,'#d20000')+'<path d="M0 0H5L15 10 25 0H30L15 10 30 20H25L15 10 5 20H0L15 10ZM13 0H17L15 10ZM13 20H17L15 10ZM0 8V12L15 10ZM30 8V12L15 10Z" fill="#ffe600"/><circle cx="15" cy="10" r="3.5" fill="#ffe600" stroke="#d20000" stroke-width=".8"/>',
  CH:gxBox(0,0,30,20,'#da291c')+gxBox(13,4,4,12,'#fff')+gxBox(9,8,12,4,'#fff')
 };
-// 選手名の先頭の国旗から、国旗もようの人型シルエットを作る
+// カードの国旗から、国旗ユニフォームの選手を作る
 function gxBorn(card){
-  const flag=Array.from((card.children[1]?.textContent||'').trim()).slice(0,2).join('');
-  return `<svg class="born" viewBox="0 -4 100 124" style="overflow:visible"><g stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"><path stroke-width="22" d="M52 46 48 70"/><path d="M58 44 74 32 74 14M46 44 28 52 16 42M46 72 32 90 40 108M52 72 66 88 54 106"/></g><circle cx="50" cy="26" r="11" fill="#fff"/><circle cx="74" cy="7" r="9" style="fill:var(--c)"/><text x="50" y="62" font-size="13" text-anchor="middle">${flag}</text></svg>`;
+  const t=card.children[1],text=(t?.textContent||'').trim();
+  const emoji=Array.from(text).slice(0,2).map(c=>c.codePointAt(0)-0x1F1E6);
+  const nat=t?.querySelector('.fl')?.getAttribute('aria-label')||(emoji.length===2&&emoji.every(n=>n>=0&&n<26)?String.fromCharCode(...emoji.map(n=>n+65)):'');
+  let seed=0;for(const c of text)seed=(seed*31+c.codePointAt(0))%100000;
+  return `<svg class="born" viewBox="0 0 100 112">${window.gxPortrait(nat,seed)}</svg>`;
 }
 
 function gxPlay(cards){
@@ -5854,11 +5857,11 @@ if(body){const b=document.createElement('button');b.textContent='X';b.onclick=()
 (()=>{
 const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
 let ac,out,noise,step=0,next=0;
-const STEP=60/128/4; // 128BPMの16分音符
+const STEP=60/104/4; // 104BPMの16分音符
 const hz=m=>440*Math.pow(2,(m-69)/12);
-// 4小節ループ：Am → F → C → G
-const chords=[[57,60,64],[53,57,60],[55,60,64],[55,59,62]],roots=[45,41,48,43];
-const melody=[[76,,,,72,,74,,76,,,,81,,79,],[77,,,,72,,,,74,,76,,77,,,],[79,,,,76,,72,,74,,,,76,,,],[74,,,,71,,74,,79,,,,,,,]];
+// 4小節ループ：F → G → Em → Am（ゆったり明るいシティポップ風）
+const chords=[[65,69,72,76],[67,71,74,77],[64,67,71,74],[69,72,76,79]],roots=[41,43,40,45];
+const melody=[[81,,,84,,,88,,,,86,,84,,,],[83,,,86,,,89,,,,88,,86,,,],[79,,,83,,,86,,,,88,,86,,83,],[84,,,,81,,,,,,76,,79,,,]];
 function tone(t,m,dur,type,vol,end){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(hz(m),t);
  if(end)o.frequency.exponentialRampToValueAtTime(end,t+dur);
  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
@@ -5866,12 +5869,11 @@ function tone(t,m,dur,type,vol,end){const o=ac.createOscillator(),g=ac.createGai
 function hat(t,vol){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;f.type='highpass';f.frequency.value=7000;
  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.05);s.connect(f).connect(g).connect(out);s.start(t);s.stop(t+0.06);}
 function play(i,t){const bar=(i>>4)%4,k=i%16;
- if(k%4===0)tone(t,36,0.16,'sine',0.5,40);
- if(k%4===2)hat(t,0.14);
- if(k===4||k===12)hat(t,0.3);
- if(k%2===0)tone(t,roots[bar]+(k%4===2?12:0),STEP*1.6,'triangle',0.22);
- tone(t,chords[bar][k%3]+12,STEP*0.9,'square',0.025);
- const m=melody[bar][k];if(m)tone(t,m,STEP*3,'sawtooth',0.05);}
+ if(k===0||k===10)tone(t,36,0.2,'sine',0.45,40);
+ if(k===4||k===12)hat(t,0.18);else if(k%2===0)hat(t,0.05);
+ if(k===0||k===3||k===8||k===11||k===14)tone(t,roots[bar]+(k===14?12:0),STEP*2.2,'sine',0.35);
+ if(k===2||k===7||k===10)chords[bar].forEach(n=>tone(t,n,STEP*3,'triangle',0.06));
+ const m=melody[bar][k];if(m){tone(t,m,STEP*5,'sine',0.14);tone(t,m+12,STEP*2,'sine',0.03);}}
 // 試合中の曲（150BPM・Em→C→D→B）
 const inMatch=()=>{try{return !!live&&(live.phase!=='finished'&&live.phase!=='halftime')}catch(e){return false}};
 const mRoots=[40,36,38,35],mChords=[[64,67,71],[60,64,67],[62,66,69],[59,63,66]];
@@ -5934,6 +5936,7 @@ const flag=(cc)=>{const r=(x,y,w,h,f)=>`<rect x="${x}" y="${y}" width="${w}" hei
 const H=(a,b,c)=>r(0,0,30,7,a)+r(0,7,30,6,b)+r(0,13,30,7,c),V=(a,b,c)=>r(0,0,10,20,a)+r(10,0,10,20,b)+r(20,0,10,20,c),X=(b,c)=>r(0,0,30,20,b)+r(9,0,4,20,c)+r(0,8,30,4,c);
 const F={JP:r(0,0,30,20,'#fff')+'<circle cx="15" cy="10" r="6" fill="#bc002d"/>',FR:V('#0055a4','#fff','#ef4135'),DK:X('#c8102e','#fff'),SE:X('#006aa7','#fecc00'),NO:X('#ba0c2f','#00205b'),IS:X('#02529c','#dc1e35'),FO:X('#fff','#0065bd'),CH:r(0,0,30,20,'#d52b1e')+r(13,4,4,12,'#fff')+r(9,8,12,4,'#fff'),DE:H('#000','#d00','#ffce00'),ES:H('#aa151b','#f1bf00','#aa151b'),HR:H('#f00','#fff','#171796'),HU:H('#ce2939','#fff','#477050'),NL:H('#ae1c28','#fff','#21468b'),EG:H('#ce1126','#fff','#000'),SI:H('#fff','#005da4','#ed1c24'),RU:H('#fff','#0039a6','#d52b1e'),RS:H('#c6363c','#0c4076','#fff'),PL:r(0,0,30,10,'#fff')+r(0,10,30,10,'#dc143c'),PT:r(0,0,30,20,'#da291c')+r(0,0,12,20,'#046a38'),KR:r(0,0,30,20,'#fff')+'<circle cx="15" cy="10" r="5" fill="#0047a0"/><path d="M10 10a5 5 0 0110 0z" fill="#cd2e3a"/>',BR:r(0,0,30,20,'#009739')+'<path d="M3 10L15 3l12 7-12 7z" fill="#fedd00"/>',MK:r(0,0,30,20,'#d20000')+'<circle cx="15" cy="10" r="5" fill="#ffe600"/>'};
 return F[cc]?`<svg class="fl" viewBox="0 0 30 20" role="img" aria-label="${cc}">${F[cc]}</svg>`:cc};
+window.gxFlag=flag;
 const re=/([\u{1F000}-\u{1F1E5}\u{1F200}-\u{1FAFF}\u2600-\u27BF\u2B50\u2B55\u23E9-\u23FA])\uFE0F?/gu;
 const code=f=>[...f].map(c=>String.fromCharCode(c.codePointAt(0)-0x1F1E6+65)).join('');
 function fix(n){const p=n.parentElement,t=n.nodeValue;re.lastIndex=0;if(!p||!re.test(t)||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName))return;
@@ -6618,15 +6621,40 @@ html body :is(#z#z#z#z,#game) #allPlayerRows tr::before{top:6px!important;right:
 </style>
 <script>
 (()=>{
- /* [本体の色, ラインの色] */
- const K={JP:['#d7142e','#fff'],FR:['#1f3fae','#fff'],DK:['#c8102e','#fff'],ES:['#c60b1e','#ffc400'],IS:['#02529c','#dc1e35'],SE:['#ffd100','#006aa7'],DE:['#f4f4f4','#111'],HR:['#fff','#e4002b'],NO:['#ba0c2f','#00205b'],NL:['#ff6c0e','#fff'],PL:['#fff','#dc143c'],HU:['#ce2939','#477050'],MK:['#d20000','#ffe600'],CH:['#da291c','#fff'],EG:['#ce1126','#111'],RU:['#fff','#0039a6'],BR:['#ffdf00','#009c3b'],SI:['#fff','#005da4'],PT:['#c8102e','#046a38']};
+
+/* リアル寄りの選手：顔・髪・首・腕つき、ユニフォームは国旗そのまま */
+window.gxPortrait=(nat,seed)=>{
+ seed=Math.abs(Math.floor(Number(seed)||0));
+ const asia=['JP','KR'].includes(nat),dark=['EG','BR'].includes(nat);
+ const skin=dark?['#b9805a','#9a6444']:asia?['#efc29b','#d59f77']:['#f2c7a6','#d8a07e'];
+ const hair=(asia||dark?['#17120f','#2b1d14']:['#d9b36a','#6b4423','#2b1d14','#a5652f'])[seed%(asia||dark?2:4)];
+ const styles=[
+  'M29 34Q25 8 50 7Q76 7 72 35Q68 22 61 20Q48 27 33 23Q30 27 29 34Z',
+  'M29 36Q22 14 40 9L44 3L50 8L58 3L61 10Q78 14 71 36Q69 24 64 20L54 23L50 18L43 24L37 21Q31 26 29 36Z',
+  'M28 38Q20 6 52 6Q80 8 73 40Q70 26 66 23Q52 31 38 17Q33 24 28 38Z',
+  'M27 52Q18 7 50 7Q82 7 73 52L67 44Q71 27 62 20Q48 28 35 23Q29 30 33 44Z'];
+ const body='M41 55Q50 62 59 55L73 60Q84 63 88 73L95 85L81 92L75 81L77 112H23L25 81L19 92L5 85L12 73Q16 63 27 60Z';
+ const f=window.gxFlag?window.gxFlag(nat):'';
+ const inner=f.startsWith('<svg')?f.replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,''):'<rect width="30" height="20" fill="#7d879c"/>';
+ const id='gxp'+nat+seed;
+ return `<clipPath id="${id}"><path d="${body}"/></clipPath>
+<path d="M14 84L24 88L17 112H7ZM86 84L76 88L83 112H93Z" fill="${skin[0]}"/>
+<path d="M42 42H58V58Q50 66 42 58Z" fill="${skin[1]}"/>
+<g clip-path="url(#${id})"><svg x="5" y="54" width="90" height="60" viewBox="0 0 30 20" preserveAspectRatio="none">${inner}</svg>
+<path d="M25 81Q33 92 27 112H23ZM75 81Q67 92 73 112H77Z" fill="#000" opacity=".22"/></g>
+<path d="${body}" fill="none" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M41 55Q50 66 59 55" fill="none" stroke="#111" stroke-width="2.6"/>
+<ellipse cx="31" cy="33" rx="3.5" ry="5" fill="${skin[1]}"/><ellipse cx="69" cy="33" rx="3.5" ry="5" fill="${skin[1]}"/>
+<path d="M31 28Q31 11 50 11Q69 11 69 28Q69 43 61 49Q55 54 50 54Q45 54 39 49Q31 43 31 28Z" fill="${skin[0]}"/>
+<path d="M38 28Q42 26 46 28M54 28Q58 26 62 28" fill="none" stroke="${hair}" stroke-width="1.8" stroke-linecap="round"/>
+<ellipse cx="42" cy="32.5" rx="2.1" ry="1.5" fill="#241a16"/><ellipse cx="58" cy="32.5" rx="2.1" ry="1.5" fill="#241a16"/>
+<path d="M50 33L48 40H52M44 45Q50 48 56 45" fill="none" stroke="#a5624c" stroke-width="1.3" stroke-linecap="round"/>
+<path d="${styles[Math.floor(seed/2)%4]}" fill="${hair}"/>`;
+};
  const cache={};
- const art=n=>cache[n]||(cache[n]=(()=>{const [a,b]=K[n]||['#7d879c','#fff'];
-  const deco=n==='HR'?[0,1,2,3,4,5,6,7].map(i=>`<rect x="${26+(i%4)*12}" y="${48+Math.floor(i/4)*12+(i%2)*12}" width="12" height="12" fill="${b}"/>`).join(''):`<rect x="20" y="56" width="60" height="9" fill="${b}"/>`;
-  const shirt='M36 40Q50 50 64 40L82 48L92 68L79 74L73 63L74 96H26L27 63L21 74L8 68L18 48Z';
-  return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 96"><g fill="#0a0d16" stroke="#8c97b5" stroke-width="1.2"><circle cx="50" cy="21" r="16"/><path d="M43 34h14v12H43zM10 66l11 6-6 24H7zM90 66l-11 6 6 24h8z"/></g><clipPath id="c"><path d="${shirt}"/></clipPath><path d="${shirt}" fill="${a}"/><g clip-path="url(#c)">${deco}</g><path d="${shirt}" fill="none" stroke="#fff" stroke-opacity=".7"/></svg>`)}")`;})());
+ const art=(n,id)=>cache[n+id]||(cache[n+id]=`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 112">${window.gxPortrait(n,id)}</svg>`)}")`);
  let wait=false;
- const paint=()=>{wait=false;document.querySelectorAll('#allPlayerRows tr').forEach(r=>{const m=r.querySelector('a[onclick]')?.getAttribute('onclick').match(/openPlayerModal\(([^)]+)\)/);if(!m)return;const p=playerById(Number(m[1]));if(p)r.style.setProperty('--pl',art(p.nationality));});};
+ const paint=()=>{wait=false;document.querySelectorAll('#allPlayerRows tr').forEach(r=>{const m=r.querySelector('a[onclick]')?.getAttribute('onclick').match(/openPlayerModal\(([^)]+)\)/);if(!m)return;const p=playerById(Number(m[1]));if(p)r.style.setProperty('--pl',art(p.nationality,p.id));});};
  new MutationObserver(()=>{if(!wait){wait=true;requestAnimationFrame(paint);}}).observe(document.body,{childList:true,subtree:true});
  paint();
 })();
