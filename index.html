@@ -2,7 +2,11 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ハンドボール">
+<meta name="theme-color" content="#0f1830">
 <title>HANDBALL ROAD TO WORLD v325 完全版</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -626,6 +630,7 @@ html,body,body *{touch-action:manipulation}
 <header>
 <div class="hd-top">
   <div id="headerEmblem"></div>
+  <div class="hd-name">HANDBALL<small>ROAD TO WORLD</small></div>
   <div class="hd-btns"><button class="good" onclick="saveQuick()" aria-label="かんたんセーブ">💾</button><button class="danger" onclick="resetGame()" aria-label="リセット">🔄</button></div>
 </div>
 <div class="hd-logo"><div class="w1">HANDBALL</div><div class="w2">ROAD TO WORLD</div></div>
@@ -6492,8 +6497,8 @@ html body :is(#game .page,#shop,#frd,#sheet,#z#z#z) #online .panel.rankhero{bord
 </style>
 <style>
 /* 全体を小さく：数字を変えると大きさを調整できます */
-html body .wrap>*:not(#match):not(:has(#match)),html body .page:not(#match),html body #shop>*,html body #frd>*,html body #sheet>*{zoom:.78}
-html body .wrap .page:not(#match) input:not([type=checkbox]):not([type=radio]):not([type=range]),html body .wrap .page:not(#match) select,html body #frd input{font-size:21px!important}
+html body .wrap>*:not(#match):not(:has(#match)),html body .page:not(#match),html body #shop>*,html body #frd>*,html body #sheet>*{zoom:.68}
+html body .wrap .page:not(#match) input:not([type=checkbox]):not([type=radio]):not([type=range]),html body .wrap .page:not(#match) select,html body #frd input{font-size:24px!important}
 </style>
 <style>
 html body header::after,html body #shop header::after,html body #shop header::before{display:none!important}
@@ -6509,5 +6514,51 @@ html body :is(#game,#z#z#z) #marketContent{display:grid!important;grid-template-
 html body :is(#game,#z#z#z) #marketContent>*{min-width:0;margin:0!important;padding:10px!important;overflow-wrap:anywhere}
 html body :is(#game,#z#z#z) #marketContent button{width:100%!important;margin:8px 0 0!important}
 </style>
+<style>
+html,body{touch-action:pan-x pan-y}
+header .hd-name{flex:1;text-align:center;font:italic 900 22px/1.1 "Chakra Petch",sans-serif;color:#fff;letter-spacing:.04em}
+header .hd-name small{display:block;font-size:10px;color:#7fa8ff;letter-spacing:.35em}
+/* ショップ統一 */
+html body #shop{background:#0f1322!important}
+html body :is(#z#z#z#z,#shop) header{background:#171a28!important;border:1px solid #33395a!important;border-radius:8px!important;box-shadow:none!important}
+html body :is(#z#z#z#z,#shop) header h3{color:#fff!important;text-shadow:none!important}
+html body :is(#z#z#z#z,#shop) nav button:not(.gacha-btn):not(.got-btn){background:#1c2238!important;border-color:#33395a!important}
+html body :is(#z#z#z#z,#shop) nav button.on:not(.gacha-btn):not(.got-btn){background:linear-gradient(#2b57ad,#183675)!important;border-color:#7ea6ff!important;box-shadow:inset 0 -3px 0 #8fb4ff!important}
+html body :is(#z#z#z#z,#shop) .gr>*{background:#171a28!important;border:1px solid #33395a!important;border-top:3px solid #2f5fc0!important;border-radius:8px!important;box-shadow:none!important}
+html body :is(#z#z#z#z,#shop) .gr button:not(.gacha-btn):not(.got-btn):not(:disabled){background:linear-gradient(#ffe27a,#e9ad22)!important;border-color:#ffeaa0!important;color:#1b1300!important;-webkit-text-fill-color:#1b1300}
+/* 下のバーを青で統一 */
+html body :is(#z#z#z#z,#game) #dock{background:#101a36!important;box-shadow:0 -1px 0 #2c3a63!important}
+html body :is(#z#z#z#z,#game) #dock button{background:transparent!important;box-shadow:none!important;color:#dbe6ff!important}
+html body :is(#z#z#z#z,#game) #dock button svg{color:#7fa8ff!important;stroke:#7fa8ff!important}
+html body :is(#z#z#z#z,#game) #dock button.on{background:#21478f!important;box-shadow:inset 0 -3px 0 #8fb4ff!important}
+html body :is(#z#z#z#z,#game) #dock>:nth-child(3){background:linear-gradient(#2f62c4,#173572)!important}
+html body :is(#z#z#z#z,#game) #dock>:nth-child(3) svg{color:#fff!important;stroke:#fff!important}
+/* 選手一覧：1人ずつのカード */
+html body :is(#z#z#z#z,#game) #team thead,html body :is(#z#z#z#z,#game) table:has(#allPlayerRows) thead{display:none}
+html body :is(#z#z#z#z,#game) table:has(#allPlayerRows),html body :is(#z#z#z#z,#game) table:has(#rosterRows),html body :is(#z#z#z#z,#game) #allPlayerRows,html body :is(#z#z#z#z,#game) #rosterRows{display:block;width:100%;min-width:0!important;background:none!important}
+html body :is(#z#z#z#z,#game) #allPlayerRows tr,html body :is(#z#z#z#z,#game) #rosterRows tr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 0 10px;padding:10px 12px;border:2px solid var(--pc,#2f5fc0);border-left-width:8px;border-radius:8px;background:color-mix(in srgb,var(--pc,#2f5fc0) 14%,#121626)}
+html body :is(#z#z#z#z,#game) #allPlayerRows td,html body :is(#z#z#z#z,#game) #rosterRows td{display:block;border:0!important;padding:0!important;background:none!important;white-space:nowrap}
+html body :is(#z#z#z#z,#game) #allPlayerRows td:first-child{flex:1 0 calc(100% - 70px);font-size:18px}
+html body :is(#z#z#z#z,#game) #allPlayerRows td:nth-child(7){order:-1;margin-left:auto;font-size:24px;font-weight:900;order:0}
+html body :is(#z#z#z#z,#game) #allPlayerRows td:nth-child(6)::before{content:'契約 '}
+html body :is(#z#z#z#z,#game) #allPlayerRows td:last-child,html body :is(#z#z#z#z,#game) #rosterRows td:last-child{margin-left:auto}
+html body :is(#z#z#z#z,#game) #allPlayerRows button{margin:0!important;white-space:nowrap;width:auto!important}
+html body :is(#z#z#z#z,#game) #rosterRows td:nth-child(2){flex:1 0 calc(100% - 70px);font-size:18px}
+html body :is(#z#z#z#z,#game) #rosterRows td:nth-child(7){font-size:22px;font-weight:900}
+/* 編成：ポジションごとの色と名前 */
+html body :is(#z#z#z#z,#game) #team .slotcard{border:2px solid var(--pc,#2f5fc0)!important;border-left-width:8px!important;border-radius:8px!important;background:color-mix(in srgb,var(--pc,#2f5fc0) 16%,#121626)!important;padding:10px!important;margin:0 0 10px!important}
+html body :is(#z#z#z#z,#game) #team .slotcard::before{content:attr(data-label);display:block;margin-bottom:6px;font-size:16px;font-weight:900;color:var(--pc)}
+</style>
+<script>
+(()=>{
+ const P={GK:['#ff5a6a','ゴールキーパー'],LW:['#3fd17a','左サイド'],LB:['#ffa63d','左バック'],CB:['#4d8dff','センター（司令塔）'],RB:['#ffd53d','右バック'],RW:['#35d6d0','右サイド'],PV:['#c07bff','ポスト']};
+ const pos=el=>{for(const e of el.querySelectorAll('span,.pill')){const k=e.textContent.trim();if(P[k])return k;}};
+ let wait=false;
+ const paint=()=>{wait=false;document.querySelectorAll('#allPlayerRows tr,#rosterRows tr,#team .slotcard').forEach(el=>{const k=pos(el);if(!k)return;el.style.setProperty('--pc',P[k][0]);if(el.classList.contains('slotcard'))el.dataset.label=P[k][1];});};
+ new MutationObserver(()=>{if(!wait){wait=true;requestAnimationFrame(paint);}}).observe(document.body,{childList:true,subtree:true});
+ paint();
+ ['gesturestart','gesturechange'].forEach(n=>document.addEventListener(n,e=>e.preventDefault(),{passive:false}));
+})();
+</script>
 </body>
 </html>
