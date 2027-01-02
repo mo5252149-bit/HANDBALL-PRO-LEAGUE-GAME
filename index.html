@@ -6607,5 +6607,29 @@ html body :is(#z#z#z#z,#game) #liveSubGrid select{width:100%!important;max-width
  paint();
 })();
 </script>
+<style>
+/* 選手カード：光を抑えて、国のユニフォームの選手シルエットに */
+html body :is(#z#z#z#z,#game) #allPlayerRows tr,html body :is(#z#z#z#z,#game) #allPlayerRows tr[data-tier]{background:linear-gradient(var(--t2),#121626 62%)!important;box-shadow:none!important;border-width:2px!important;border-radius:10px!important;padding-top:84px!important;animation:none!important}
+html body :is(#z#z#z#z,#game) #allPlayerRows tr[data-tier="x"]{--t2:#2a2413}
+html body :is(#z#z#z#z,#game) #allPlayerRows tr[data-tier="g"]{--t1:#b89a4a;--t2:#2b2616}
+html body :is(#z#z#z#z,#game) #allPlayerRows tr[data-tier="s"]{--t2:#222a3d}
+html body :is(#z#z#z#z,#game) #allPlayerRows tr[data-tier="b"]{--t2:#2a1f18}
+html body :is(#z#z#z#z,#game) #allPlayerRows tr::before{top:6px!important;right:4px!important;width:62%!important;height:76px!important;clip-path:none!important;background:var(--pl) center bottom/contain no-repeat!important}
+</style>
+<script>
+(()=>{
+ /* [本体の色, ラインの色] */
+ const K={JP:['#d7142e','#fff'],FR:['#1f3fae','#fff'],DK:['#c8102e','#fff'],ES:['#c60b1e','#ffc400'],IS:['#02529c','#dc1e35'],SE:['#ffd100','#006aa7'],DE:['#f4f4f4','#111'],HR:['#fff','#e4002b'],NO:['#ba0c2f','#00205b'],NL:['#ff6c0e','#fff'],PL:['#fff','#dc143c'],HU:['#ce2939','#477050'],MK:['#d20000','#ffe600'],CH:['#da291c','#fff'],EG:['#ce1126','#111'],RU:['#fff','#0039a6'],BR:['#ffdf00','#009c3b'],SI:['#fff','#005da4'],PT:['#c8102e','#046a38']};
+ const cache={};
+ const art=n=>cache[n]||(cache[n]=(()=>{const [a,b]=K[n]||['#7d879c','#fff'];
+  const deco=n==='HR'?[0,1,2,3,4,5,6,7].map(i=>`<rect x="${26+(i%4)*12}" y="${48+Math.floor(i/4)*12+(i%2)*12}" width="12" height="12" fill="${b}"/>`).join(''):`<rect x="20" y="56" width="60" height="9" fill="${b}"/>`;
+  const shirt='M36 40Q50 50 64 40L82 48L92 68L79 74L73 63L74 96H26L27 63L21 74L8 68L18 48Z';
+  return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 96"><g fill="#0a0d16" stroke="#8c97b5" stroke-width="1.2"><circle cx="50" cy="21" r="16"/><path d="M43 34h14v12H43zM10 66l11 6-6 24H7zM90 66l-11 6 6 24h8z"/></g><clipPath id="c"><path d="${shirt}"/></clipPath><path d="${shirt}" fill="${a}"/><g clip-path="url(#c)">${deco}</g><path d="${shirt}" fill="none" stroke="#fff" stroke-opacity=".7"/></svg>`)}")`;})());
+ let wait=false;
+ const paint=()=>{wait=false;document.querySelectorAll('#allPlayerRows tr').forEach(r=>{const m=r.querySelector('a[onclick]')?.getAttribute('onclick').match(/openPlayerModal\(([^)]+)\)/);if(!m)return;const p=playerById(Number(m[1]));if(p)r.style.setProperty('--pl',art(p.nationality));});};
+ new MutationObserver(()=>{if(!wait){wait=true;requestAnimationFrame(paint);}}).observe(document.body,{childList:true,subtree:true});
+ paint();
+})();
+</script>
 </body>
 </html>
