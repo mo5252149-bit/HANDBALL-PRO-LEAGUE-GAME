@@ -5857,36 +5857,34 @@ if(body){const b=document.createElement('button');b.textContent='X';b.onclick=()
 (()=>{
 const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
 let ac,out,noise,step=0,next=0;
-const STEP=60/104/4; // 104BPMの16分音符
+const STEP=60/136/4; // 104BPMの16分音符
 const hz=m=>440*Math.pow(2,(m-69)/12);
-// 32小節ループ：A（穏やか）→ B（展開）→ サビ → 間奏
-const CH={C:[36,[64,67,71,72]],D:[38,[62,65,69,72]],E:[40,[62,64,67,71]],F:[41,[65,69,72,76]],G:[43,[67,71,74,77]],A:[45,[64,67,69,72]]};
-const prog='FGEA FGCC DEFG DEAA FGEA DGCA FEDG FGAA'.replace(/ /g,'').split('');
-// 小節ごとのメロディ（位置:音程）
-const mel=[
-'0:81 3:84 6:88 10:86 12:84','0:83 3:86 6:89 10:88 12:86','0:79 3:83 6:86 10:88 12:86 14:83','0:84 4:81 10:76 13:79',
-'0:81 3:84 6:88 10:89 12:88','0:91 4:89 7:88 10:86 12:83','0:84 6:79 8:76 12:79','0:84 8:88 12:86',
-'0:86 2:86 4:89 8:93 11:91 14:89','0:88 4:83 8:86 10:88 12:91','0:93 6:91 8:89 10:88 12:84','0:86 4:83 8:79 10:83 12:86 14:88',
-'0:89 3:88 6:86 8:84 12:81','0:83 3:86 6:88 10:91 12:88','0:93 8:88 12:84','0:81 4:84 8:88 12:91',
-'0:93 4:93 6:91 8:89 12:84','0:91 4:91 6:89 8:86 12:83','0:88 4:86 6:83 8:79 12:83 14:86','0:88 6:84 8:81 12:84 14:86',
-'0:89 4:93 8:91 10:89 12:86','0:91 4:95 8:93 10:91 12:86','0:88 4:91 8:96 12:91','0:88 2:86 4:84 8:81',
-'0:84 8:81','0:83 8:79','0:81 4:84 8:86','0:83 6:86 10:89 14:91',
-'0:84 4:81 8:77','0:83 4:86 8:91','0:88 8:84 12:83','0:81 4:76 8:81 12:84 14:86'
-].map(x=>Object.fromEntries(x.split(' ').map(n=>n.split(':').map(Number))));
+// 冒険ゲーム風の64小節ループ（A 出発 → B 冒険 → C バトル → 凱旋）
+const CH={C:[36,[60,64,67,72]],D:[38,[62,65,69,74]],E:[40,[64,67,71,76]],F:[41,[65,69,72,77]],G:[43,[67,71,74,79]],A:[45,[69,72,76,81]]};
+const TUNE=[['CGAFCGFG',[
+'0:72 2:76 4:79 8:84 11:83 12:79','0:74 2:79 4:83 8:86 12:83','0:81 3:79 4:76 6:79 8:81 12:84','0:81 4:77 8:72 10:74 12:76 14:77',
+'0:79 2:76 4:72 6:76 8:79 10:84 12:88','0:86 4:83 6:79 8:83 12:86','0:84 3:81 6:77 8:81 12:84','0:86 2:83 4:79 8:83 10:86 12:91']],
+['AFCGAFGG',[
+'0:81 6:84 8:88 14:86','0:84 6:81 8:77 12:81','0:79 6:84 8:88 12:91','0:86 8:83 12:79 14:83',
+'0:88 4:86 6:84 8:81 12:84','0:89 4:88 6:84 8:81 12:77','0:79 2:81 4:83 6:84 8:86 10:88 12:89 14:91','0:91 8:91 10:89 12:88 14:86']],
+['AAFGEAFG',[
+'0:81 1:81 3:81 4:84 6:81 8:88 10:86 12:84','0:81 2:84 4:88 6:93 8:91 10:88 12:84','0:89 3:88 6:84 8:81 10:84 12:89','0:91 3:89 6:86 8:83 10:86 12:91',
+'0:88 2:83 4:88 6:91 8:95 12:91','0:93 4:88 6:84 8:81 12:76','0:77 2:81 4:84 6:89 8:93 12:89','0:91 4:86 8:83 10:86 12:91 14:95']]]
+.map(([c,m])=>({c,m:m.map(x=>Object.fromEntries(x.split(' ').map(n=>n.split(':').map(Number))))}));
+const ORDER=[0,0,1,1,2,2,0,1];
 function tone(t,m,dur,type,vol,end){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(hz(m),t);
  if(end)o.frequency.exponentialRampToValueAtTime(end,t+dur);
  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
  o.connect(g).connect(out);o.start(t);o.stop(t+dur+0.02);}
 function hat(t,vol){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;f.type='highpass';f.frequency.value=7000;
  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.05);s.connect(f).connect(g).connect(out);s.start(t);s.stop(t+0.06);}
-function play(i,t){const bar=(i>>4)%32,k=i%16,sec=bar>>2,calm=sec===6,hot=sec===4||sec===5,[root,ch]=CH[prog[bar]];
- if(!calm){if(k===0||k===10||(hot&&k===6))tone(t,36,0.2,'sine',0.45,40);
-  if(k===4||k===12)hat(t,0.2);else if(k%2===0||hot)hat(t,0.04);}
- if(k===0||k===3||k===8||k===11||k===14)tone(t,root+(k===14?12:0),STEP*2.2,'sine',0.35);
- if(calm?k===0:(k===2||k===7||k===10))ch.forEach(n=>tone(t,n,STEP*(calm?14:3),'triangle',0.055));
- if((sec===2||sec===3||calm)&&k%2===0)tone(t,ch[(k/2)%4]+12,STEP*1.5,'triangle',0.035);
- if(bar%8===7&&k>=12)hat(t,0.12);
- const m=mel[bar][k];if(m){tone(t,m,STEP*5,'sine',0.14);tone(t,m+12,STEP*2,'sine',0.03);if(hot)tone(t,m-12,STEP*4,'triangle',0.06);}}
+function play(i,t){const bar=(i>>4)%64,k=i%16,part=bar>>3,sec=TUNE[ORDER[part]],[root,ch]=CH[sec.c[bar%8]],battle=ORDER[part]===2,second=part===1||part===3||part===5;
+ if(k%4===0||(battle&&k===10))tone(t,40,0.16,'sine',0.5,32);
+ if(k===4||k===12){hat(t,0.35);tone(t,57,0.08,'triangle',0.18,40);}else if(k%2===0||battle)hat(t,0.06);
+ if(bar%8===7&&k>=12)hat(t,0.25);
+ if(k%2===0)tone(t,root+(k%4===2?12:0),STEP*1.6,'triangle',0.28);
+ if(second||battle)tone(t,ch[k%4]+12,STEP*0.9,'square',0.018);else if(k===2||k===6||k===10||k===14)ch.forEach(n=>tone(t,n,STEP*1.5,'square',0.015));
+ const m=sec.m[bar%8][k];if(m){tone(t,m,STEP*3,'square',0.065);tone(t,m,STEP*4,'triangle',0.07);if(second)tone(t,m-12,STEP*3,'square',0.03);if(part>=6)tone(t+STEP*1.5,m+12,STEP*2,'triangle',0.03);}}
 // 試合中の曲（150BPM・Em→C→D→B）
 const inMatch=()=>{try{return !!live&&(live.phase!=='finished'&&live.phase!=='halftime')}catch(e){return false}};
 const mRoots=[40,36,38,35],mChords=[[64,67,71],[60,64,67],[62,66,69],[59,63,66]];
@@ -5899,7 +5897,7 @@ function playMatch(i,t){const bar=(i>>4)%4,k=i%16;
  const m=mLead[bar][k];if(m)tone(t,m,0.22,'square',0.07);}
 function tick(){if(!ac||ac.state!=='running')return;
  if(next<ac.currentTime)next=ac.currentTime+0.05;
- while(next<ac.currentTime+0.25){if(inMatch()){playMatch(step,next);next+=60/150/4}else{play(step,next);next+=STEP}step=(step+1)%512;}}
+ while(next<ac.currentTime+0.25){if(inMatch()){playMatch(step,next);next+=60/150/4}else{play(step,next);next+=STEP}step=(step+1)%1024;}}
 function start(){if(document.hidden)return;
  if(!ac){ac=new AC();out=ac.createGain();out.gain.value=0.35;out.connect(ac.destination);
   noise=ac.createBuffer(1,ac.sampleRate*0.1,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
@@ -6937,6 +6935,33 @@ html body :is(#z#z#z#z,#game) #allPlayerRows tr[data-legend] td:nth-child(1) a{f
  let w=false;new MutationObserver(()=>{if(!w){w=true;requestAnimationFrame(()=>{w=false;run();});}}).observe(root,{childList:true,subtree:true});
  run();
  if(!still)requestAnimationFrame(draw);
+})();
+</script>
+<script id="gx-move-data">
+(()=>{
+ const box=document.createElement('div');
+ box.style.cssText='margin:16px 12px 120px;padding:12px;border:1px solid #3b5fc0;border-radius:10px;background:#141d38;color:#fff;font-size:12px;line-height:1.6;text-align:center';
+ const line=/ Line\//i.test(navigator.userAgent);
+ box.innerHTML='<b>📱 全画面で遊ぶ（データ引っ越し）</b><br>① データをコピー → ② Safariで開いて「ホーム画面に追加」→ ③ そのアイコンから開いて読み込み<br><button data-a="out">データをコピー</button> <button data-a="in">データを読み込み</button>'+(line?' <button data-a="safari">Safariで開く</button>':'')+'<textarea rows="3" placeholder="ここにデータを貼り付け" style="width:100%;margin-top:8px;display:none"></textarea>';
+ const area=box.querySelector('textarea');
+ box.addEventListener('click',async e=>{
+  const a=e.target.dataset.a;if(!a)return;
+  if(a==='safari'){const u=new URL(location.href);u.searchParams.set('openExternalBrowser','1');location.href=u;return;}
+  if(a==='out'){
+   if(S)await save();
+   const ls={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);ls[k]=localStorage.getItem(k);}
+   area.style.display='block';area.value=JSON.stringify({hb:1,save:await readSave(),ls});area.select();area.setSelectionRange(0,area.value.length);
+   e.target.textContent=document.execCommand('copy')?'コピーしました':'下の文字を全部コピーしてね';return;}
+  if(area.style.display==='none'||!area.value.trim().startsWith('{')){area.value='';area.style.display='block';area.focus();e.target.textContent='貼り付けてもう一度押す';return;}
+  let d;try{d=JSON.parse(area.value);}catch(_){alert('データが途中で切れています。もう一度コピーしてください');return;}
+  if(d.hb!==1||!d.save){alert('このゲームのデータではありません');return;}
+  if(!confirm('この端末のデータを上書きします。よろしいですか？'))return;
+  S=null;
+  for(const[k,v]of Object.entries(d.ls||{}))localStorage.setItem(k,v);
+  if(await writeSave(d.save))location.reload();else alert('読み込めませんでした');
+ });
+ if(!navigator.standalone||!localStorage.getItem(SAVE_KEY))(document.getElementById('game')||document.body).appendChild(box);
+ const setup=document.getElementById('setup');if(setup){const c=box.querySelector('[data-a="in"]');const b=document.createElement('button');b.textContent='引っ越しデータを読み込む';b.onclick=()=>{document.getElementById('game')?.classList.remove('hidden');c.scrollIntoView();c.click();};setup.appendChild(b);}
 })();
 </script>
 </body>
