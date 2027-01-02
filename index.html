@@ -6817,6 +6817,23 @@ html body :is(#z#z#z#z,#game) #allPlayerRows tr td:nth-child(2){position:absolut
 .gx-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;border-radius:inherit;mix-blend-mode:screen}
 @media(prefers-reduced-motion:reduce){.gx-fx{display:none}}
 </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@900&family=Orbitron:wght@900&display=swap">
+<style id="gx-legend-deluxe">
+html body :is(#z#z#z#z,#game) #allPlayerRows tr[data-legend]{--a:#fff6b0;--b:#ffb300;--c:#7a4a00;border:4px solid transparent!important;background:linear-gradient(160deg,#101b39,#17132b 55%,#090d1b) padding-box,linear-gradient(115deg,var(--c),var(--b),#fff,var(--b),var(--c),var(--a),var(--c)) border-box!important;background-size:100% 100%,300% 100%!important;animation:gxMetal 3s linear infinite,gxGlow 1.6s ease-in-out infinite!important}
+html body :is(#z#z#z#z,#game) #allPlayerRows tr[data-legend][data-legend="jackson"]{--a:#f3d9ff;--b:#b44cff;--c:#3b0764}
+/* OVR */
+html body :is(#z#z#z#z,#game) #allPlayerRows tr[data-legend] td:nth-child(7){top:4px!important;left:6px!important;z-index:5!important;padding:0 4px 0 0!important;font:italic 900 40px/1 'Orbitron','Arial Black',sans-serif!important;letter-spacing:-2px;color:transparent!important;background:linear-gradient(110deg,var(--b) 0 35%,#fff 48%,var(--a) 55%,var(--b) 65% 100%) 0 0/250% 100%!important;-webkit-background-clip:text!important;background-clip:text!important;text-shadow:none!important;filter:drop-shadow(0 2px 0 var(--c)) drop-shadow(0 0 5px #000) drop-shadow(0 0 9px var(--b));animation:gxShine 1.8s linear infinite}
+html body :is(#z#z#z#z,#game) #allPlayerRows tr[data-legend] td:nth-child(7)::after{content:'OVR';display:block;font:900 10px 'Orbitron',sans-serif;letter-spacing:4px;color:#fff;-webkit-text-fill-color:#fff;padding-left:2px}
+/* 名前・ポジション・ラベル */
+html body :is(#z#z#z#z,#game) #allPlayerRows tr[data-legend] td:nth-child(1){background:linear-gradient(90deg,transparent,#000e 15% 85%,transparent)!important;border-block:2px solid var(--b)!important}
+html body :is(#z#z#z#z,#game) #allPlayerRows tr[data-legend] td:nth-child(1) a{font:900 12px 'Cinzel',serif!important;color:var(--a)!important;text-shadow:0 0 6px var(--b),0 2px 2px #000}
+html body :is(#z#z#z#z,#game) #allPlayerRows tr[data-legend] td:nth-child(2) .pill,html body :is(#z#z#z#z,#game) #allPlayerRows tr[data-legend] td:nth-child(2)>*{font-family:'Orbitron',sans-serif!important;background:linear-gradient(var(--a),var(--b))!important;color:#160c00!important;border:1px solid #fff!important}
+html body :is(#z#z#z#z,#game) #allPlayerRows tr[data-legend]::after{font-family:'Cinzel',serif!important;top:6px!important;right:6px!important;font-size:7px!important;background:linear-gradient(90deg,var(--c),#000,var(--c))!important;border:1px solid var(--a)!important}
+@keyframes gxMetal{to{background-position:0 0,300% 0}}
+@keyframes gxShine{from{background-position:100% 0}to{background-position:-150% 0}}
+@keyframes gxGlow{0%,100%{filter:drop-shadow(0 0 4px var(--b))}50%{filter:drop-shadow(0 0 11px var(--b))}}
+@media(prefers-reduced-motion:reduce){html body :is(#z#z#z#z,#game) #allPlayerRows tr[data-legend],html body :is(#z#z#z#z,#game) #allPlayerRows tr[data-legend] td:nth-child(7){animation:none!important}}
+</style>
 <script id="gx-tall-cards-js">
 (()=>{
  const root=document.getElementById('allPlayerRows');if(!root)return;
@@ -6861,6 +6878,12 @@ html body :is(#z#z#z#z,#game) #allPlayerRows tr td:nth-child(2){position:absolut
    const k=g.createConicGradient?g.createConicGradient(t/300,W/2,H/2):null;
    if(k){[[0,col],[.15,'#ffffff'],[.3,col+'22'],[.5,sub],[.65,'#ffffff'],[.8,sub+'22'],[1,col]].forEach(v=>k.addColorStop(...v));}
    g.strokeStyle=k||col;g.lineWidth=9;g.strokeRect(2,2,W-4,H-4);
+   g.lineWidth=1.5;g.strokeStyle=col;g.strokeRect(8,8,W-16,H-16);
+   [[0,0,1,1],[W,0,-1,1],[0,H,1,-1],[W,H,-1,-1]].forEach(([x,y,dx,dy],i)=>{
+    g.save();g.translate(x,y);g.scale(dx,dy);g.fillStyle=col;g.strokeStyle='#fff';g.lineWidth=1;
+    g.beginPath();[[0,0],[30,0],[17,6],[9,9],[6,17],[0,30]].forEach((p,j)=>j?g.lineTo(...p):g.moveTo(...p));g.closePath();g.fill();g.stroke();
+    const z=3+2*Math.sin(t/200+i*1.6);g.fillStyle='#fff';g.beginPath();g.moveTo(9,9-z*2);g.lineTo(9+z/2,9);g.lineTo(9,9+z*2);g.lineTo(9-z/2,9);g.fill();
+    g.restore();});
   });
   };
  let w=false;new MutationObserver(()=>{if(!w){w=true;requestAnimationFrame(()=>{w=false;run();});}}).observe(root,{childList:true,subtree:true});
