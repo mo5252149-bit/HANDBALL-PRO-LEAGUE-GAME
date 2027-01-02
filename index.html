@@ -6636,5 +6636,41 @@ html body :is(#z#z#z#z,#game) #allPlayerRows tr::before{top:6px!important;right:
 <style>/* 上部の所持金・次の対戦・ランクはHOMEだけ表示 */
 html body #game:has(> #home.hidden) > .topline,
 html body #game:has(> #home.hidden) > #rankBar{display:none!important}</style>
+<style>
+/* 選手カード：国旗と国名を表示し、カードを押すと詳細を開く */
+html body :is(#allPlayerRows,#rosterRows) .natchip{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:4px;font-size:10px;font-weight:700;color:#c8d4ee;white-space:nowrap}
+html body .natchip .fl{width:18px;height:12px;flex:none;border-radius:2px}
+html body #rosterRows .natchip{justify-content:flex-start}
+html body #allPlayerRows tr,html body #rosterRows tr,html body #team .slotcard{cursor:pointer}
+</style>
+<script>
+(()=>{
+ let names;try{names=new Intl.DisplayNames(['ja'],{type:'region'});}catch(e){}
+ const idOf=el=>{const m=el.querySelector('[onclick*="openPlayerModal("]')?.getAttribute('onclick').match(/openPlayerModal\(([^)]+)\)/);if(m)return Number(m[1]);const v=el.querySelector('select')?.value;return v?Number(v):null;};
+ const chip=p=>{const c=p&&p.nationality;if(!c)return '';let n=c;try{n=names.of(c)||c;}catch(e){}const f=window.gxFlag(c);return (f.startsWith('<svg')?f:(p.flag||''))+'<span>'+n+'</span>';};
+ const paint=()=>document.querySelectorAll('#allPlayerRows tr,#rosterRows tr').forEach(r=>{
+  if(r.querySelector('.natchip'))return;
+  const a=r.querySelector('[onclick*="openPlayerModal("]'),h=a&&chip(playerById(idOf(r)));if(!h)return;
+  const d=document.createElement('div');d.className='natchip';d.innerHTML=h;a.closest('td').appendChild(d);
+ });
+ ['allPlayerRows','rosterRows'].forEach(i=>new MutationObserver(paint).observe(document.getElementById(i),{childList:true,subtree:true}));
+ paint();
+ /* 詳細画面にも国名を表示 */
+ const open=window.openPlayerModal;
+ window.openPlayerModal=function(id){
+  open.apply(this,arguments);
+  const p=playerById(id),body=document.getElementById('playerModalBody'),h=chip(p);
+  if(!p||!h||body.querySelector('.natchip'))return;
+  const d=document.createElement('p');d.className='natchip small';d.style.cssText='display:flex;align-items:center;gap:6px';d.innerHTML=h;
+  body.firstElementChild.after(d);
+ };
+ /* ボタンや入力欄以外を押したら詳細を開く */
+ document.addEventListener('click',e=>{
+  if(e.target.closest('button,a,input,select,label,[onclick]'))return;
+  const el=e.target.closest('#allPlayerRows tr,#rosterRows tr,#team .slotcard');if(!el)return;
+  const id=idOf(el);if(id!==null)window.openPlayerModal(id);
+ });
+})();
+</script>
 </body>
 </html>
