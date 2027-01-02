@@ -6366,5 +6366,10 @@ html body #online .rankhero[data-r="9"] .pos .dot{border-color:#ff4d9d!important
 html body #online .rankhero[data-r="9"] .rk-hero .rk-badge{animation:rbGlow 3s linear infinite}
 @keyframes rbGlow{0%,100%{filter:drop-shadow(0 0 16px #ff4d6d)}33%{filter:drop-shadow(0 0 22px #3cff8f)}66%{filter:drop-shadow(0 0 22px #35c8ff)}}
 </style>
+<style>
+/* THE ONE の大きいエンブレム（ランク画面・プロフィールカード）も虹色に光らせる */
+@keyframes oneBadgeRainbow{from{filter:drop-shadow(0 0 14px #ffd700) hue-rotate(0deg)}to{filter:drop-shadow(0 0 14px #ffd700) hue-rotate(360deg)}}
+html body #online .rankhero[data-r="9"] .rk-hero .rk-badge,html body .pf.pf9 .top .rk-badge{animation:oneBadgeRainbow 3s linear infinite}
+</style>
 </body>
 </html>
