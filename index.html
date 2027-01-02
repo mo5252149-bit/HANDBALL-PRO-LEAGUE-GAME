@@ -6847,6 +6847,12 @@ html body :is(#z#z#z#z,#game) #allPlayerRows tr[data-legend] .gx-fx{inset:auto!i
 </style>
 <style>html body #game :has(#allPlayerRows),html body #game #allPlayerRows{overflow:visible!important}</style>
 <style id="gx-aleix-red">html body :is(#z#z#z#z,#game) #allPlayerRows tr[data-legend="aleix"]{--a:#ffd6db;--b:#ff1f3d;--c:#4a000a;--t1:#ff1f3d!important}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@1,900&family=Dela+Gothic+One&display=swap">
+<style id="gx-legend-font">
+html body :is(#z#z#z#z,#game) #allPlayerRows tr[data-legend] td:nth-child(7){font:italic 900 44px/1 'Kanit','Arial Black',sans-serif!important;letter-spacing:-1px;-webkit-text-stroke:1px var(--b)}
+html body :is(#z#z#z#z,#game) #allPlayerRows tr[data-legend] td:nth-child(7)::after{content:none!important}
+html body :is(#z#z#z#z,#game) #allPlayerRows tr[data-legend] td:nth-child(1) a{font:400 12px/1.35 'Dela Gothic One','Hiragino Sans',sans-serif!important;-webkit-text-stroke:.4px currentColor}
+</style>
 <script id="gx-tall-cards-js">
 (()=>{
  const root=document.getElementById('allPlayerRows');if(!root)return;
